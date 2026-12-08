@@ -1,0 +1,28 @@
+Feicui Campus surface assets
+
+Source: Poly Haven
+License: Creative Commons CC0 1.0 Universal (https://polyhaven.com/license)
+
+Asphalt    https://polyhaven.com/a/clean_asphalt
+Brick      https://polyhaven.com/a/red_brick
+Paving     https://polyhaven.com/a/concrete_pavement_02
+Wood       https://polyhaven.com/a/plank_flooring_02
+Grass      https://polyhaven.com/a/leafy_grass
+Bark       https://polyhaven.com/a/bark_brown_01
+Plaster    https://polyhaven.com/a/white_plaster_rough_01
+Sky        https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+
+The sky asset is used as a generic cloudscape. Campus geometry and room layouts are original.
+
+Site references
+
+Ground plan: Hefei University of Technology, Feicui Lake Campus plan, https://www.hfut.edu.cn/xydt.htm
+Overhead check: Baidu Maps, satellite view, search for 合肥工业大学翡翠湖校区, https://map.baidu.com/
+Lakeside architecture: Hefei University of Technology, campus sights, https://news.hfut.edu.cn/info/1011/74306.htm
+Library frontage: Xie Jia / Panoramio, catalogued by Wikimedia Commons.
+
+The campus is manually modelled in local game units. The building massing is approximate and the playable rooms are authored for the game.
+
+0.5 field references
+
+Baidu Maps north-up map and satellite image, plus public POI search results for 校门, 食堂 and 教学楼 (checked 2026-12-01). The displayed scale is the approximate baseline for the hand-modelled terrain. Broad gate locations, east-side teaching groups and catering POIs follow the public map. The 3D architecture and playable interior floor plans are approximate. Lake swimming and bicycle interaction are game mechanics.

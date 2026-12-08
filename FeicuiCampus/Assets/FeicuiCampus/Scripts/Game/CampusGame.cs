@@ -1,0 +1,572 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace FeicuiCampus
+{
+    [DisallowMultipleComponent]
+    public sealed class CampusGame : MonoBehaviour
+    {
+        private const string SaveKey = "FeicuiCampus.v1.FestivalProgress";
+        private const int Steps = 4;
+        private const float TalkRange = 2.8f;
+        private const float DoorRange = 4.5f;
+        private const float DoorHalfWidth = .83f;
+        [SerializeField] private Camera sceneCamera;
+        [SerializeField] private CampusVelaModel velaModel;
+        private CampusPlayer _player;
+        private CampusHud _hud;
+        private CampusLighting _lighting;
+        private CampusSound _sound;
+        private CampusMaterials _materials;
+        private Transform _outside, _interiors;
+        private CampusStreetlights _streetlights;
+        private Transform _beacon;
+        private Transform _beaconCore;
+        private CampusNpc _guide, _librarian, _host;
+        private readonly List<CampusNpc> _people = new List<CampusNpc>();
+        private readonly Dictionary<string, CampusInterior> _rooms = new Dictionary<string, CampusInterior>();
+        private CampusInterior _inside;
+        private CampusBuilding _activeBuilding;
+        private Vector3 _lastFoot, _lastDoorSample;
+        private float _footDistance;
+        private float _uiNext;
+#if UNITY_EDITOR
+        [NonSerialized] private bool _previewInitialized;
+#endif
+        private bool _paused, _ending;
+        private int _progress;
+
+        public int CompletedObjectives => _progress;
+        public int BuildingCount => CampusLayout.Buildings.Length;
+        public int NpcCount => _people.Count;
+        public string CurrentInterior => _inside != null ? _activeBuilding.Name : string.Empty;
+        public int CurrentFloor => _inside != null ? _inside.FloorAt(_player.transform.position) : 0;
+        public CampusPlayer Player => _player;
+
+        private void Awake()
+        {
+            Time.timeScale = 1;
+            QualitySettings.vSyncCount = 1;
+            Application.targetFrameRate = 60;
+            _progress = Mathf.Clamp(PlayerPrefs.GetInt(SaveKey, 0), 0, Steps);
+            if (!sceneCamera) sceneCamera = Camera.main;
+            if (!sceneCamera)
+            {
+                var cameraObject = CampusGeometry.Child(transform, "Third-person camera");
+                cameraObject.tag = "MainCamera";
+                sceneCamera = cameraObject.AddComponent<Camera>();
+                cameraObject.AddComponent<AudioListener>();
+            }
+            _materials = new CampusMaterials();
+            _lighting = new CampusLighting(transform, sceneCamera, _materials.Water, _materials.Lamp);
+            _outside = CampusEnvironment.Build(transform, _materials);
+            _streetlights = _outside.GetComponent<CampusStreetlights>();
+            _interiors = CampusGeometry.Child(transform, "Building interiors").transform;
+            PopulateExterior();
+            _player = CampusGeometry.Child(transform, "Player · festival volunteer").AddComponent<CampusPlayer>();
+            _player.transform.SetPositionAndRotation(CampusLayout.PlayerStart, CampusLayout.StartRotation);
+            _player.Configure(sceneCamera);
+            CampusNpc.SetPlayer(_player);
+            CampusNpc.SetCampusPeriod(_lighting.Period);
+            _player.InteractPressed += Interact;
+            _sound = new CampusSound(transform);
+            _player.EnteredWater += _sound.Splash;
+            _hud = CampusHud.Create(transform);
+            CreateBeacon();
+            _hud.Toast("翡翠湖漫游", _progress == Steps ? "校园节已经开始 · 自由漫游" : "校园节志愿者 · 前往目标标记处", 4.6f);
+            _lastFoot = _lastDoorSample = CampusLayout.PlayerStart;
+#if UNITY_EDITOR
+            _previewInitialized = true;
+#endif
+            RefreshView();
+        }
+
+        private void PopulateExterior()
+        {
+            var group = CampusGeometry.Child(_outside, "Campus residents").transform;
+            Color C(string hex) => CampusMaterials.Paint(hex);
+            Vector3 P(float x, float z) => CampusSitePlan.At(x, z, .045f);
+            Vector3 NorthGate(float x, float z) => CampusSitePlan.Gate + new Vector3(x, .045f, z);
+
+            _guide = Person(group, CampusLayout.Guide, 0, "徐宁 · 志愿者", "先去湖西侧的图书馆取纪念册，湖边的观景台也给你留了个机位。", C("BC7654"), null, 3);
+            _host = Person(group, CampusLayout.EventDesk + new Vector3(.9f, 0, 0), 180, "许岚 · 校园节协调员",
+                "展台准备得差不多了。等纪念册和湖畔合影到齐，今晚就可以开场。", C("6E9C90"), null, 2);
+            Person(group, NorthGate(-4.6f, 10), 180, "周桐 · 新生", "进来后往西边走，白帆底下就是湖边的广场。", C("747D9A"),
+                new[] { NorthGate(-4.6f, 10), NorthGate(-4.7f, -7), NorthGate(-6.1f, -19), NorthGate(-6.3f, -35) }, 4);
+            Person(group, NorthGate(4.6f, 8), 180, "林小满 · 校园摄影社", "傍晚的光刚好扫过树梢，我想再等几分钟。", C("AF805E"),
+                new[] { NorthGate(4.7f, 12), NorthGate(4.7f, -8), NorthGate(6.1f, -26), NorthGate(6.0f, -36) }, 1);
+            Person(group, P(83, 47), 90, "陈越 · 研究生", "东边是教学区，前面那栋是科教楼。", C("597A82"),
+                new[] { P(82, 47), P(94, 47), P(107, 47), P(121, 47) }, 5);
+            Person(group, P(9, 137), 270, "刘佳 · 志愿者", "校园节展台在东风广场旁边。", C("A88B67"),
+                new[] { P(27, 147), P(17, 145), P(9, 137), P(-2, 136) }, 6);
+            Person(group, P(-54, 77.6f), 105, "陆鸣 · 摄影社", "观景台朝湖，傍晚会有一段特别安静的倒光。", C("6C8071"), null, 8);
+            Person(group, P(-35, 159), 270, "许可 · 学生", "今天的展览就在北边的展厅，路过可以看看。", C("BE8A66"),
+                new[] { P(-33, 156), P(-48, 155), P(-62, 151), P(-73, 143) }, 9);
+            Person(group, P(-45, -76), 2, "蒲雨 · 学生", "沿这条路往湖边走，能看到图书馆的石阶。", C("59747F"),
+                new[] { P(-46, -79), P(-45, -67), P(-42, -57), P(-35, -51) }, 10);
+            Person(group, P(-54, 35.5f), 70, "温琳 · 学生", "看完湖可以去书屋坐一坐，进去的门口有灯带。", C("BA866D"), null, 11);
+            Person(group, P(94, -12), 90, "余子默 · 科创社", "实验室里有我们这次展出的模型。", C("708A80"),
+                new[] { P(82, -13), P(95, -12), P(118, -12), P(140, -8) }, 12);
+            Person(group, P(31, 178), 78, "程思远 · 学生", "综合服务北楼的一、二层都可以吃饭。", C("A97169"),
+                new[] { P(35, 178), P(24, 177), P(13, 177), P(5, 176) }, 13);
+            Person(group, P(-49, 45), 3, "李安 · 慢跑者", "沿着岸边走，桥那头还有一片树荫。", C("7B8DA3"),
+                new[] { P(-51, 44), P(-55, 53), P(-59, 66), P(-61, 80), P(-63, 91) }, 14);
+            Person(group, P(-121, -16), 162, "何笑 · 学生", "西岸的林间步道一直绕到南边。", C("A68055"),
+                new[] { P(-128, -13), P(-121, -16), P(-111, -30), P(-104, -45) }, 15);
+            Person(group, P(-139, 22), 10, "汪兰 · 校园志愿者", "坡上的公寓晚上会亮灯。", C("809769"),
+                new[] { P(-142, 19), P(-141, 37), P(-140, 56), P(-130, 73) }, 16);
+            Person(group, P(-120, 97), 20, "章珂 · 学生", "西北边是公寓，我刚买完东西回来。", C("A2706B"),
+                new[] { P(-124, 96), P(-112, 102), P(-99, 105), P(-91, 112) }, 17);
+            Person(group, P(-85, 123), 8, "叶青 · 学生", "公寓楼下有公共休息区。", C("658D89"),
+                new[] { P(-87, 120), P(-82, 132), P(-71, 135), P(-58, 142) }, 18);
+            Person(group, P(-41, 117), 10, "魏薇 · 学生", "晚上这里比主路安静，适合慢慢走。", C("9B815C"),
+                new[] { P(-46, 114), P(-43, 122), P(-39, 130), P(-32, 141) }, 19);
+            Person(group, P(31, 104), 180, "苏童 · 学生", "湖沿着南北展开，走一圈比想象里远。", C("9A6274"),
+                new[] { P(28, 110), P(27, 94), P(25, 80), P(23, 65) }, 20);
+            Person(group, P(92, -61), 90, "任溪 · 学生活动中心", "今晚有人在活动中心布展，可以先去大厅看看。", C("AA8657"),
+                new[] { P(75, -64), P(89, -61), P(103, -62), P(109, -68) }, 21);
+            Person(group, P(7, 167), 266, "姚晨 · 学生", "服务站在校园北边，我正要过去。", C("68878F"),
+                new[] { P(12, 167), P(6, 167), P(-6, 166), P(-19, 163) }, 22);
+            Person(group, P(145, 93), 30, "许南 · 体育社", "风雨操场馆开着，等朋友到齐再进去。", C("AF6D54"), null, 23);
+            Person(group, P(123, 153), 0, "段明 · 体育社", "今天跑道不挤，我准备再跑两圈。", C("8D9D6C"),
+                new[] { P(126, 155), P(125, 168), P(118, 176), P(105, 174), P(98, 166), P(98, 142), P(107, 129), P(121, 133), P(126, 145) }, 24);
+            Person(group, P(-14, .95f), 90, "孟川 · 学生", "过前面的桥，再沿直路走，就到东边的教学区了。", C("687787"),
+                new[] { P(-31, .95f), P(-12, .95f), P(7, .95f), P(26, .95f) }, 25);
+            Person(group, P(-46.5f, -67.5f), 265, "顾扬 · 图书馆读者", "我借完书刚出来，现在想去湖边。", C("A78957"), null, 26);
+
+            if (velaModel != null)
+                CampusVehicle.CreateVela(_outside, NorthGate(2.85f, 11.3f), CampusLayout.StartRotation, velaModel);
+            CampusVehicle.Create(_outside, CampusLayout.ShuttleStart, CampusLayout.StartRotation, C("3A827B"), "翡翠湖校园电车");
+            CampusVehicle.Create(_outside, P(86, -2.5f), Quaternion.Euler(0, 90, 0), C("B47C56"), "校园电车 · 暖砂");
+            CampusVehicle.Create(_outside, P(-143.4f, 46), Quaternion.identity, C("638696"), "校园电车 · 湖蓝");
+            CampusBicycle.Create(_outside, NorthGate(7.35f, 9.2f), CampusLayout.StartRotation, C("329B91"));
+            CampusBicycle.Create(_outside, NorthGate(7.6f, -24.4f), CampusLayout.StartRotation, C("DFAC56"));
+            CampusBicycle.Create(_outside, P(-25.1f, 128), Quaternion.Euler(0, 100, 0), C("D38865"));
+            CampusBicycle.Create(_outside, P(-48.8f, -74.5f), Quaternion.Euler(0, 5, 0), C("3E9290"));
+            CampusBicycle.Create(_outside, P(63.4f, 35.8f), Quaternion.identity, C("E0AD59"));
+            CampusBicycle.Create(_outside, P(-97.8f, 115.6f), Quaternion.Euler(0, 95, 0), C("5A8CBE"));
+        }
+
+        private CampusNpc Person(Transform group, Vector3 position, float yaw, string name, string greeting, Color paint, Vector3[] route, int pose)
+        {
+            var person = CampusNpc.Create(group, position, Quaternion.Euler(0, yaw, 0), name, greeting, paint, route, pose);
+            _people.Add(person);
+            return person;
+        }
+
+        private void CreateBeacon()
+        {
+            _beacon = CampusGeometry.Child(transform, "Objective marker").transform;
+            var ring = new CampusMeshBatch(_beacon);
+            for (int i = 0; i < 48; ++i)
+            {
+                float a = i * Mathf.PI * 2 / 48, next = (i + .76f) * Mathf.PI * 2 / 48;
+                ring.Beam(_materials.RoadReflector, new Vector3(Mathf.Cos(a) * .86f, .043f, Mathf.Sin(a) * .86f),
+                    new Vector3(Mathf.Cos(next) * .86f, .043f, Mathf.Sin(next) * .86f), .069f, .02f);
+            }
+            ring.Flush("Interaction ring");
+            _beaconCore = CampusGeometry.Child(_beacon, "Floating amber marker").transform;
+            var gem = new CampusMeshBatch(_beaconCore);
+            gem.Ball(_materials.Lamp, Vector3.zero, new Vector3(.22f, .38f, .22f), 0, 4, 2);
+            gem.Flush("Amber beacon");
+            foreach (var renderer in _beacon.GetComponentsInChildren<MeshRenderer>())
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        private void Update()
+        {
+#if UNITY_EDITOR
+            if (!_previewInitialized) return;
+#endif
+            if (!_player) return;
+            var keys = Keyboard.current;
+            var control = Gamepad.current;
+            if ((keys != null && keys.escapeKey.wasPressedThisFrame) || (control != null && control.startButton.wasPressedThisFrame))
+            {
+                if (_ending) { _ending = false; SetPause(false); }
+                else SetPause(!_paused);
+            }
+            if ((_paused || _ending) && keys != null && keys.rKey.wasPressedThisFrame) Restart();
+            if (_paused || _ending) return;
+            if (keys != null && keys.bKey.wasPressedThisFrame) CycleCampusTime();
+            Vector3 pos = _player.TrackedTransform.position;
+            if (pos.y < -44 || Mathf.Abs(pos.x) > CampusLayout.HalfWidth + 2f || Mathf.Abs(pos.z) > CampusLayout.HalfDepth + 2f)
+            {
+                Warp(_inside != null ? _inside.Arrival : CampusLayout.PlayerStart, CampusLayout.StartRotation);
+                _hud.Toast("已回到安全位置", "已重新站稳，可以继续游览。", 3.1f);
+            }
+            if (_beacon)
+            {
+                var target = NearbyObjective();
+                _beacon.gameObject.SetActive(target.HasValue);
+                if (target.HasValue)
+                {
+                    _beacon.position = target.Value;
+                    _beaconCore.localPosition = Vector3.up * (2.35f + Mathf.Sin(Time.time * 2.5f) * .16f);
+                    _beaconCore.localRotation = Quaternion.Euler(0, Time.time * 47, 0);
+                }
+            }
+            if (Time.unscaledTime >= _uiNext)
+            {
+                _uiNext = Time.unscaledTime + .063f;
+                RefreshView();
+            }
+        }
+
+        private void CycleCampusTime()
+        {
+            _lighting.Toggle();
+            CampusNpc.SetCampusPeriod(_lighting.Period);
+            string label = _lighting.Period == 0 ? "午后" : _lighting.Period == 1 ? "蓝调时刻" : "夜间";
+            _hud.Toast(_lighting.TimeLabel, "校园进入" + label, 1.8f);
+            RefreshView();
+        }
+        private void LateUpdate()
+        {
+#if UNITY_EDITOR
+            if (!_previewInitialized) return;
+#endif
+            if (!_player || _paused || _ending) return;
+            Vector3 pos = _player.transform.position;
+            CheckDoorways(pos);
+            pos = _player.transform.position;
+            if (!_player.IsMounted && !_player.IsSwimming)
+            {
+                Vector3 delta = pos - _lastFoot;
+                delta.y = 0;
+                if (delta.sqrMagnitude < .28f && Mathf.Abs(pos.y - _lastFoot.y) < .16f)
+                    _footDistance += delta.magnitude;
+                if (_footDistance >= 1.6f)
+                {
+                    _footDistance = 0;
+                    _sound.Footstep();
+                }
+            }
+            _lastFoot = pos;
+            _sound.Drive(_player.IsDriving, _player.SpeedKph);
+            if (_inside == null) _streetlights.UpdateLights(_lighting.Period, _player.TrackedTransform.position);
+        }
+
+        private void Interact()
+        {
+#if UNITY_EDITOR
+            if (!_previewInitialized) return;
+#endif
+            if (_paused || _ending || _player.IsMounted || _player.IsSwimming) return;
+            Vector3 p = _player.transform.position;
+            if (CanAdvance(p)) { Advance(p); return; }
+            var near = ClosestPerson(p);
+            if (near != null)
+            {
+                _hud.Toast(near.DisplayName, near.Talk(p, _progress), 5.3f);
+                _sound.Cue(false);
+                return;
+            }
+            if (_player.TryToggleVehicle()) _sound.Cue(false);
+        }
+
+        private bool CanAdvance(Vector3 p)
+        {
+            switch (_progress)
+            {
+                case 0: return _inside == null && Close(p, _guide.transform.position, TalkRange);
+                case 1: return _inside != null && _activeBuilding.Id == "library" && Close(p, _inside.Service, TalkRange);
+                case 2: return _inside == null && Close(p, CampusLayout.PavilionView, 3.8f);
+                case 3: return _inside == null && Close(p, _host.transform.position, TalkRange + .3f);
+                default: return false;
+            }
+        }
+
+        private void Advance(Vector3 p)
+        {
+            int before = _progress++;
+            PlayerPrefs.SetInt(SaveKey, _progress);
+            PlayerPrefs.Save();
+            switch (before)
+            {
+                case 0:
+                    _guide.Face(p);
+                    _hud.Toast("徐宁 · 志愿者", "麻烦去翡翠湖图书馆取校园节纪念册，值班同学已经准备好了。", 6.0f);
+                    break;
+                case 1:
+                    if (_librarian) _librarian.Face(p);
+                    _hud.Toast("已领取纪念册", "出馆后去湖畔观景台，给校园节留一张照片。", 5.2f);
+                    break;
+                case 2:
+                    _sound.Shutter();
+                    _hud.Toast("湖畔合影已记录", "把纪念册和照片送到东风广场旁的校园节展台。", 5.0f);
+                    break;
+                case 3:
+                    _host.Face(p);
+                    _hud.Toast("翡翠湖校园节开场", "四件事都办妥了。你的纪念册和照片已交给展台。", 6f);
+                    _ending = true;
+                    _player.ControlsEnabled = false;
+                    _hud.SetOverlay(false, true);
+                    break;
+            }
+            _sound.Cue(true);
+            RefreshView();
+        }
+
+        private void CheckDoorways(Vector3 position)
+        {
+            Vector3 previous = _lastDoorSample;
+            _lastDoorSample = position;
+            if (_player.IsMounted || _player.IsSwimming || (position - previous).sqrMagnitude > 9f) return;
+            if (_inside != null)
+            {
+                if (CrossedDoor(previous - _inside.Root.position, position - _inside.Root.position, CampusInterior.ExitPlane,
+                    0f, false, out float insideX)) Leave(insideX, true);
+                return;
+            }
+            foreach (CampusBuilding building in CampusLayout.Buildings)
+            {
+                if ((building.Entrance - position).sqrMagnitude > 49f) continue;
+                Quaternion local = Quaternion.Inverse(building.Rotation);
+                Vector3 now = local * (position - building.Position);
+                Vector3 before = local * (previous - building.Position);
+                if (!CrossedDoor(before, now, building.DoorLocalZ + .51f, building.DoorFloor, true, out float outsideX)) continue;
+                Enter(building, outsideX);
+                return;
+            }
+        }
+
+        private static bool CrossedDoor(Vector3 previous, Vector3 current, float plane, float ground, bool positiveZ, out float x)
+        {
+            x = 0;
+            float step = current.z - previous.z;
+            if (positiveZ ? step <= .0001f || previous.z >= plane || current.z < plane
+                          : step >= -.0001f || previous.z <= plane || current.z > plane) return false;
+            Vector3 crossing = Vector3.LerpUnclamped(previous, current, (plane - previous.z) / step);
+            x = crossing.x;
+            return Mathf.Abs(x) <= DoorHalfWidth && Mathf.Abs(crossing.y - ground) <= .24f;
+        }
+
+        private bool TryDoor(Vector3 position, out CampusBuilding nearest)
+        {
+            nearest = default;
+            float shortest = DoorRange * DoorRange;
+            foreach (var b in CampusLayout.Buildings)
+            {
+                float d = (position - b.Entrance).sqrMagnitude;
+                if (d >= shortest) continue;
+                shortest = d;
+                nearest = b;
+            }
+            return nearest.Id != null;
+        }
+
+        private CampusNpc ClosestPerson(Vector3 p)
+        {
+            CampusNpc nearest = null;
+            float best = TalkRange * TalkRange;
+            foreach (var person in _people)
+            {
+                if (!person.isActiveAndEnabled) continue;
+                float d = (p - person.transform.position).sqrMagnitude;
+                if (d >= best) continue;
+                best = d;
+                nearest = person;
+            }
+            return nearest;
+        }
+
+        private void Enter(CampusBuilding building, float doorwayX)
+        {
+            if (!_rooms.TryGetValue(building.Id, out CampusInterior room))
+            {
+                room = CampusInterior.Build(_interiors, building, _materials);
+                _rooms.Add(building.Id, room);
+                if (building.Id == "library")
+                    _librarian = Person(room.Root, room.Service + new Vector3(.8f, 0, .24f), 180, "沈研 · 图书馆值班同学",
+                        "纪念册已经放在柜台，欢迎翻看本次校园节的留言。", CampusMaterials.Paint("618C80"), null, 27);
+                else if (building.Kind == CampusBuildingKind.Dining || building.Kind == CampusBuildingKind.Reception || building.Kind == CampusBuildingKind.Residence)
+                    Person(room.Root, room.Service + new Vector3(1.6f, 0, 1.5f), 180, building.Kind == CampusBuildingKind.Residence ? "值班同学" : "服务台工作人员",
+                        "大厅开放，可以在这里坐一会儿。", CampusMaterials.Paint("AC8D64"), null, 28 + _rooms.Count);
+                AddUpperFloorResident(room, building);
+            }
+            room.Root.gameObject.SetActive(true);
+            _inside = room;
+            _activeBuilding = building;
+            _outside.gameObject.SetActive(false);
+            _player.CanSwim = false;
+            Transfer(room.Arrival + Vector3.right * doorwayX, Quaternion.Inverse(building.Rotation));
+            _hud.Toast(building.Name, $"共 {room.FloorCount} 层 · 进门右转可上楼", 3.1f);
+            _sound.Cue(false);
+            RefreshView();
+        }
+
+        private void AddUpperFloorResident(CampusInterior room, CampusBuilding building)
+        {
+            int floor = 2;
+            string name, line, paint;
+            switch (building.Kind)
+            {
+                case CampusBuildingKind.Library:
+                    name = "林宛 · 阅览室管理员";
+                    line = "这层可以坐下来读书。楼上的特别馆藏区也开放。";
+                    paint = "608C81";
+                    break;
+                case CampusBuildingKind.Science:
+                    name = "黄知远 · 实验室志愿者";
+                    line = "楼上的项目间布置了校园节展品，欢迎沿楼梯参观。";
+                    paint = "8A92A4";
+                    break;
+                case CampusBuildingKind.Arts:
+                    name = "赵澄 · 布展同学";
+                    line = "这层是展览。继续往上走，可以看看作品工作台。";
+                    paint = "B87967";
+                    break;
+                case CampusBuildingKind.Residence:
+                    floor = room.FloorCount;
+                    name = "自习室值班同学";
+                    line = "这层是公共自习室。今晚校园节结束后也能回来坐一坐。";
+                    paint = "7B8B78";
+                    break;
+                default:
+                    return;
+            }
+            Vector3 p = room.Root.position + new Vector3(.65f, room.FloorLanding(floor).y - room.Root.position.y, -3.2f);
+            Person(room.Root, p, 180, name, line, CampusMaterials.Paint(paint), null, 37 + _rooms.Count);
+        }
+        private void Leave(float doorwayX = 0f, bool walked = false)
+        {
+            var data = _activeBuilding;
+            _inside.Root.gameObject.SetActive(false);
+            _inside = null;
+            _outside.gameObject.SetActive(true);
+            _player.CanSwim = true;
+            Vector3 outside = data.Entrance + data.Rotation * new Vector3(doorwayX, .025f, 0);
+            if (walked) Transfer(outside, data.Rotation);
+            else Warp(outside, Quaternion.LookRotation(data.Outward));
+            _hud.Toast("翡翠湖校区", "返回校园", 1.5f);
+            _sound.Cue(false);
+            RefreshView();
+        }
+
+        private void Warp(Vector3 position, Quaternion rotation)
+        {
+            _player.Warp(position, rotation);
+            _lastDoorSample = _lastFoot = position;
+            _footDistance = 0;
+        }
+
+        private void Transfer(Vector3 position, Quaternion rotation)
+        {
+            _player.WalkThrough(position, rotation);
+            _lastDoorSample = _lastFoot = position;
+            _footDistance = 0;
+        }
+
+        private void SetPause(bool value)
+        {
+            _paused = value;
+            Time.timeScale = value ? 0 : 1;
+            _player.ControlsEnabled = !value && !_ending;
+            _hud.SetOverlay(value, _ending);
+            if (value) _sound.Drive(false, 0);
+        }
+
+        private void Restart()
+        {
+            if (_inside != null) Leave();
+            _ending = false;
+            SetPause(false);
+            _progress = 0;
+            PlayerPrefs.SetInt(SaveKey, 0);
+            PlayerPrefs.Save();
+            Warp(CampusLayout.PlayerStart, CampusLayout.StartRotation);
+            _hud.Toast("新的一轮校园漫游", "去北入口找志愿者徐宁。", 3.5f);
+            RefreshView();
+        }
+
+        private Vector3? NearbyObjective()
+        {
+            if (_inside != null) return _progress == 1 && _activeBuilding.Id == "library" ? _inside.Service : null;
+            if (_progress == 0) return _guide.transform.position;
+            if (_progress == 1) return CampusLayout.Building("library").Entrance;
+            if (_progress == 2) return CampusLayout.PavilionView;
+            if (_progress == 3) return _host.transform.position;
+            return null;
+        }
+
+        private string ObjectiveText()
+        {
+            switch (_progress)
+            {
+                case 0: return "前往北入口 · 与志愿者徐宁交谈";
+                case 1: return _inside != null && _activeBuilding.Id == "library" ? "前往借阅台 · 领取纪念册" : "前往翡翠湖图书馆 · 领取纪念册";
+                case 2: return "前往湖畔观景台 · 记录合影";
+                case 3: return "回到东风广场旁 · 交付纪念册与合影";
+                default: return "校园节已开场 · 自由漫游";
+            }
+        }
+
+        private string InteractionHint(Vector3 p)
+        {
+            if (_player.IsMounted) return _player.VehiclePrompt;
+            if (_player.IsSwimming) return "WASD 游泳 · 向浅岸上岸";
+            if (CanAdvance(p))
+            {
+                switch (_progress)
+                {
+                    case 0: return "E  ·  与徐宁交谈";
+                    case 1: return "E  ·  领取纪念册";
+                    case 2: return "E  ·  拍摄湖畔合影";
+                    default: return "E  ·  交付纪念册与合影";
+                }
+            }
+            if (_inside != null && Close(p, _inside.Exit, 2.3f)) return "向前走 · 返回校园";
+            if (_inside == null && TryDoor(p, out var building)) return "步行进入 · " + building.Name;
+            var npc = ClosestPerson(p);
+            if (npc != null) return $"E  ·  {npc.DisplayName}  /  {npc.ActivityLabel}";
+            return _player.VehiclePrompt;
+        }
+
+        private void RefreshView()
+        {
+            if (!_hud || !_player) return;
+            Vector3 p = _player.TrackedTransform.position;
+            Vector3 map = _inside != null ? _activeBuilding.Entrance : p;
+            Vector3? objective = NearbyObjective();
+            if (_inside != null && objective.HasValue) objective = _activeBuilding.Entrance;
+            _hud.UpdateView(AreaName(p) + "  /  " + _lighting.TimeLabel, ObjectiveText(), InteractionHint(p), _player.IsMounted,
+                _player.SpeedKph, map, _player.TrackedTransform.forward, objective, _progress, Steps);
+        }
+
+        private string AreaName(Vector3 p)
+        {
+            if (_inside != null) return $"{_activeBuilding.Name} · {CurrentFloor}F";
+            if (p.x >= CampusLayout.BridgeWestX && p.x <= CampusLayout.BridgeEastX && Mathf.Abs(p.z - CampusLayout.BridgeZ) < 2.14f)
+                return CampusLayout.LakeName + " · 白鹭桥";
+            if (CampusPlaza.Contains(p) || Close(p, CampusLayout.EventDesk, 10f)) return CampusLayout.LakeName + " · 东风广场";
+            if (CampusLayout.LakeDistance(p) < 10f) return CampusLayout.LakeName + " · 湖畔步道";
+            foreach (CampusGate portal in CampusSitePlan.Gates)
+                if (Close(p, portal.Position, 42f)) return "翡翠湖校区 · " + portal.Name;
+            if (p.z > 116f * CampusSitePlan.Scale && p.x > 75f * CampusSitePlan.Scale) return "东北运动区";
+            if (p.z > 59f * CampusSitePlan.Scale && p.x < -69f * CampusSitePlan.Scale) return "西北生活区";
+            if (p.x > 74f * CampusSitePlan.Scale) return "东部教学区";
+            if (p.z < -88f * CampusSitePlan.Scale) return "南部湖滨林地";
+            return "翡翠湖校区";
+        }
+
+        private static bool Close(Vector3 a, Vector3 b, float distance) => (a - b).sqrMagnitude < distance * distance;
+
+        private void OnDestroy()
+        {
+            if (_player)
+            {
+                _player.InteractPressed -= Interact;
+                if (_sound != null) _player.EnteredWater -= _sound.Splash;
+            }
+            CampusNpc.SetPlayer(null);
+            Time.timeScale = 1;
+        }
+    }
+}
+
+
+
+

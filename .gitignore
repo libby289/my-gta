@@ -1,0 +1,27 @@
+# Local Windows builds
+/Builds/
+
+# Unity-generated project data
+/FeicuiCampus/[Ll]ibrary/
+/FeicuiCampus/[Tt]emp/
+/FeicuiCampus/[Ll]ogs/
+/FeicuiCampus/[Oo]bj/
+/FeicuiCampus/[Uu]ser[Ss]ettings/
+/FeicuiCampus/[Mm]emoryCaptures/
+/FeicuiCampus/[Rr]ecordings/
+/FeicuiCampus/[Bb]uild/
+/FeicuiCampus/[Bb]uilds/
+/FeicuiCampus/sysinfo.txt
+
+# Local IDE and Blender files
+/FeicuiCampus/.vs/
+/FeicuiCampus/.idea/
+/FeicuiCampus/*.csproj
+/FeicuiCampus/*.sln
+/FeicuiCampus/*.slnx
+*.suo
+*.user
+*.blend[0-9]*
+Thumbs.db
+Desktop.ini
+.DS_Store
