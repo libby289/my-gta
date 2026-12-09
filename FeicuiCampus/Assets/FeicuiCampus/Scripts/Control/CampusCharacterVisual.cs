@@ -1,0 +1,90 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace FeicuiCampus
+{
+    internal static class CampusCharacterVisual
+    {
+        private const string ResourcePath = "Rebuild/Characters/";
+        private static readonly int OutfitTint = Shader.PropertyToID("_OutfitTint");
+        private static readonly string[] Residents = { "Field", "Studio", "Track", "Field", "Track", "Studio" };
+
+        internal static string Resident(int variant) => Residents[(int)((uint)variant % Residents.Length)];
+
+        // The imported skin uses bind matrices from Blender. An identity-axis pivot hierarchy
+        // continues to own gameplay rotations, avoiding a conversion of every legacy pose.
+        internal static bool TryAttach(Transform root, string design, Color clothing, bool showBag,
+            Transform hips, Transform chest, Transform head, Transform pack,
+            Transform leftArm, Transform rightArm, Transform leftElbow, Transform rightElbow,
+            Transform leftThigh, Transform rightThigh, Transform leftKnee, Transform rightKnee,
+            Transform leftFoot, Transform rightFoot)
+        {
+            var prefab = Resources.Load<GameObject>(ResourcePath + design);
+            var surface = Resources.Load<Material>(ResourcePath + "CharacterSurface");
+            if (!prefab || !surface)
+            {
+                Debug.LogWarning($"Campus character '{design}' is missing its FBX or surface.", root);
+                return false;
+            }
+
+            var instance = Object.Instantiate(prefab, root, false);
+            // Unity brings the right-handed Blender asset in facing -Z. Align the imported
+            // visual to CampusPlayer's +Z and pair the corresponding signed side anchors.
+            instance.transform.localRotation = Quaternion.Euler(0, 180f, 0);
+            instance.name = design + " · skinned character";
+            var targets = new Dictionary<string, Transform>
+            {
+                {"FC_Hips", hips}, {"FC_Chest", chest}, {"FC_Head", head}, {"FC_Pack", pack},
+                {"FC_Arm.R", leftArm}, {"FC_Arm.L", rightArm}, {"FC_Elbow.R", leftElbow}, {"FC_Elbow.L", rightElbow},
+                {"FC_Thigh.R", leftThigh}, {"FC_Thigh.L", rightThigh}, {"FC_Knee.R", leftKnee}, {"FC_Knee.L", rightKnee},
+                {"FC_Foot.R", leftFoot}, {"FC_Foot.L", rightFoot}
+            };
+            var imported = new Dictionary<string, Transform>();
+            var renderers = instance.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            foreach (var renderer in renderers)
+                foreach (var bone in renderer.bones)
+                    if (bone && targets.ContainsKey(bone.name)) imported[bone.name] = bone;
+
+            if (renderers.Length != 4 || imported.Count != targets.Count)
+            {
+                Debug.LogWarning($"Campus character '{design}' has an incomplete Blender rig.", root);
+                instance.SetActive(false);
+                Object.Destroy(instance);
+                return false;
+            }
+
+            foreach (var (name, target) in targets)
+            {
+                var bone = imported[name];
+                // Leave the imported pre-rotation and metre scale intact while moving the bone
+                // under its corresponding gameplay pivot. The resulting offset is a bind offset.
+                bone.SetParent(target, true);
+            }
+
+            var near = new List<Renderer>(2);
+            var far = new List<Renderer>(2);
+            var colors = new MaterialPropertyBlock();
+            colors.SetColor(OutfitTint, clothing);
+            foreach (var renderer in renderers)
+            {
+                renderer.sharedMaterial = surface;
+                renderer.SetPropertyBlock(colors);
+                bool isBag = renderer.name.StartsWith("FC_Bag", System.StringComparison.Ordinal);
+                renderer.enabled = showBag || !isBag;
+                if (!renderer.enabled) continue;
+
+                // Imported clips are deliberately absent. Give the manual jumps, strokes and
+                // seated poses one conservative sphere around the imported skin origin.
+                renderer.localBounds = new Bounds(renderer.localBounds.center, Vector3.one * 2.5f);
+                var list = renderer.name.EndsWith("_LOD1", System.StringComparison.Ordinal) ? far : near;
+                list.Add(renderer);
+            }
+
+            var lod = instance.AddComponent<LODGroup>();
+            lod.SetLODs(new[] { new LOD(.19f, near.ToArray()), new LOD(.008f, far.ToArray()) });
+            lod.localReferencePoint = Vector3.up * .89f;
+            lod.size = 1.8f;
+            return true;
+        }
+    }
+}

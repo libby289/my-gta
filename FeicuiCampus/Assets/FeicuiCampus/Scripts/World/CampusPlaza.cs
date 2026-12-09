@@ -23,7 +23,8 @@ namespace FeicuiCampus
             var root = CampusGeometry.Child(parent, "Dongfeng Plaza · lakeside amphitheatre").transform;
             root.localPosition = Center;
             root.localScale = new Vector3(FootprintScale, 1, FootprintScale);
-            var batch = new CampusMeshBatch(root);
+            bool hasModel = CampusRebuiltSite.TryPlace("DongfengPlaza", root, Vector3.zero);
+            CampusMeshBatch batch = hasModel ? null : new CampusMeshBatch(root);
             var groundVertices = new List<Vector3>();
             var groundTriangles = new List<int>();
             Material plazaPaving = m.Solid("Plaza · ivory granite paving", "D4CBC0", .28f);
@@ -40,7 +41,7 @@ namespace FeicuiCampus
                 var center = Vector3.up * StageHeight;
                 var aEdge = Polar(StageRadius, StageHeight, a);
                 var bEdge = Polar(StageRadius, StageHeight, b);
-                batch.Triangle(plazaPaving, center, bEdge, aEdge);
+                batch?.Triangle(plazaPaving, center, bEdge, aEdge);
                 ColliderTri(center, bEdge, aEdge);
                 Ring(rose, StageRadius - .23f, StageRadius, StageHeight + .011f, a, b);
                 for (int band = 1; band <= 3; band++)
@@ -49,8 +50,8 @@ namespace FeicuiCampus
                     Ring(rose, radius - .12f, radius + .12f, StageHeight + .012f, a, b);
                 }
                 if (i % 8 == 0)
-                    batch.Strip(rose, Polar(2.48f, 0, a), Polar(StageRadius - .1f, 0, a), .16f, StageHeight + .014f);
-                batch.Quad(edge, Polar(StageRadius, -.77f, a), aEdge, bEdge, Polar(StageRadius, -.77f, b));
+                    batch?.Strip(rose, Polar(2.48f, 0, a), Polar(StageRadius - .1f, 0, a), .16f, StageHeight + .014f);
+                batch?.Quad(edge, Polar(StageRadius, -.77f, a), aEdge, bEdge, Polar(StageRadius, -.77f, b));
             }
 
             // The outer promenade rises before the stepped seating descends to the open stage.
@@ -70,7 +71,7 @@ namespace FeicuiCampus
                     if (tA + tB > .001f)
                         Surface(edge, Polar(inner, StageHeight + step * StairRise * tA, a),
                             Polar(inner, StageHeight + step * StairRise * tB, b), Polar(inner, stepB, b), Polar(inner, stepA, a));
-                    batch.Quad(rose, Polar(inner + .01f, stepA + .011f, a), Polar(inner + .01f, stepB + .011f, b),
+                    batch?.Quad(rose, Polar(inner + .01f, stepA + .011f, a), Polar(inner + .01f, stepB + .011f, b),
                         Polar(inner + .097f, stepB + .011f, b), Polar(inner + .097f, stepA + .011f, a));
                 }
                 float rim = StageRadius + StairCount * StairTread;
@@ -96,12 +97,12 @@ namespace FeicuiCampus
             Cable(right, new Vector3(19.5f, .18f, 9.1f));
 
             var plaque = new Vector3(2.85f, .35f, 20.75f);
-            batch.Box(edge, plaque, new Vector3(3.3f, .52f, .66f));
-            batch.Box(rose, plaque + Vector3.up * .275f, new Vector3(3.52f, .085f, .77f));
+            batch?.Box(edge, plaque, new Vector3(3.3f, .52f, .66f));
+            batch?.Box(rose, plaque + Vector3.up * .275f, new Vector3(3.52f, .085f, .77f));
             CampusArchitecture.Sign(root, "Dongfeng Plaza inscription", "东 风 广 场", plaque + new Vector3(0, .065f, .346f),
                 .45f, CampusMaterials.Paint("FFF1CC"), 180, chinese: true);
 
-            batch.Flush("Dongfeng Plaza · stone rings, seating and membrane sails");
+            batch?.Flush("Dongfeng Plaza · stone rings, seating and membrane sails");
             var collisionMesh = new Mesh { name = "Dongfeng Plaza walkable surface" };
             collisionMesh.SetVertices(groundVertices);
             collisionMesh.SetTriangles(groundTriangles, 0);
@@ -109,23 +110,23 @@ namespace FeicuiCampus
 
             Vector3 Mast(Vector3 bottom, Vector3 cap)
             {
-                batch.Box(m.Curbs, bottom, new Vector3(.72f, .32f, .72f));
+                batch?.Box(m.Curbs, bottom, new Vector3(.72f, .32f, .72f));
                 CampusGeometry.Collider(root, "Canopy mast", (bottom + cap) * .5f, new Vector3(.57f, cap.y - bottom.y, .58f));
                 for (int i = 0; i < 3; i++)
                 {
                     Vector3 foot = Polar(.28f, 0, i * 120f);
                     Vector3 tip = foot * .38f;
-                    batch.Rod(steel, bottom + foot, cap + tip, .048f, .030f, 8);
+                    batch?.Rod(steel, bottom + foot, cap + tip, .048f, .030f, 8);
                     for (int r = 1; r < 15; r++)
                     {
                         float y = (float)r / 15;
                         Vector3 at = Vector3.Lerp(bottom + foot, cap + tip, y);
                         Vector3 otherFoot = Polar(.28f, 0, (i + 1) * 120f);
                         Vector3 other = Vector3.Lerp(bottom + otherFoot, cap + otherFoot * .38f, y);
-                        batch.Beam(steel, at, other, .035f, .031f);
+                        batch?.Beam(steel, at, other, .035f, .031f);
                     }
                 }
-                batch.Rod(steel, cap + Vector3.down * .13f, cap + Vector3.up * .10f, .16f, .095f, 10);
+                batch?.Rod(steel, cap + Vector3.down * .13f, cap + Vector3.up * .10f, .16f, .095f, 10);
                 return cap;
             }
 
@@ -135,7 +136,7 @@ namespace FeicuiCampus
                 for (int i = 0; i < 3; i++)
                 {
                     Vector3 leg = Polar(.44f, 0, i * 120f);
-                    batch.Rod(steel, foot + leg, tip, .033f, .025f, 7);
+                    batch?.Rod(steel, foot + leg, tip, .033f, .025f, 7);
                 }
                 CampusGeometry.Collider(root, "Canopy stay", foot + Vector3.up * height * .5f, new Vector3(.55f, height, .55f));
                 return tip;
@@ -143,6 +144,7 @@ namespace FeicuiCampus
 
             void Sail(Vector3 a, Vector3 b, Vector3 c, float sag)
             {
+                if (batch == null) return;
                 const int splits = 15;
                 var centroid = (a + b + c) / 3f;
                 Vector3 Point(int i, int j)
@@ -153,8 +155,8 @@ namespace FeicuiCampus
                 }
                 void Membrane(Vector3 p, Vector3 q, Vector3 r)
                 {
-                    batch.Triangle(sail, p, q, r);
-                    batch.Triangle(sail, r, q, p);
+                    batch?.Triangle(sail, p, q, r);
+                    batch?.Triangle(sail, r, q, p);
                 }
                 for (int i = 0; i < splits; i++)
                     for (int j = 0; j < splits - i; j++)
@@ -164,27 +166,27 @@ namespace FeicuiCampus
                     }
                 for (int i = 0; i < splits; i++)
                 {
-                    batch.Beam(steel, Point(i, 0), Point(i + 1, 0), .041f, .036f);
-                    batch.Beam(steel, Point(0, i), Point(0, i + 1), .041f, .036f);
-                    batch.Beam(steel, Point(i, splits - i), Point(i + 1, splits - i - 1), .041f, .036f);
+                    batch?.Beam(steel, Point(i, 0), Point(i + 1, 0), .041f, .036f);
+                    batch?.Beam(steel, Point(0, i), Point(0, i + 1), .041f, .036f);
+                    batch?.Beam(steel, Point(i, splits - i), Point(i + 1, splits - i - 1), .041f, .036f);
                 }
             }
 
             void Cable(Vector3 mast, Vector3 foot)
             {
-                batch.Box(m.Curbs, foot, new Vector3(.44f, .23f, .44f));
-                batch.Beam(steel, mast, foot + Vector3.up * .13f, .024f, .021f);
+                batch?.Box(m.Curbs, foot, new Vector3(.44f, .23f, .44f));
+                batch?.Beam(steel, mast, foot + Vector3.up * .13f, .024f, .021f);
             }
 
             void Ring(Material material, float inner, float outer, float y, float start, float end)
             {
-                batch.Quad(material, Polar(inner, y, start), Polar(inner, y, end),
+                batch?.Quad(material, Polar(inner, y, start), Polar(inner, y, end),
                     Polar(outer, y, end), Polar(outer, y, start));
             }
 
             void Surface(Material material, Vector3 v0, Vector3 v1, Vector3 v2, Vector3 v3)
             {
-                batch.Quad(material, v0, v1, v2, v3);
+                batch?.Quad(material, v0, v1, v2, v3);
                 ColliderTri(v0, v1, v2);
                 ColliderTri(v0, v2, v3);
             }

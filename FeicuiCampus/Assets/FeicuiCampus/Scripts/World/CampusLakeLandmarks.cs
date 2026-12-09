@@ -14,6 +14,9 @@ namespace FeicuiCampus
 
         internal static void BuildBridge(CampusMeshBatch batch, CampusMaterials materials, Transform root)
         {
+            if (CampusRebuiltSite.TryPlace("WhiteEgretBridge", root, new Vector3(0f, 0f, CenterZ)))
+                batch = null;
+
             Material masonry = materials.Solid("White Egret Bridge · river stone", "858C88", .24f);
             Material dressed = materials.Solid("White Egret Bridge · dressed arch stone", "66716E", .26f);
             Material paleStone = materials.Solid("White Egret Bridge · pale railing stone", "CACDC4", .23f);
@@ -52,18 +55,21 @@ namespace FeicuiCampus
                     AddQuad(triangles, previous + edge, previous + next, start + next, start + edge);
                 }
 
-                batch.Quad(masonry, sections[previous], sections[previous + 1], sections[start + 1], sections[start]);
-                batch.Quad(masonry, sections[previous + 8], sections[previous + 9], sections[start + 9], sections[start + 8]);
-                batch.Quad(dressed, sections[previous + 9], sections[previous], sections[start], sections[start + 9]);
-                batch.Quad(materials.Paving, sections[previous + 1], sections[previous + 8], sections[start + 8], sections[start + 1]);
+                if (batch != null)
+                {
+                    batch.Quad(masonry, sections[previous], sections[previous + 1], sections[start + 1], sections[start]);
+                    batch.Quad(masonry, sections[previous + 8], sections[previous + 9], sections[start + 9], sections[start + 8]);
+                    batch.Quad(dressed, sections[previous + 9], sections[previous], sections[start], sections[start + 9]);
+                    batch.Quad(materials.Paving, sections[previous + 1], sections[previous + 8], sections[start + 8], sections[start + 1]);
 
-                AddParapet(batch, dressed, paleStone, capStone, sections[previous + 1], sections[start + 1], nearZ + RailWidth * .5f);
-                AddParapet(batch, dressed, paleStone, capStone, sections[previous + 8], sections[start + 8], farZ - RailWidth * .5f);
+                    AddParapet(batch, dressed, paleStone, capStone, sections[previous + 1], sections[start + 1], nearZ + RailWidth * .5f);
+                    AddParapet(batch, dressed, paleStone, capStone, sections[previous + 8], sections[start + 8], farZ - RailWidth * .5f);
+                }
             }
 
             int last = sections.Length - 10;
-            batch.Quad(masonry, sections[0], sections[9], sections[8], sections[1]);
-            batch.Quad(masonry, sections[last], sections[last + 1], sections[last + 8], sections[last + 9]);
+            batch?.Quad(masonry, sections[0], sections[9], sections[8], sections[1]);
+            batch?.Quad(masonry, sections[last], sections[last + 1], sections[last + 8], sections[last + 9]);
             // Split the end caps at the rail bases to share edges with the deck.
             AddQuad(triangles, 0, 9, 8, 5);
             AddQuad(triangles, 0, 5, 4, 1);
@@ -74,8 +80,11 @@ namespace FeicuiCampus
             AddQuad(triangles, last + 1, last + 2, last + 3, last + 4);
             AddQuad(triangles, last + 5, last + 6, last + 7, last + 8);
 
-            AddPosts(batch, materials, paleStone, capStone);
-            AddLifesavingRing(batch, materials);
+            if (batch != null)
+            {
+                AddPosts(batch, materials, paleStone, capStone);
+                AddLifesavingRing(batch, materials);
+            }
 
             // One static, non-convex shell keeps the ramp continuous and leaves the arches open.
             var mesh = new Mesh { name = "White Egret Bridge collision" };
@@ -112,6 +121,12 @@ namespace FeicuiCampus
             {
                 float angleB = Mathf.Lerp(-sweep, sweep, (float)i / ArchSegments);
                 profile.Add(i == ArchSegments ? new Vector2(centerX + halfSpan, FootingY) : ArcPoint(angleB, radius));
+
+                if (batch == null)
+                {
+                    angleA = angleB;
+                    continue;
+                }
 
                 // Recess the radial joints between the raised voussoirs.
                 float joint = .023f / radius;

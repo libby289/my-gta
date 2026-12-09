@@ -13,7 +13,7 @@ namespace FeicuiCampus
             Roads(root, materials);
             Shoreline(root, materials);
             CampusPlaza.Build(root, materials);
-            CampusArchitecture.Gate(root, materials);
+            CampusGateModels.BuildNorthGate(root, materials);
             CampusGateModels.BuildSideGates(root, materials);
             Grounds(root, materials, root.gameObject.AddComponent<CampusStreetlights>());
             CampusDressing.Exteriors(root, materials);
@@ -25,6 +25,12 @@ namespace FeicuiCampus
 
         private static void Terrain(Transform parent, CampusMaterials m)
         {
+            if (CampusRebuiltSite.TryBuildGround(parent, m))
+            {
+                CampusWater.Build(parent, m);
+                return;
+            }
+
             const float margin = 12f;
             var bounds = CampusSitePlan.LakeBounds;
             float[] east = TerrainAxis(CampusLayout.HalfWidth, bounds.xMin - margin, bounds.xMax + margin);
@@ -236,13 +242,14 @@ namespace FeicuiCampus
                 bool crossing = Mathf.Abs(middle.z - CampusLayout.BridgeZ) < 3.6f
                     || Mathf.Abs(middle.z - CampusLayout.MainRoad) < 7.3f;
                 if (crossing || CampusPlaza.Contains(middle, 2f)) continue;
-                for (int tuft = 0; tuft < 3; ++tuft)
+                for (int tuft = 0; i % 3 == 0 && tuft < 3; ++tuft)
                 {
                     Vector2 atWater = Vector2.Lerp(shore[i], shore[next], Next(random, 1f));
                     Vector2 onBank = Vector2.Lerp(edge[i], edge[next], Next(random, 1f));
                     Vector3 p = CampusSitePlan.World(Vector2.Lerp(atWater, onBank, .55f + Next(random, .44f)));
                     p.y = CampusLayout.GroundHeight(p) + .025f;
                     float h = .35f + Next(random, .62f);
+                    if (CampusRebuiltNature.TryAdd(root, CampusRebuiltNature.Kind.Reed, p, h)) continue;
                     b.Beam(i % 4 == 0 ? m.LeafLight : m.Leaf, p, p + new Vector3(.11f, h, -.16f), .047f, .026f);
                 }
                 if (i % 3 != 0 || middle.z < -85 || Vector3.Distance(middle, CampusLayout.PavilionView) < 12) continue;
@@ -266,25 +273,33 @@ namespace FeicuiCampus
         {
             var center = CampusLayout.PavilionView + new Vector3(1.65f, 0, .12f);
             center.y = .14f;
-            b.Box(m.Curbs, center - Vector3.up * .088f, new Vector3(12.0f, .19f, 6.3f));
-            b.Box(m.Wood, center + Vector3.up * .022f, new Vector3(11.53f, .07f, 5.9f));
+            bool imported = CampusRebuiltSite.TryPlace("ShoreLookout", root, center);
+            if (!imported)
+            {
+                b.Box(m.Curbs, center - Vector3.up * .088f, new Vector3(12.0f, .19f, 6.3f));
+                b.Box(m.Wood, center + Vector3.up * .022f, new Vector3(11.53f, .07f, 5.9f));
+            }
             for (int row = -1; row <= 1; row += 2)
             {
                 for (int side = -1; side <= 1; side += 2)
                 {
                     var p = center + new Vector3(side * 5.13f, 1.72f, row * 2.37f);
-                    b.Box(m.WoodDark, p, new Vector3(.22f, 3.42f, .22f));
+                    if (!imported) b.Box(m.WoodDark, p, new Vector3(.22f, 3.42f, .22f));
                     CampusGeometry.Collider(root, "Lookout column", p, new Vector3(.25f, 3.45f, .25f));
                 }
-                b.Box(m.WoodDark, center + new Vector3(0, 3.38f, row * 2.37f), new Vector3(11.42f, .25f, .27f));
+                if (!imported)
+                    b.Box(m.WoodDark, center + new Vector3(0, 3.38f, row * 2.37f), new Vector3(11.42f, .25f, .27f));
             }
-            for (int i = -10; i <= 10; ++i)
-                b.Box(m.Wood, center + new Vector3(i * .55f, 3.54f, 0), new Vector3(.29f, .16f, 6.1f));
-            b.Box(m.Ink, center + new Vector3(0, 3.05f, -2.99f), new Vector3(3.19f, .52f, .12f));
+            if (!imported)
+            {
+                for (int i = -10; i <= 10; ++i)
+                    b.Box(m.Wood, center + new Vector3(i * .55f, 3.54f, 0), new Vector3(.29f, .16f, 6.1f));
+                b.Box(m.Ink, center + new Vector3(0, 3.05f, -2.99f), new Vector3(3.19f, .52f, .12f));
+            }
             CampusArchitecture.Sign(root, "Lookout name", "励 人 湖 观 景 台", center + new Vector3(0, 3.06f, -3.07f), .66f,
                 CampusMaterials.Paint("FFE3A6"), chinese: true);
             CampusGeometry.Collider(root, "Lookout deck", center + Vector3.up * .018f, new Vector3(11.5f, .10f, 5.9f));
-            Bench(b, m, center + new Vector3(0, -.14f, 1.37f), 180);
+            Bench(root, b, m, center + new Vector3(0, -.14f, 1.37f), 180);
         }
 
         private static void Grounds(Transform parent, CampusMaterials m, CampusStreetlights streetlights)
@@ -320,11 +335,11 @@ namespace FeicuiCampus
                         if (CampusSitePlan.LakeDistance(p) < 4.1f || CampusLayout.InBuildingPlot(p, 1.2f)
                             || Vector3.Distance(p, CampusSitePlan.Gate) < 12f) continue;
                         float yaw = Quaternion.LookRotation(-right * side).eulerAngles.y;
-                        Lamp(b, m, streetlights, p, yaw);
+                        Lamp(root, b, m, streetlights, p, yaw);
                         if (side > 0 && i % 2 == 1)
                         {
-                            Bench(b, m, p + direction * 2.6f, yaw - 90);
-                            Bin(b, m, p + direction * 4.25f);
+                            Bench(root, b, m, p + direction * 2.6f, yaw - 90);
+                            Bin(root, b, m, p + direction * 4.25f, yaw);
                         }
                     }
                 }
@@ -351,7 +366,7 @@ namespace FeicuiCampus
                 float t = (i + .5f) * Mathf.PI * .5f;
                 Vector3 direction = Radial(t);
                 Vector3 bench = center + direction * 11.8f;
-                Bench(b, m, bench + Vector3.up * .065f, Quaternion.LookRotation(direction).eulerAngles.y);
+                Bench(root, b, m, bench + Vector3.up * .065f, Quaternion.LookRotation(direction).eulerAngles.y);
                 Vector3 bed = center + direction * 14.25f;
                 b.Rod(m.Curbs, bed + Vector3.up * .066f, bed + Vector3.up * .45f, 1.25f, 1.3f, 16);
                 b.Rod(m.Shore, bed + Vector3.up * .44f, bed + Vector3.up * .47f, 1.17f, 1.16f, 16);
@@ -437,26 +452,30 @@ namespace FeicuiCampus
             CampusGeometry.Collider(root, "Festival counter", p + new Vector3(0, .61f, 0), new Vector3(3.8f, 1.15f, 1.08f));
         }
 
-        private static void Lamp(CampusMeshBatch b, CampusMaterials m, CampusStreetlights streetlights, Vector3 p, float yaw)
+        private static void Lamp(Transform root, CampusMeshBatch b, CampusMaterials m, CampusStreetlights streetlights, Vector3 p, float yaw)
         {
-            Vector3 forward = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+            Quaternion rotation = Quaternion.Euler(0, yaw, 0);
+            streetlights.Add(p + rotation * CampusRebuiltProps.LampLightOffset);
+            if (CampusRebuiltProps.TryLamp(root, p, yaw)) return;
+            Vector3 forward = rotation * Vector3.forward;
             b.Rod(m.Ink, p, p + Vector3.up * 4.25f, .12f, .074f, 7);
             b.Box(m.Curbs, p + Vector3.up * .105f, new Vector3(.32f, .21f, .32f));
             b.Beam(m.Ink, p + Vector3.up * 4.03f, p + Vector3.up * 4.45f + forward * 1.16f, .092f, .091f);
             b.Box(m.Ink, p + Vector3.up * 4.47f + forward * 1.07f, new Vector3(.35f, .12f, .70f), yaw);
             b.Box(m.Lamp, p + Vector3.up * 4.405f + forward * 1.07f, new Vector3(.255f, .021f, .56f), yaw);
-            streetlights.Add(p + Vector3.up * 4.26f + forward * 1.07f);
         }
 
-        private static void Bin(CampusMeshBatch b, CampusMaterials m, Vector3 p)
+        private static void Bin(Transform root, CampusMeshBatch b, CampusMaterials m, Vector3 p, float yaw)
         {
+            if (CampusRebuiltProps.TryBin(root, p, yaw)) return;
             b.Rod(m.Jade, p, p + Vector3.up * .94f, .27f, .27f, 9);
             b.Rod(m.DarkTrim, p + Vector3.up * .89f, p + Vector3.up * .99f, .295f, .295f, 9);
             b.Box(m.Ink, p + Vector3.up * .987f, new Vector3(.33f, .020f, .18f));
         }
 
-        private static void Bench(CampusMeshBatch b, CampusMaterials m, Vector3 p, float yaw)
+        private static void Bench(Transform root, CampusMeshBatch b, CampusMaterials m, Vector3 p, float yaw)
         {
+            if (CampusRebuiltProps.TryBench(root, p, yaw)) return;
             Quaternion rotation = Quaternion.Euler(0, yaw, 0);
             for (int side = -1; side <= 1; side += 2)
             {
@@ -483,12 +502,12 @@ namespace FeicuiCampus
                 for (int j = 0; j < 24; ++j)
                 {
                     Vector3 p = new Vector3(minX + Next(random, width), 0, minZ + Next(random, depth));
-                    if (Plantable(p, 3.2f)) Tree(b, m, random, p, 4.4f + Next(random, 4.5f));
+                    if (Plantable(p, 3.2f)) Tree(landscaping, b, m, random, p, 4.4f + Next(random, 4.5f));
                 }
                 for (int j = 0; j < 42; ++j)
                 {
                     Vector3 p = new Vector3(minX + Next(random, width), 0, minZ + Next(random, depth));
-                    if (Plantable(p, 1.1f)) Plant(b, m, random, p, j % 3 == 0);
+                    if (Plantable(p, 1.1f)) Plant(landscaping, b, m, random, p, j % 3 == 0);
                 }
                 b.Flush("Planting sector " + (iz * tiles + ix + 1));
             }
@@ -503,7 +522,7 @@ namespace FeicuiCampus
             {
                 Vector3 p = CampusSitePlan.World(Vector2.Lerp(center, ring[i], .62f));
                 p.y = CampusLayout.GroundHeight(p);
-                Willow(lakeshore, m, random, p, 4.6f + Next(random, 2.5f));
+                Willow(landscaping, lakeshore, m, random, p, 4.6f + Next(random, 2.5f));
             }
             float last = float.NegativeInfinity;
             float travel = 0;
@@ -515,10 +534,10 @@ namespace FeicuiCampus
                 if (CampusPlaza.Contains(p, 3.1f) || Mathf.Abs(p.z - CampusLayout.BridgeZ) < 6.1f
                     || CampusLayout.InBuildingPlot(p, 3.2f) || CampusSitePlan.OnRoute(p, 1.5f, false)
                     || Vector3.Distance(p, CampusLayout.PavilionView) < 9.4f) continue;
-                Willow(lakeshore, m, random, p, 5.6f + Next(random, 2.8f));
+                Willow(landscaping, lakeshore, m, random, p, 5.6f + Next(random, 2.8f));
                 last = travel;
             }
-            lakeshore.Flush("Willow banks and the southern lake island");
+            lakeshore.Flush("Willow banks and the lake island");
             AddWoodlandGroves(landscaping, m, random);
             Boundary(landscaping, m);
         }
@@ -548,6 +567,8 @@ namespace FeicuiCampus
                     var position = CampusSitePlan.World(point);
                     if (!Plantable(position, 2.4f) || occupied.Exists(previous => (previous - point).sqrMagnitude < 16.0f)) continue;
                     float height = 4.25f + Next(random, 5.0f);
+                    occupied.Add(point);
+                    if (CampusRebuiltNature.TryAdd(parent, CampusRebuiltNature.Kind.Broadleaf, position, height)) continue;
                     batch.Rod(m.Trunk, position, position + Vector3.up * height * .86f, .18f, .045f, 7);
                     batch.Ball(m.LeafDark, position + Vector3.up * (height * .68f), new Vector3(height * .29f, height * .27f, height * .25f), 0, 12, 8);
                     for (int branch = 0; branch < 5; ++branch)
@@ -559,7 +580,6 @@ namespace FeicuiCampus
                         batch.Ball(branch % 3 == 0 ? m.LeafLight : m.Leaf, position + Vector3.up * regrowth + side,
                             new Vector3(spread * 1.17f, spread * .92f, spread), azimuth * Mathf.Rad2Deg, 9, 6);
                     }
-                    occupied.Add(point);
                 }
                 batch.Flush("Mixed campus grove");
             }
@@ -577,8 +597,9 @@ namespace FeicuiCampus
             return true;
         }
 
-        private static void Willow(CampusMeshBatch b, CampusMaterials m, System.Random random, Vector3 p, float height)
+        private static void Willow(Transform root, CampusMeshBatch b, CampusMaterials m, System.Random random, Vector3 p, float height)
         {
+            if (CampusRebuiltNature.TryAdd(root, CampusRebuiltNature.Kind.Willow, p, height)) return;
             Vector3 fork = p + new Vector3(.18f, height * .50f, -.11f);
             b.Rod(m.Trunk, p, fork, .24f, .14f, 8);
             for (int wing = 0; wing < 6; ++wing)
@@ -601,8 +622,9 @@ namespace FeicuiCampus
 
         private static float Next(System.Random random, float scale) => (float)random.NextDouble() * scale;
 
-        private static void Tree(CampusMeshBatch b, CampusMaterials m, System.Random r, Vector3 p, float h)
+        private static void Tree(Transform root, CampusMeshBatch b, CampusMaterials m, System.Random r, Vector3 p, float h)
         {
+            if (CampusRebuiltNature.TryAdd(root, CampusRebuiltNature.Kind.Broadleaf, p, h)) return;
             float sway = Next(r, .68f) - .34f;
             var fork = p + new Vector3(sway, h * .60f, .04f);
             b.Rod(m.Trunk, p, fork, h * .036f, h * .017f, 7);
@@ -625,10 +647,11 @@ namespace FeicuiCampus
             b.Ball(m.LeafLight, p + new Vector3(sway, h * .91f, 0), new Vector3(spread * .68f, spread * .53f, spread * .66f), Next(r, 360), 13, 7);
         }
 
-        private static void Plant(CampusMeshBatch b, CampusMaterials m, System.Random r, Vector3 p, bool flowers)
+        private static void Plant(Transform root, CampusMeshBatch b, CampusMaterials m, System.Random r, Vector3 p, bool flowers)
         {
             float radius = .36f + Next(r, .59f);
-            b.Ball(flowers ? m.LeafLight : m.Leaf, p + Vector3.up * .27f, new Vector3(radius, .38f, radius * .73f), Next(r, 360), 7, 4);
+            if (!CampusRebuiltNature.TryAdd(root, CampusRebuiltNature.Kind.Shrub, p, .64f + radius * .24f))
+                b.Ball(flowers ? m.LeafLight : m.Leaf, p + Vector3.up * .27f, new Vector3(radius, .38f, radius * .73f), Next(r, 360), 7, 4);
             if (!flowers) return;
             for (int i = 0; i < 4; ++i)
             {

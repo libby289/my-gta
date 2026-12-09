@@ -21,6 +21,7 @@ namespace FeicuiCampus
         private static Vector3 _pedestrianPosition, _pedestrianVelocity;
 
         private Transform _visual, _head, _leftArm, _rightArm, _leftLeg, _rightLeg;
+        private Transform _leftElbow, _rightElbow, _leftKnee, _rightKnee, _leftFoot, _rightFoot;
         private GameObject _phone, _book;
         private CampusModel _model;
         private CharacterController _body;
@@ -700,6 +701,11 @@ namespace FeicuiCampus
                     break;
             }
             if (pose == Activity.Phone || pose == Activity.Read || pose == Activity.CheckList) head.y *= .42f;
+            if (_rightElbow && pose != Activity.Phone && pose != Activity.Read && pose != Activity.CheckList)
+            {
+                left.z = Mathf.Min(left.z, -6f);
+                right.z = Mathf.Max(right.z, 6f);
+            }
             left.x = left.x * idle - swing * .74f;
             right.x = right.x * idle + swing * .74f;
             float blend = 1f - Mathf.Exp(-11f * dt);
@@ -708,6 +714,19 @@ namespace FeicuiCampus
             SetPose(_rightArm, right, blend);
             SetPose(_leftLeg, new Vector3(swing, 0, 0), blend);
             SetPose(_rightLeg, new Vector3(-swing, 0, 0), blend);
+            if (_rightElbow)
+            {
+                // Retain the activity and shoulder arcs, adding follow-through in the skinned joints.
+                float elbows = pose == Activity.Phone || pose == Activity.Read || pose == Activity.CheckList ? -16f : -7f;
+                SetPose(_leftElbow, new Vector3(elbows - Mathf.Max(0f, -step) * 19f * _gait, 0, 0), blend);
+                SetPose(_rightElbow, new Vector3(elbows - Mathf.Max(0f, step) * 19f * _gait, 0, 0), blend);
+                float kneeLeft = 3f + Mathf.Max(0f, -Mathf.Cos(_stride)) * 29f * _gait;
+                float kneeRight = 3f + Mathf.Max(0f, Mathf.Cos(_stride)) * 29f * _gait;
+                SetPose(_leftKnee, new Vector3(kneeLeft, 0, 0), blend);
+                SetPose(_rightKnee, new Vector3(kneeRight, 0, 0), blend);
+                SetPose(_leftFoot, new Vector3((swing + kneeLeft) * -.61f, 0, 0), blend);
+                SetPose(_rightFoot, new Vector3((-swing + kneeRight) * -.61f, 0, 0), blend);
+            }
             SetPose(_visual, new Vector3(_gait * 3f, 0, step * _gait * 2.6f + breathing * idle * .9f), blend);
             _visual.localPosition = Vector3.up * (Mathf.Abs(step) * .036f * _gait + breathing * .007f);
             ShowProp(_phone, pose == Activity.Phone && _gait < .2f);
@@ -736,7 +755,8 @@ namespace FeicuiCampus
         {
             if (Uses(Activity.Phone))
             {
-                var phone = CampusModel.Pivot(_rightArm, "Phone", new Vector3(.018f, -.474f, .047f));
+                var phone = CampusModel.Pivot(_rightElbow ? _rightElbow : _rightArm, "Phone",
+                    _rightElbow ? new Vector3(.008f, -.282f, .063f) : new Vector3(.018f, -.474f, .047f));
                 var parts = model.Parts(phone);
                 parts.Box(frame, Vector3.zero, new Vector3(.080f, .145f, .021f));
                 parts.Box(paper, new Vector3(0, .005f, .012f), new Vector3(.067f, .116f, .004f));
@@ -746,7 +766,8 @@ namespace FeicuiCampus
             }
             if (Uses(Activity.Read) || Uses(Activity.CheckList))
             {
-                var book = CampusModel.Pivot(_rightArm, "Booklet", new Vector3(-.065f, -.475f, .055f));
+                var book = CampusModel.Pivot(_rightElbow ? _rightElbow : _rightArm, "Booklet",
+                    _rightElbow ? new Vector3(-.055f, -.286f, .075f) : new Vector3(-.065f, -.475f, .055f));
                 var parts = model.Parts(book);
                 parts.Box(frame, Vector3.zero, new Vector3(.196f, .173f, .025f));
                 parts.Box(paper, new Vector3(0, .004f, .017f), new Vector3(.180f, .158f, .012f));
@@ -761,8 +782,55 @@ namespace FeicuiCampus
         {
             _visual = CampusGeometry.Child(transform, "Character silhouette").transform;
             float bodyScale = .89f + (variant % 7) * .026f;
-            _visual.localScale = new Vector3(.91f + (variant % 4) * .045f, bodyScale, .96f);
             var model = _model = new CampusModel();
+            if (!BuildSkinned(clothing, variant))
+                BuildLegacy(model, clothing, variant);
+            BuildProps(model, model.Surface("Prop cover and frame", CampusMaterials.Paint("283137"), .27f),
+                model.Surface("Prop paper", CampusMaterials.Paint("D5C5A7"), .29f));
+            _visual.localScale = new Vector3(.91f + (variant % 4) * .045f, bodyScale, .96f);
+
+            _body = gameObject.AddComponent<CharacterController>();
+            _body.radius = .27f;
+            _body.height = 1.75f * bodyScale;
+            _body.center = Vector3.up * (_body.height * .5f);
+            _body.skinWidth = .027f;
+            _body.stepOffset = .20f;
+            _body.slopeLimit = 48f;
+            _body.minMoveDistance = 0f;
+        }
+
+        private bool BuildSkinned(Color clothing, int variant)
+        {
+            Transform hips = CampusModel.Pivot(_visual, "Hips", Vector3.up * .88f);
+            Transform chest = CampusModel.Pivot(hips, "Chest", Vector3.up * .095f);
+            Transform head = CampusModel.Pivot(chest, "Head", new Vector3(0, .475f, .018f));
+            Transform pack = CampusModel.Pivot(chest, "Bag", new Vector3(0, .280f, -.120f));
+            Transform leftArm = CampusModel.Pivot(chest, "Left shoulder", new Vector3(-.215f, .358f, 0));
+            Transform rightArm = CampusModel.Pivot(chest, "Right shoulder", new Vector3(.215f, .358f, 0));
+            Transform leftElbow = CampusModel.Pivot(leftArm, "Left elbow", Vector3.down * .239f);
+            Transform rightElbow = CampusModel.Pivot(rightArm, "Right elbow", Vector3.down * .239f);
+            Transform leftLeg = CampusModel.Pivot(hips, "Left hip", Vector3.left * .112f);
+            Transform rightLeg = CampusModel.Pivot(hips, "Right hip", Vector3.right * .112f);
+            Transform leftKnee = CampusModel.Pivot(leftLeg, "Left knee", Vector3.down * .407f);
+            Transform rightKnee = CampusModel.Pivot(rightLeg, "Right knee", Vector3.down * .407f);
+            Transform leftFoot = CampusModel.Pivot(leftKnee, "Left ankle", Vector3.down * .383f);
+            Transform rightFoot = CampusModel.Pivot(rightKnee, "Right ankle", Vector3.down * .383f);
+            bool attached = CampusCharacterVisual.TryAttach(_visual, CampusCharacterVisual.Resident(variant), clothing,
+                variant % 5 != 0, hips, chest, head, pack, leftArm, rightArm, leftElbow, rightElbow,
+                leftLeg, rightLeg, leftKnee, rightKnee, leftFoot, rightFoot);
+            if (!attached)
+            {
+                Destroy(hips.gameObject);
+                return false;
+            }
+            (_head, _leftArm, _rightArm, _leftLeg, _rightLeg) = (head, leftArm, rightArm, leftLeg, rightLeg);
+            (_leftElbow, _rightElbow, _leftKnee, _rightKnee, _leftFoot, _rightFoot) =
+                (leftElbow, rightElbow, leftKnee, rightKnee, leftFoot, rightFoot);
+            return true;
+        }
+
+        private void BuildLegacy(CampusModel model, Color clothing, int variant)
+        {
             Material coat = model.Surface("Outfit · " + DisplayName, clothing, .25f);
             Material seam = model.Surface("Stitching", Color.Lerp(clothing, CampusMaterials.Paint("263B43"), .42f), .25f);
             Material pants = model.Surface("Trouser twill", CampusMaterials.Paint(variant % 3 == 0 ? "657470" : "324653"), .22f);
@@ -808,16 +876,6 @@ namespace FeicuiCampus
             _rightArm = Arm(model, 1, coat, seam, skin);
             _leftLeg = Leg(model, -1, pants, shoe, trim);
             _rightLeg = Leg(model, 1, pants, shoe, trim);
-            BuildProps(model, hair, trim);
-
-            _body = gameObject.AddComponent<CharacterController>();
-            _body.radius = .27f;
-            _body.height = 1.75f * bodyScale;
-            _body.center = Vector3.up * (_body.height * .5f);
-            _body.skinWidth = .027f;
-            _body.stepOffset = .20f;
-            _body.slopeLimit = 48f;
-            _body.minMoveDistance = 0f;
         }
 
         private Transform Arm(CampusModel model, int sign, Material coat, Material seam, Material skin)

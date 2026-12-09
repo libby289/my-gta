@@ -28,6 +28,26 @@ namespace FeicuiCampus
             head = CampusModel.Pivot(chest, "Head", new Vector3(0f, 0.475f, 0.018f));
             pack = CampusModel.Pivot(chest, "Commuter pack", new Vector3(0f, 0.28f, -0.12f));
 
+            for (int i = 0; i < arms.Length; i++)
+            {
+                float side = i == 0 ? -1f : 1f;
+                Transform upper = CampusModel.Pivot(chest, "Shoulder", new Vector3(side * .215f, .358f, 0));
+                Transform lower = CampusModel.Pivot(upper, "Elbow", Vector3.down * .239f);
+                arms[i] = new Limb(upper, lower);
+                Transform thigh = CampusModel.Pivot(hips, "Hip", new Vector3(side * .112f, 0, 0));
+                Transform knee = CampusModel.Pivot(thigh, "Knee", Vector3.down * .407f);
+                Transform foot = CampusModel.Pivot(knee, "Ankle", Vector3.down * .383f);
+                legs[i] = new Limb(thigh, knee, foot);
+            }
+
+            if (!CampusCharacterVisual.TryAttach(Root, "Courier", CampusModel.Tone(0x3C8277), true,
+                    hips, chest, head, pack, arms[0].Upper, arms[1].Upper, arms[0].Lower, arms[1].Lower,
+                    legs[0].Upper, legs[1].Upper, legs[0].Lower, legs[1].Lower, legs[0].End, legs[1].End))
+                BuildLegacy();
+        }
+
+        private void BuildLegacy()
+        {
             // Windbreaker teal and slate form the silhouette, with amber safety trim and warm canvas.
             Material teal = model.Surface("Deep jade nylon", CampusModel.Tone(0x23716F));
             Material shoulder = model.Surface("Sea-glass panels", CampusModel.Tone(0x4B9690));
@@ -98,8 +118,8 @@ namespace FeicuiCampus
             for (int i = 0; i < arms.Length; i++)
             {
                 float side = i == 0 ? -1f : 1f;
-                Transform upper = CampusModel.Pivot(chest, "Shoulder", new Vector3(side * 0.215f, 0.358f, 0f));
-                Transform lower = CampusModel.Pivot(upper, "Elbow", Vector3.down * 0.239f);
+                Transform upper = arms[i].Upper;
+                Transform lower = arms[i].Lower;
                 CampusModel.Batch sleeve = model.Parts(upper);
                 sleeve.Oval(teal, new Vector3(0f, -0.108f, 0f), new Vector3(0.157f, 0.307f, 0.171f));
                 sleeve.Oval(shoulder, new Vector3(side * 0.017f, -0.038f, 0.002f), new Vector3(0.157f, 0.158f, 0.18f));
@@ -110,11 +130,10 @@ namespace FeicuiCampus
                 glove.Oval(skin, new Vector3(0f, -0.232f, 0.014f), new Vector3(0.096f, 0.142f, 0.093f),
                     new Vector3(15f, 0f, side * 4f));
                 glove.Bake();
-                arms[i] = new Limb(upper, lower);
 
-                Transform thigh = CampusModel.Pivot(hips, "Hip", new Vector3(side * 0.112f, 0f, 0f));
-                Transform shin = CampusModel.Pivot(thigh, "Knee", Vector3.down * 0.407f);
-                Transform shoe = CampusModel.Pivot(shin, "Ankle", Vector3.down * 0.383f);
+                Transform thigh = legs[i].Upper;
+                Transform shin = legs[i].Lower;
+                Transform shoe = legs[i].End;
                 CampusModel.Batch pants = model.Parts(thigh);
                 pants.Oval(fabric, new Vector3(0f, -0.179f, 0f), new Vector3(0.199f, 0.473f, 0.231f));
                 pants.Bake();
@@ -129,7 +148,6 @@ namespace FeicuiCampus
                 sneaker.Box(cream, new Vector3(0f, 0.056f, 0.07f), new Vector3(0.077f, 0.011f, 0.05f),
                     new Vector3(9f, 0f, 0f));
                 sneaker.Bake();
-                legs[i] = new Limb(thigh, shin, shoe);
             }
         }
 

@@ -61,6 +61,11 @@ namespace FeicuiCampus
         {
             var root = CampusGeometry.Child(parent, building.Name).transform;
             root.SetPositionAndRotation(building.Position, building.Rotation);
+            if (CampusAuthoredExteriors.TryAttach(root, building))
+            {
+                BuildAuthoredLibraryEntrance(root, building, m);
+                return;
+            }
             var mesh = new CampusMeshBatch(root);
             var stone = m.Solid("Library · pale silver granite", "CDCBC7", .25f);
             var tile = m.Solid("Library · recessed grey tile", "A0A39A", .23f);
@@ -280,6 +285,48 @@ namespace FeicuiCampus
             }
         }
 
+        private static void BuildAuthoredLibraryEntrance(Transform root, CampusBuilding building, CampusMaterials m)
+        {
+            var entry = new CampusMeshBatch(root);
+            var stone = m.Solid("Library · pale silver granite", "CDCBC7", .25f);
+            float width = building.Width, depth = building.Depth, height = building.Height;
+            float front = -depth * .5f, recess = front + 1.94f;
+            float floor = building.DoorFloor, threshold = building.DoorLocalZ;
+            float head = floor + CampusArchitecture.DoorClearHeight;
+            float openingHalf = CampusArchitecture.DoorHalfWidth + CampusArchitecture.VestibuleLiningThickness;
+            float vestibuleBack = front + 3.70f;
+            CampusGeometry.Collider(root, "Library mass", new Vector3(0, height * .5f, 2.23f),
+                new Vector3(width, height, depth - 4.45f));
+            BuildLibraryStairs(root, null, null, null, width, front, recess);
+            CampusArchitecture.BuildOpenGlassDoors(root, entry, m, m.Metal, threshold, floor);
+            CampusArchitecture.BuildVestibule(root, entry, m, floor, threshold, vestibuleBack);
+            CampusArchitecture.EntryBox(root, entry, stone, "Library vestibule floor",
+                new Vector3(-openingHalf, 0, recess + .18f), new Vector3(openingHalf, floor, vestibuleBack));
+
+            const float doorBayHalf = 2.85f;
+            float glazingZ = threshold + .09f, transomBottom = head + .09f, transomTop = head + .36f;
+            CampusArchitecture.EntryBox(root, entry, m.DarkTrim, "Library door transom",
+                new Vector3(-doorBayHalf, transomBottom, glazingZ - .065f), new Vector3(doorBayHalf, transomTop, recess + .028f));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float left = side < 0 ? -doorBayHalf : openingHalf;
+                float right = side < 0 ? -openingHalf : doorBayHalf;
+                BuildWindowStrip(entry, m.Glass, m.BrightGlass, m.Metal,
+                    new Vector3(left, floor, glazingZ), new Vector3(right, floor, glazingZ), transomBottom, 2, .77f);
+                CampusGeometry.Collider(root, "Library entry sidelight",
+                    new Vector3((left + right) * .5f, (floor + transomBottom) * .5f, glazingZ),
+                    new Vector3(right - left, transomBottom - floor, .12f));
+                float x = side * doorBayHalf;
+                CampusArchitecture.EntryBox(root, entry, stone, "Library door bay return",
+                    new Vector3(x - .08f, floor, glazingZ - .035f), new Vector3(x + .08f, transomTop, recess + .028f));
+                CampusGeometry.Collider(root, "Library portico column",
+                    new Vector3(side * 11.90f, 7.38f, front - .12f), new Vector3(.88f, 12.80f, .88f));
+                CampusGeometry.Collider(root, "Library inner column",
+                    new Vector3(side * 6.13f, 5.90f, recess + .17f), new Vector3(.70f, 9.40f, .70f));
+            }
+            entry.Flush("Library landing, sliding doors and vestibule");
+        }
+
         private static void BuildLibraryStairs(Transform root, CampusMeshBatch mesh, Material stone, Material joint,
             float width, float front, float recess)
         {
@@ -292,6 +339,8 @@ namespace FeicuiCampus
                 float farEdge = recess + .18f;
                 var step = new Vector3(0, y * .5f, (nearEdge + farEdge) * .5f);
                 var span = new Vector3(stairWidth, y, farEdge - nearEdge);
+                CampusGeometry.Collider(root, "Library stone stair " + level, step, span);
+                if (mesh == null) continue;
                 mesh.Box(stone, step, span);
                 mesh.Box(joint, new Vector3(0, y + .006f, nearEdge + .065f), new Vector3(stairWidth, .012f, .07f));
                 float exposed = level + 1 == CampusLayout.LibraryStepCount ? farEdge - nearEdge : .69f;
@@ -300,7 +349,6 @@ namespace FeicuiCampus
                     float x = -stairWidth * .5f + stairWidth * (seam + (level % 2) * .22f) / treadsAcross;
                     mesh.Box(joint, new Vector3(x, y + .005f, nearEdge + exposed * .5f), new Vector3(.020f, .010f, exposed - .04f));
                 }
-                CampusGeometry.Collider(root, "Library stone stair " + level, step, span);
             }
         }
 

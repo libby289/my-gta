@@ -65,6 +65,11 @@ namespace FeicuiCampus
             }
             var root = CampusGeometry.Child(parent, data.Name).transform;
             root.SetPositionAndRotation(data.Position, data.Rotation);
+            if (CampusAuthoredExteriors.TryAttach(root, data))
+            {
+                BuildAuthoredEntrance(root, data, m);
+                return;
+            }
             var batch = new CampusMeshBatch(root);
             float floorWidth = data.Width, floorDepth = data.Depth, height = data.Height;
             float frontZ = -floorDepth * .5f;
@@ -161,6 +166,34 @@ namespace FeicuiCampus
             batch.Flush(data.Eng + " · masonry and glazing");
         }
 
+        private static void BuildAuthoredEntrance(Transform root, CampusBuilding data, CampusMaterials m)
+        {
+            var batch = new CampusMeshBatch(root);
+            float halfWidth = data.Width * .5f;
+            float front = -data.Depth * .5f;
+            float vestibuleBack = front + 3f;
+            float masonryBack = vestibuleBack + VestibuleLiningThickness;
+            float openingHalf = DoorHalfWidth + VestibuleLiningThickness;
+            float openingTop = data.DoorFloor + DoorClearHeight + VestibuleLiningThickness;
+            BuildEntryWall(root, null, null, "Building collision", halfWidth,
+                0, data.Height, front, masonryBack, openingHalf, openingTop);
+            EntryBox(root, null, null, "Building collision · rear",
+                new Vector3(-halfWidth, 0, masonryBack), new Vector3(halfWidth, data.Height, -front));
+
+            float entryWidth = Mathf.Min(7.8f, data.Width * .36f);
+            float canopyHeight = data.Kind == CampusBuildingKind.Library ? 4f : 3.05f;
+            BuildFacadeApproach(root, batch, m, front, vestibuleBack, entryWidth + 5.6f);
+            BuildOpenGlassDoors(root, batch, m, m.Metal, data.DoorLocalZ, data.DoorFloor);
+            BuildVestibule(root, batch, m, data.DoorFloor, data.DoorLocalZ, vestibuleBack);
+            CampusGeometry.Collider(root, "Vestibule canopy collision",
+                new Vector3(0, canopyHeight + .13f, front - 1.39f), new Vector3(entryWidth + 2.3f, .29f, 3.2f));
+            for (int side = -1; side <= 1; side += 2)
+                CampusGeometry.Collider(root, "Vestibule column collision",
+                    new Vector3(side * (entryWidth * .5f + .45f), canopyHeight * .5f, front - 2.10f),
+                    new Vector3(.50f, canopyHeight, .50f));
+            batch.Flush("Approach, sliding doors and vestibule");
+        }
+
         private static void BuildFacadeApproach(Transform root, CampusMeshBatch batch, CampusMaterials m,
             float front, float vestibuleBack, float apronWidth)
         {
@@ -205,7 +238,7 @@ namespace FeicuiCampus
         {
             var center = (min + max) * .5f;
             var size = max - min;
-            batch.Box(material, center, size);
+            batch?.Box(material, center, size);
             if (root) CampusGeometry.Collider(root, name, center, size);
         }
 

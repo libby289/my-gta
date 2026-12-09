@@ -1,0 +1,158 @@
+{
+  "FC_RoughGranite": {
+    "srgb": "767D79",
+    "smoothness": 0.18000000000000005,
+    "metallic": 0,
+    "emission": 0
+  },
+  "FC_ArchGranite": {
+    "srgb": "555F5D",
+    "smoothness": 0.32999999999999996,
+    "metallic": 0,
+    "emission": 0
+  },
+  "FC_Mortar": {
+    "srgb": "505551",
+    "smoothness": 0.12,
+    "metallic": 0,
+    "emission": 0
+  },
+  "FC_WhiteGranite": {
+    "srgb": "D3D4CD",
+    "smoothness": 0.38,
+    "metallic": 0,
+    "emission": 0
+  },
+  "FC_GreyGranite": {
+    "srgb": "B7B9AF",
+    "smoothness": 0.36,
+    "metallic": 0,
+    "emission": 0
+  },
+  "FC_PavingIvory": {
+    "srgb": "D1C9BA",
+    "smoothness": 0.36,
+    "metallic": 0,
+    "emission": 0
+  },
+  "FC_Promenade": {
+    "srgb": "A5AAA7",
+    "smoothness": 0.27,
+    "metallic": 0,
+    "emission": 0
+  },
+  "FC_RoseGranite": {
+    "srgb": "AC7776",
+    "smoothness": 0.39,
+    "metallic": 0,
+    "emission": 0
+  },
+  "FC_RoseRiser": {
+    "srgb": "BF968B",
+    "smoothness": 0.28,
+    "metallic": 0,
+    "emission": 0
+  },
+  "FC_CanopyCloth": {
+    "srgb": "F4E8CB",
+    "smoothness": 0.37,
+    "metallic": 0,
+    "emission": 0
+  },
+  "FC_CanopyWebbing": {
+    "srgb": "D9CCAC",
+    "smoothness": 0.30000000000000004,
+    "metallic": 0,
+    "emission": 0
+  },
+  "FC_PowderAluminum": {
+    "srgb": "D9E0DD",
+    "smoothness": 0.64,
+    "metallic": 0.21,
+    "emission": 0
+  },
+  "FC_Cables": {
+    "srgb": "758585",
+    "smoothness": 0.55,
+    "metallic": 0.58,
+    "emission": 0
+  },
+  "FC_CharcoalIron": {
+    "srgb": "303A3B",
+    "smoothness": 0.5800000000000001,
+    "metallic": 0.48,
+    "emission": 0
+  },
+  "FC_AnodizedBronze": {
+    "srgb": "A4743F",
+    "smoothness": 0.64,
+    "metallic": 0.72,
+    "emission": 0
+  },
+  "FC_AnodizedHighlight": {
+    "srgb": "C59554",
+    "smoothness": 0.6599999999999999,
+    "metallic": 0.68,
+    "emission": 0
+  },
+  "FC_BlueSteelGlass": {
+    "srgb": "577885",
+    "smoothness": 0.81,
+    "metallic": 0.28,
+    "emission": 0
+  },
+  "FC_BlueSteelShadow": {
+    "srgb": "46616C",
+    "smoothness": 0.8,
+    "metallic": 0.35,
+    "emission": 0
+  },
+  "FC_RoughAsphalt": {
+    "srgb": "535956",
+    "smoothness": 0.14,
+    "metallic": 0,
+    "emission": 0
+  },
+  "FC_OpalLamp": {
+    "srgb": "FBCD8F",
+    "smoothness": 0.76,
+    "metallic": 0,
+    "emission": 0.36
+  },
+  "FC_RescueOrange": {
+    "srgb": "E96839",
+    "smoothness": 0.5900000000000001,
+    "metallic": 0,
+    "emission": 0
+  },
+  "FC_Cedar0": {
+    "srgb": "925D3F",
+    "smoothness": 0.35,
+    "metallic": 0,
+    "emission": 0
+  },
+  "FC_Cedar1": {
+    "srgb": "A66F4B",
+    "smoothness": 0.35,
+    "metallic": 0,
+    "emission": 0
+  },
+  "FC_Cedar2": {
+    "srgb": "AA7653",
+    "smoothness": 0.35,
+    "metallic": 0,
+    "emission": 0
+  },
+  "FC_Cedar3": {
+    "srgb": "876047",
+    "smoothness": 0.35,
+    "metallic": 0,
+    "emission": 0
+  },
+  "FC_Cedar4": {
+    "srgb": "B07A58",
+    "smoothness": 0.35,
+    "metallic": 0,
+    "emission": 0
+  }
+}

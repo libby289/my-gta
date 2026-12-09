@@ -7,7 +7,8 @@ namespace FeicuiCampus
         private static void BuildUpperFloor(Transform root, CampusBuilding building, CampusMaterials m, int floor)
         {
             var b = new CampusMeshBatch(root);
-            RoomEnvelope(root, b, m);
+            RoomEnvelope(root, b, m, building.Kind);
+            CeilingFinish(root, building.Kind, workshop: floor > 2);
             StairEntry(root, b, m, floor);
 
             // The front cross-aisle (at the stair door's Z) and the central aisle link all the room layouts.
@@ -73,10 +74,9 @@ namespace FeicuiCampus
                 for (int row = -1; row <= 1; ++row)
                 {
                     float z = row * 5.25f;
-                    b.Box(m.DarkTrim, new Vector3(x, 4.46f, z), new Vector3(3.12f, .12f, .33f));
-                    b.Box(m.Lamp, new Vector3(x, 4.38f, z), new Vector3(2.95f, .05f, .25f));
+                    CeilingFixture(root, b, m, new Vector3(x, 4.475f, z), 3.12f, .33f);
                 }
-                PointLight(root, new Vector3(x, 3.62f, .35f), 8.6f, 12.5f);
+                PointLight(root, new Vector3(x, 3.62f, .35f), 9.8f, 12.5f, "FFF1DD");
             }
             b.Flush($"F{floor} · {title}");
         }
@@ -87,7 +87,7 @@ namespace FeicuiCampus
             {
                 bool reading = floor == 2;
                 for (int i = 0; i < 3; ++i)
-                    Bookshelf(root, b, m, new Vector3(side * (reading ? 9.55f : 7.65f), 0, -2.50f + i * 4.05f), side * 90);
+                    Bookshelf(root, b, m, new Vector3(side * (reading ? 9.55f : 7.65f), 0, -2.50f + i * 4.05f), side * 90f);
 
                 for (int i = 0; i < 2; ++i)
                 {
@@ -95,23 +95,27 @@ namespace FeicuiCampus
                     if (reading)
                     {
                         Table(root, b, m, p, 2.8f, 1.48f);
-                        Chair(b, m, p + new Vector3(-.64f, 0, -1.02f), 0);
-                        Chair(b, m, p + new Vector3(.64f, 0, -1.02f), 0);
-                        DeskLamp(b, m, p + new Vector3(-.92f, .81f, .42f));
-                        b.Box(m.BookGreen, p + new Vector3(.4f, .835f, -.18f), new Vector3(.33f, .048f, .24f), 16);
+                        Chair(root, b, m, p + new Vector3(-.64f, 0, -1.02f), 0);
+                        Chair(root, b, m, p + new Vector3(.64f, 0, -1.02f), 0);
+                        DeskLamp(root, b, m, p + new Vector3(-.92f, .81f, .42f));
+                        Notebook(root, b, m, p + new Vector3(.4f, .808f, -.18f), 16);
                     }
                     else
                     {
-                        SolidBox(root, b, m.WoodDark, "Collections cabinet", p + Vector3.up * .47f, new Vector3(2.44f, .94f, 1.18f));
-                        b.Box(m.Awning, p + Vector3.up * .971f, new Vector3(2.27f, .064f, 1.04f));
-                        for (int j = -1; j <= 1; ++j)
+                        CampusGeometry.Collider(root, "Collections cabinet", p + Vector3.up * .47f, new Vector3(2.44f, .94f, 1.18f));
+                        if (!TryFixture(root, "CollectionsCabinet", p))
                         {
-                            b.Box(j == 0 ? m.BookGold : m.BookRed, p + new Vector3(j * .68f, 1.027f, .05f), new Vector3(.43f, .053f, .39f), 9 * j);
-                            b.Box(m.White, p + new Vector3(j * .68f, 1.009f, -.32f), new Vector3(.23f, .016f, .096f));
+                            b.Box(m.WoodDark, p + Vector3.up * .47f, new Vector3(2.44f, .94f, 1.18f));
+                            b.Box(m.Awning, p + Vector3.up * .971f, new Vector3(2.27f, .064f, 1.04f));
+                            for (int j = -1; j <= 1; ++j)
+                            {
+                                b.Box(j == 0 ? m.BookGold : m.BookRed, p + new Vector3(j * .68f, 1.027f, .05f), new Vector3(.43f, .053f, .39f), 9 * j);
+                                b.Box(m.White, p + new Vector3(j * .68f, 1.009f, -.32f), new Vector3(.23f, .016f, .096f));
+                            }
                         }
                     }
                 }
-                Plant(b, m, new Vector3(side * 3.10f, 0, 7.14f));
+                Plant(root, b, m, new Vector3(side * 3.10f, 0, 7.14f));
             }
         }
 
@@ -124,18 +128,19 @@ namespace FeicuiCampus
                 {
                     Vector3 p = new Vector3(side * 4.68f, 0, -2.56f + row * (seminar ? 3.02f : 5.24f));
                     float depth = seminar ? .90f : 1.95f;
-                    Table(root, b, m, p, 3.58f, depth);
+                    Table(root, b, m, p, 3.58f, depth, seminar ? FurnitureStyle.Teaching : FurnitureStyle.Study);
                     for (int seat = -1; seat <= 1; seat += 2)
                     {
-                        Chair(b, m, p + new Vector3(seat * .91f, 0, -depth / 2 - .33f), 0);
-                        b.Box(m.White, p + new Vector3(seat * .91f, .819f, -.21f), new Vector3(.32f, .021f, .38f), seat * 11);
+                        Chair(root, b, m, p + new Vector3(seat * .91f, 0, -depth / 2 - .33f), 0,
+                            seminar ? FurnitureStyle.Teaching : FurnitureStyle.Study);
+                        Notebook(root, b, m, p + new Vector3(seat * .91f, .808f, -.21f), seat * 11f + 3f * row);
                         if (!seminar)
-                            Chair(b, m, p + new Vector3(seat * .91f, 0, depth / 2 + .33f), 180);
+                            Chair(root, b, m, p + new Vector3(seat * .91f, 0, depth / 2 + .33f), 180);
                     }
                 }
-                WallBoard(b, m, new Vector3(side * 5.02f, 1.91f, 8.80f), seminar ? 5.08f : 3.60f, seminar ? m.Carpet : m.White);
+                WallBoard(root, b, m, new Vector3(side * 5.02f, 1.91f, 8.80f), seminar ? 5.08f : 3.60f, seminar ? m.Carpet : m.White);
             }
-            if (seminar) Table(root, b, m, new Vector3(0, 0, 6.82f), 2.12f, .85f);
+            if (seminar) Table(root, b, m, new Vector3(0, 0, 6.82f), 2.12f, .85f, FurnitureStyle.Office);
         }
 
         private static string ScienceUpper(Transform root, CampusMeshBatch b, CampusMaterials m, int floor)
@@ -145,31 +150,32 @@ namespace FeicuiCampus
                 for (int row = 0; row < (floor == 2 ? 3 : 2); ++row)
                 {
                     Vector3 p = new Vector3(side * 5.30f, 0, -2.56f + row * (floor == 2 ? 3.45f : 4.60f));
-                    Table(root, b, m, p, 4.12f, floor == 4 ? 1.84f : 1.48f);
+                    Table(root, b, m, p, 4.12f, floor == 4 ? 1.84f : 1.48f, FurnitureStyle.Lab);
                     for (int end = -1; end <= 1; end += 2)
                     {
                         Vector3 station = p + new Vector3(end * 1.04f, .81f, .19f);
                         if (floor == 2)
                         {
-                            b.Box(m.Metal, station + Vector3.up * .085f, new Vector3(.085f, .17f, .14f));
-                            b.Box(m.Ink, station + Vector3.up * .39f, new Vector3(.87f, .48f, .098f));
-                            b.Box(m.RoadReflector, station + new Vector3(0, .39f, -.055f), new Vector3(.73f, .36f, .019f));
-                            Chair(b, m, p + new Vector3(end * 1.04f, 0, -1.05f), 0);
+                            MonitorStation(root, b, m, station);
+                            Chair(root, b, m, p + new Vector3(end * 1.04f, 0, -1.05f), 0, FurnitureStyle.Lab);
                         }
                         else if (floor == 3)
                         {
-                            b.Box(m.DarkTrim, station, new Vector3(1.38f, .03f, .84f));
-                            b.Box(m.Amber, station + Vector3.up * .16f, new Vector3(.48f, .28f, .42f));
-                            b.Rod(m.Metal, station + new Vector3(.40f, .035f, .14f), station + new Vector3(.40f, .47f, .14f), .085f, .085f, 8);
+                            if (!TryFixture(root, "MakerStation", station))
+                            {
+                                b.Box(m.DarkTrim, station, new Vector3(1.38f, .03f, .84f));
+                                b.Box(m.Amber, station + Vector3.up * .16f, new Vector3(.48f, .28f, .42f));
+                                b.Rod(m.Metal, station + new Vector3(.40f, .035f, .14f), station + new Vector3(.40f, .47f, .14f), .085f, .085f, 8);
+                            }
                         }
-                        else
+                        else if (!TryFixture(root, "MicroscopeStation", station))
                         {
                             b.Rod(m.Metal, station, station + Vector3.up * .39f, .25f, .086f, 9);
                             b.Ball(row == 0 ? m.BrightGlass : m.BookGold, station + Vector3.up * .65f, new Vector3(.32f, .28f, .32f), 0, 10, 6);
                         }
                     }
                 }
-                WallBoard(b, m, new Vector3(side * 5.38f, 2.0f, 8.80f), 5.42f, floor == 4 ? m.Glass : m.White);
+                WallBoard(root, b, m, new Vector3(side * 5.38f, 2.0f, 8.80f), 5.42f, floor == 4 ? m.Glass : m.White);
                 if (floor == 3)
                     SolidBox(root, b, m.DarkTrim, "Workshop storage", new Vector3(side * 8.85f, .65f, 6.45f), new Vector3(2.8f, 1.30f, 1.28f));
                 if (floor == 4)
@@ -187,22 +193,25 @@ namespace FeicuiCampus
                     Vector3 p = new Vector3(side * 5.3f, 0, -2.63f + row * 3.87f);
                     if (floor == 2)
                     {
-                        SolidBox(root, b, m.Curbs, "Exhibition pedestal", p + Vector3.up * .52f, new Vector3(1.50f, 1.04f, 1.42f));
-                        b.Rod(m.WoodDark, p + Vector3.up * 1.04f, p + Vector3.up * 1.27f, .27f, .24f, 8);
-                        b.Ball(row == 1 ? m.Orange : m.BrightGlass, p + Vector3.up * 1.67f,
-                            new Vector3(.37f, .49f - .11f * row, .31f + .10f * row), row * 40f, 10, 6);
+                        GalleryObject(root, b, m, p, row, large: true);
                     }
                     else
                     {
                         Table(root, b, m, p, 2.74f, 1.49f);
-                        Chair(b, m, p + new Vector3(.62f, 0, -1.03f), 0);
-                        b.Box(m.Awning, p + new Vector3(-.46f, .824f, .20f), new Vector3(.89f, .039f, .62f), side * 12f);
-                        for (int i = -1; i <= 1; ++i)
-                            b.Box(i == 0 ? m.BookBlue : m.BookRed, p + new Vector3(.63f + i * .14f, .86f, .14f), new Vector3(.10f, .11f, .18f));
+                        Chair(root, b, m, p + new Vector3(.62f, 0, -1.03f), 0);
+                        Notebook(root, b, m, p + new Vector3(-.46f, .808f, .20f), side * 12f);
+                        Notebook(root, b, m, p + new Vector3(.63f, .808f, .14f), -side * 8f, open: false);
                         Easel(root, b, m, p + new Vector3(side * 3.45f, 0, .21f));
                     }
                 }
-                WallBoard(b, m, new Vector3(side * 5.52f, 1.99f, 8.80f), 4.16f, floor == 2 ? m.Orange : m.Awning);
+                if (floor == 2)
+                {
+                    for (int i = -1; i <= 1; ++i)
+                        Poster(root, b, m, new Vector3(side * 5.52f + i * 1.68f, 1.99f, 8.80f), i == 0);
+                    GalleryWallWash(root, side * 5.52f);
+                }
+                else
+                    WallBoard(root, b, m, new Vector3(side * 5.52f, 1.99f, 8.80f), 4.16f, m.Awning);
             }
         }
 
@@ -216,25 +225,29 @@ namespace FeicuiCampus
                     if (floor == 2)
                     {
                         Vector3 p = new Vector3(side * 8.62f, 0, z);
-                        SolidBox(root, b, m.WoodDark, "Bed frame", p + Vector3.up * .26f, new Vector3(2.41f, .52f, 1.26f));
-                        b.Box(m.White, p + Vector3.up * .565f, new Vector3(2.34f, .16f, 1.20f));
-                        b.Box(row == 0 ? m.BookBlue : m.Carpet, p + new Vector3(-side * .28f, .67f, 0), new Vector3(1.73f, .095f, 1.23f));
-                        b.Box(m.Awning, p + new Vector3(side * .77f, .69f, 0), new Vector3(.53f, .105f, .78f));
-                        b.Box(m.Wood, p + new Vector3(side * 1.20f, .53f, 0), new Vector3(.14f, 1.06f, 1.35f));
+                        CampusGeometry.Collider(root, "Bed frame", p + Vector3.up * .26f, new Vector3(2.41f, .52f, 1.26f));
+                        if (!TryFixture(root, row == 0 ? "DormBedNavy" : "DormBedJade", p, side == 1 ? 0 : 180))
+                        {
+                            b.Box(m.WoodDark, p + Vector3.up * .26f, new Vector3(2.41f, .52f, 1.26f));
+                            b.Box(m.White, p + Vector3.up * .565f, new Vector3(2.34f, .16f, 1.20f));
+                            b.Box(row == 0 ? m.BookBlue : m.Carpet, p + new Vector3(-side * .28f, .67f, 0), new Vector3(1.73f, .095f, 1.23f));
+                            b.Box(m.Awning, p + new Vector3(side * .77f, .69f, 0), new Vector3(.53f, .105f, .78f));
+                            b.Box(m.Wood, p + new Vector3(side * 1.20f, .53f, 0), new Vector3(.14f, 1.06f, 1.35f));
+                        }
                         SolidBox(root, b, m.Limestone, "Dorm bay divider", new Vector3(side * 8.73f, 1.17f, z + 2.16f),
                             new Vector3(5.95f, 2.34f, .16f));
                         Vector3 desk = new Vector3(side * 5.32f, 0, z - .45f);
-                        Table(root, b, m, desk, 1.65f, .78f);
-                        Chair(b, m, desk + new Vector3(0, 0, -.70f), 0);
-                        DeskLamp(b, m, desk + new Vector3(side * .56f, .81f, .20f));
+                        Table(root, b, m, desk, 1.65f, .78f, FurnitureStyle.Office);
+                        Chair(root, b, m, desk + new Vector3(0, 0, -.70f), 0);
+                        DeskLamp(root, b, m, desk + new Vector3(side * .56f, .81f, .20f));
                     }
                     else
                     {
                         Vector3 p = new Vector3(side * 4.40f, 0, z);
                         Table(root, b, m, p, 2.72f, 1.38f);
-                        Chair(b, m, p + new Vector3(-.57f, 0, -.98f), 0);
-                        Chair(b, m, p + new Vector3(.57f, 0, -.98f), 0);
-                        DeskLamp(b, m, p + new Vector3(.97f, .81f, .35f));
+                        Chair(root, b, m, p + new Vector3(-.57f, 0, -.98f), 0);
+                        Chair(root, b, m, p + new Vector3(.57f, 0, -.98f), 0);
+                        DeskLamp(root, b, m, p + new Vector3(.97f, .81f, .35f));
                         Bookshelf(root, b, m, new Vector3(side * 9.40f, 0, z + .10f), side * 90);
                     }
                 }
@@ -248,7 +261,7 @@ namespace FeicuiCampus
                 for (int row = 0; row < 2; ++row)
                 {
                     Vector3 p = new Vector3(side * 5.0f, 0, -2.22f + row * 4.61f);
-                    Table(root, b, m, p, 2.92f, 1.02f);
+                    Table(root, b, m, p, 2.92f, 1.02f, FurnitureStyle.Dining);
                     Settee(root, b, m, p + new Vector3(0, 0, 1.07f), 3.04f, m.Orange);
                     Settee(root, b, m, p + new Vector3(0, 0, -1.07f), 3.04f, m.Awning, facePositiveZ: true);
                     for (int i = -1; i <= 1; ++i)
@@ -257,9 +270,9 @@ namespace FeicuiCampus
                         b.Rod(m.White, cup, cup + Vector3.up * .133f, .063f, .079f, 8);
                     }
                 }
-            Counter(root, b, m, new Vector3(0, 0, 7.16f), 9.0f);
+            Counter(root, b, m, new Vector3(0, 0, 7.16f), 9.0f, CounterStyle.Dining);
             for (int i = -2; i <= 2; ++i)
-                b.Box(i % 2 == 0 ? m.Awning : m.Orange, new Vector3(i * 1.54f, 2.54f, 8.88f), new Vector3(1.39f, .57f, .085f));
+                DiningMenu(root, b, m, new Vector3(i * 1.54f, 2.54f, 8.79f), 1.39f);
         }
 
         private static void SportUpper(Transform root, CampusMeshBatch b, CampusMaterials m)
@@ -275,9 +288,13 @@ namespace FeicuiCampus
                 }
                 Settee(root, b, m, new Vector3(p.x, 0, 6.72f), 3.86f, m.Jade);
                 Vector3 rack = new Vector3(side * 9.90f, 0, 1.45f);
-                SolidBox(root, b, m.Metal, "Training equipment rack", rack + Vector3.up * .47f, new Vector3(.72f, .94f, 2.64f));
-                for (int i = -1; i <= 1; ++i)
-                    b.Ball(i == 0 ? m.BookGold : m.Orange, rack + new Vector3(0, 1.15f, i * .72f), new Vector3(.21f, .21f, .21f), 0, 10, 5);
+                CampusGeometry.Collider(root, "Training equipment rack", rack + Vector3.up * .47f, new Vector3(.72f, .94f, 2.64f));
+                if (!TryFixture(root, "SportsRack", rack))
+                {
+                    b.Box(m.Metal, rack + Vector3.up * .47f, new Vector3(.72f, .94f, 2.64f));
+                    for (int i = -1; i <= 1; ++i)
+                        b.Ball(i == 0 ? m.BookGold : m.Orange, rack + new Vector3(0, 1.15f, i * .72f), new Vector3(.21f, .21f, .21f), 0, 10, 5);
+                }
             }
         }
 
@@ -287,25 +304,28 @@ namespace FeicuiCampus
             {
                 Vector3 p = new Vector3(side * 5.60f, 0, .72f);
                 b.Box(m.Carpet, p + Vector3.up * .009f, new Vector3(4.93f, .014f, 4.64f));
-                Table(root, b, m, p, 1.89f, .96f);
+                Table(root, b, m, p, 1.89f, .96f, FurnitureStyle.Office);
                 Settee(root, b, m, p + new Vector3(0, 0, 1.25f), 3.15f, m.Jade);
-                Chair(b, m, p + new Vector3(-.59f, 0, -.88f), 0);
-                Chair(b, m, p + new Vector3(.59f, 0, -.88f), 0);
-                b.Box(m.BookGold, p + new Vector3(.34f, .839f, -.05f), new Vector3(.34f, .065f, .25f), 23);
+                Chair(root, b, m, p + new Vector3(-.59f, 0, -.88f), 0, FurnitureStyle.Office);
+                Chair(root, b, m, p + new Vector3(.59f, 0, -.88f), 0, FurnitureStyle.Office);
+                Notebook(root, b, m, p + new Vector3(.34f, .808f, -.05f), 23, open: false);
                 Bookshelf(root, b, m, new Vector3(side * 9.68f, 0, 4.42f), side * 90);
-                Plant(b, m, new Vector3(side * 7.40f, 0, 6.77f));
+                Plant(root, b, m, new Vector3(side * 7.40f, 0, 6.77f));
             }
             Counter(root, b, m, new Vector3(0, 0, 7.06f), 5.08f);
         }
 
-        private static void DeskLamp(CampusMeshBatch b, CampusMaterials m, Vector3 p)
+        private static void DeskLamp(Transform root, CampusMeshBatch b, CampusMaterials m, Vector3 p)
         {
+            if (TryFixture(root, "DeskLamp", p)) return;
             b.Rod(m.Metal, p, p + Vector3.up * .43f, .075f, .032f, 8);
             b.Ball(m.Lamp, p + Vector3.up * .445f, new Vector3(.14f, .054f, .14f), 0, 8, 5);
         }
 
-        private static void WallBoard(CampusMeshBatch b, CampusMaterials m, Vector3 p, float width, Material surface)
+        private static void WallBoard(Transform root, CampusMeshBatch b, CampusMaterials m, Vector3 p, float width, Material surface)
         {
+            string asset = surface == m.Carpet ? "Chalkboard" : "Whiteboard";
+            if (TryFixture(root, asset, p, scale: new Vector3(width / 4.8f, 1, 1))) return;
             b.Box(m.DarkTrim, p, new Vector3(width, 1.92f, .14f));
             b.Box(surface, p + Vector3.back * .078f, new Vector3(width - .23f, 1.68f, .034f));
             for (int row = -1; row <= 1; ++row)
@@ -314,13 +334,14 @@ namespace FeicuiCampus
 
         private static void Easel(Transform root, CampusMeshBatch b, CampusMaterials m, Vector3 p)
         {
+            CampusGeometry.Collider(root, "Workshop easel", p + Vector3.up * .95f, new Vector3(.93f, 1.90f, .76f));
+            if (TryFixture(root, "WorkshopEasel", p)) return;
             for (int side = -1; side <= 1; side += 2)
                 b.Beam(m.Wood, p + new Vector3(side * .43f, .02f, -.28f), p + new Vector3(side * .15f, 1.99f, .12f), .079f, .079f);
             b.Beam(m.Wood, p + new Vector3(0, .02f, .43f), p + new Vector3(0, 1.83f, .10f), .081f, .075f);
             b.Box(m.Awning, p + new Vector3(0, 1.45f, -.095f), new Vector3(.91f, .81f, .071f));
             b.Box(m.Orange, p + new Vector3(-.13f, 1.58f, -.136f), new Vector3(.34f, .22f, .018f));
             b.Box(m.BookBlue, p + new Vector3(.16f, 1.30f, -.137f), new Vector3(.48f, .20f, .018f));
-            CampusGeometry.Collider(root, "Workshop easel", p + Vector3.up * .95f, new Vector3(.93f, 1.90f, .76f));
         }
 
         private static void Settee(Transform root, CampusMeshBatch b, CampusMaterials m, Vector3 p, float width, Material cushion,
@@ -328,9 +349,14 @@ namespace FeicuiCampus
         {
             Vector3 back = p + new Vector3(0, .66f, facePositiveZ ? -.37f : .37f);
             Vector3 baseCenter = p + Vector3.up * .27f;
-            SolidBox(root, b, m.WoodDark, "Seat base", baseCenter, new Vector3(width, .54f, .92f));
+            CampusGeometry.Collider(root, "Seat base", baseCenter, new Vector3(width, .54f, .92f));
+            CampusGeometry.Collider(root, "Seat back", back, new Vector3(width, .68f, .20f));
+            string asset = cushion == m.Orange ? "RustSettee" : cushion == m.Awning ? "SandSettee" :
+                cushion == m.Carpet ? "NavySettee" : "JadeSettee";
+            if (TryFixture(root, asset, p, facePositiveZ ? 0 : 180, new Vector3(width / 3.15f, 1, 1))) return;
+            b.Box(m.WoodDark, baseCenter, new Vector3(width, .54f, .92f));
             b.Box(cushion, p + Vector3.up * .55f, new Vector3(width - .12f, .16f, .84f));
-            SolidBox(root, b, cushion, "Seat back", back, new Vector3(width, .68f, .20f));
+            b.Box(cushion, back, new Vector3(width, .68f, .20f));
         }
     }
 }

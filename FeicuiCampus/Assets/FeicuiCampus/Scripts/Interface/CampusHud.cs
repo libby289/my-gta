@@ -182,7 +182,7 @@ namespace FeicuiCampus
 
         private void BuildMap(RectTransform parent)
         {
-            const float inset = 12f, mapTop = 42f, footerHeight = 38f;
+            const float inset = 12f, mapTop = 42f, footerHeight = 52f;
             Vector2 size = CampusHudMap.Size;
             var panel = Card(parent, "Minimap", TopRight, -Margin, -Margin,
                 size.x + 2f * inset, mapTop + size.y + footerHeight, Jade);
@@ -213,6 +213,8 @@ namespace FeicuiCampus
             Label(panel, "PlayerLegend", "当前位置", 15, 33, legendY, 104, 24, Mist);
             Diamond(panel, TopLeft, 156, -(legendY + 12f)).localScale = Vector3.one * 0.75f;
             Label(panel, "GoalLegend", "目标", 15, 169, legendY, 88, 24, Mist);
+            Label(panel, "MapAttribution", "© OpenStreetMap contributors", 12, inset, legendY + 22f,
+                size.x, 18, Mist);
 
             void LandmarkLabel(string name, string text, Vector2 anchor, Vector2 preferredOffset)
             {

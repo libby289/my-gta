@@ -44,19 +44,8 @@ namespace FeicuiCampus
             P(-11, -185), P(-53, -202), P(-79, -157), P(-111, -126),
             P(-142, -91), P(-167, -56), P(-188, -16), P(-196, 27));
 
-        internal static readonly Vector2[] LakeOutline = RoundLoop(2,
-            P(-37, 98), P(-29, 108), P(-16, 114), P(-4, 113), P(9, 108),
-            P(17, 98), P(18, 86), P(15, 72), P(12, 60), P(10, 46),
-            P(12, 33), P(13, 22), P(11, 12), P(12, 1), P(17, -12),
-            P(20, -21), P(27, -33), P(29, -50), P(31, -65), P(36, -78),
-            P(39, -93), P(36, -110), P(30, -122), P(20, -132), P(9, -134),
-            P(2, -127), P(-2, -115), P(-4, -104), P(-12, -92), P(-18, -76),
-            P(-19, -63), P(-15, -49), P(-11, -39), P(-11, -28), P(-17, -16),
-            P(-21, -5), P(-20, 7), P(-24, 18), P(-27, 31), P(-34, 43),
-            P(-40, 53), P(-46, 65), P(-47, 78), P(-43, 90));
-
-        internal static readonly Vector2[] LakeIsland = RoundLoop(2,
-            P(5, -92), P(11, -87), P(18, -92), P(22, -104), P(17, -119), P(9, -113), P(6, -103));
+        internal static readonly Vector2[] LakeOutline = CampusOsmShoreline.Outer;
+        internal static readonly Vector2[] LakeIsland = CampusOsmShoreline.Island;
 
         internal const float ShoreTrailWidth = 4.0f;
         internal static readonly Vector2[] ShoreTrail = OffsetClockwiseLoop(LakeOutline, 8.3f);

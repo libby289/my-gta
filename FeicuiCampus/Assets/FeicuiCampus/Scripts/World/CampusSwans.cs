@@ -110,10 +110,13 @@ namespace FeicuiCampus
             if (_birds.Count == 0)
             {
                 body = CampusGeometry.Child(transform, "Black swan").transform;
-                _bodyMesh = BuildBody(body, materials);
                 neck = CampusGeometry.Child(body, "Neck pivot").transform;
                 neck.localPosition = NeckPivot;
-                _headMesh = BuildHead(neck, materials);
+                if (!CampusRebuiltNature.TryBuildSwan(body, neck))
+                {
+                    _bodyMesh = BuildBody(body, materials);
+                    _headMesh = BuildHead(neck, materials);
+                }
             }
             else
             {
@@ -166,6 +169,7 @@ namespace FeicuiCampus
 
         private static Mesh BuildBody(Transform body, CampusMaterials materials)
         {
+            int meshChildIndex = body.childCount;
             Material plumage = materials.Solid("Black swan · plumage", "202731", .39f);
             Material wing = materials.Solid("Black swan · folded wings", "2D3742", .49f);
             Material feather = materials.Solid("Black swan · curled feathers", "3B4652", .46f);
@@ -185,7 +189,7 @@ namespace FeicuiCampus
                 }
             }
             batch.Flush("Black swan · hull and folded feathers");
-            return body.GetChild(0).GetComponent<MeshFilter>().sharedMesh;
+            return body.GetChild(meshChildIndex).GetComponent<MeshFilter>().sharedMesh;
         }
 
         private static void Feather(CampusMeshBatch batch, Material paint, Vector3 start, Vector3 tip, Vector3 up, float width)

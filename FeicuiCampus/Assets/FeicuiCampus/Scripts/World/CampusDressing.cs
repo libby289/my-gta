@@ -8,6 +8,7 @@ namespace FeicuiCampus
         {
             var details = CampusGeometry.Child(root, "Surface furniture and road hardware").transform;
             var batch = new CampusMeshBatch(details);
+            var roadHardware = new CampusRebuiltProps.SurfaceBatch(details);
             foreach (CampusRoute route in CampusSitePlan.Routes)
             {
                 if (!route.Paved) continue;
@@ -22,8 +23,7 @@ namespace FeicuiCampus
                     {
                         Vector3 at = start + along * d;
                         if (CampusLayout.LakeDistance(at) < 10f) continue;
-                        Drain(batch, materials, at + right * (route.Width * .5f - .18f) + Vector3.up * .035f, yaw);
-                        if (d < 11f) AccessCover(batch, materials, at - right * 1.47f + Vector3.up * .036f, .32f);
+                        PlaceRoadHardware(roadHardware, batch, materials, at, right, route.Width, yaw, d < 11f);
                     }
                 }
             }
@@ -35,7 +35,37 @@ namespace FeicuiCampus
             Wayfinding(details, batch, materials, CampusSitePlan.At(45.7f, 185f), 180, "励人湖 · 东风广场", "LIREN LAKE / DONGFENG PLAZA");
             Wayfinding(details, batch, materials, CampusSitePlan.At(-39.1f, -22.5f), 175, "翡翠湖图书馆", "FEICUI LIBRARY");
             Wayfinding(details, batch, materials, CampusSitePlan.At(20.8f, 55.0f), 90, "白鹭桥", "WHITE EGRET BRIDGE");
-            batch.Flush("Street fixtures · shelter, metalwork and bicycles");
+            AddCourtEquipment(details);
+            roadHardware.Flush();
+            batch.Flush("Street fixture fallback meshes");
+        }
+
+        private static void PlaceRoadHardware(CampusRebuiltProps.SurfaceBatch hardware, CampusMeshBatch batch,
+            CampusMaterials materials, Vector3 at, Vector3 right, float width, float yaw, bool accessCover)
+        {
+            Vector3 drain = at + right * (width * .5f - .18f) + Vector3.up * .035f;
+            if (!hardware.TryAdd("Drain", drain, yaw)) Drain(batch, materials, drain, yaw);
+            if (!accessCover) return;
+            Vector3 lid = at - right * 1.47f + Vector3.up * .036f;
+            if (!hardware.TryAdd("Manhole", lid, 0f)) AccessCover(batch, materials, lid, .32f);
+        }
+
+        private static void AddCourtEquipment(Transform root)
+        {
+            Vector3 courts = CampusSitePlan.World(CampusSitePlan.CourtsCenter, .053f);
+            for (int court = -1; court <= 1; ++court)
+            {
+                Vector3 center = courts + Vector3.forward * (court * 30.3f);
+                for (int end = -1; end <= 1; end += 2)
+                {
+                    // The court's baseline stays clear of the support post and its pad.
+                    Vector3 foot = center + Vector3.forward * (end * 13.85f);
+                    float yaw = end > 0 ? 0f : 180f;
+                    if (CampusRebuiltProps.TryPlace("BasketballHoop", root, foot, yaw))
+                        CampusGeometry.Collider(root, "Basketball post", foot,
+                            new Vector3(.35f, 2.44f, .33f), yaw).center = Vector3.up * 1.22f;
+                }
+            }
         }
 
         internal static void Facade(CampusMeshBatch batch, CampusBuilding data, CampusMaterials m)
@@ -104,26 +134,33 @@ namespace FeicuiCampus
 
         private static void TransitStop(Transform root, CampusMeshBatch b, CampusMaterials m, Vector3 p)
         {
+            bool hasShelter = CampusRebuiltProps.TryPlace("ShuttleShelter", root, p, 0f);
             for (int x = -1; x <= 1; x += 2)
                 for (int z = -1; z <= 1; z += 2)
                 {
                     Vector3 post = p + new Vector3(x * .95f, 1.33f, z * 2.78f);
-                    b.Box(m.Metal, post, new Vector3(.09f, 2.66f, .09f));
+                    if (!hasShelter) b.Box(m.Metal, post, new Vector3(.09f, 2.66f, .09f));
                     CampusGeometry.Collider(root, "Shuttle stop post", post, new Vector3(.11f, 2.66f, .11f));
                 }
-            b.Box(m.DarkTrim, p + new Vector3(0, 2.68f, 0), new Vector3(2.45f, .18f, 6.18f));
-            b.Box(m.Jade, p + new Vector3(.96f, .84f, 0), new Vector3(.11f, 1.54f, 5.46f));
-            b.Box(m.Wood, p + new Vector3(.58f, .48f, -.27f), new Vector3(.55f, .09f, 3.62f));
-            b.Box(m.Lamp, p + new Vector3(0, 2.56f, 0), new Vector3(.062f, .022f, 4.95f));
-            b.Box(m.Ink, p + new Vector3(0, 2.38f, -2.99f), new Vector3(2.36f, .36f, .10f));
+            if (!hasShelter)
+            {
+                b.Box(m.DarkTrim, p + new Vector3(0, 2.68f, 0), new Vector3(2.45f, .18f, 6.18f));
+                b.Box(m.Jade, p + new Vector3(.96f, .84f, 0), new Vector3(.11f, 1.54f, 5.46f));
+                b.Box(m.Wood, p + new Vector3(.58f, .48f, -.27f), new Vector3(.55f, .09f, 3.62f));
+                b.Box(m.Lamp, p + new Vector3(0, 2.56f, 0), new Vector3(.062f, .022f, 4.95f));
+                b.Box(m.Ink, p + new Vector3(0, 2.38f, -2.99f), new Vector3(2.36f, .36f, .10f));
+            }
             CampusArchitecture.Sign(root, "Shuttle stop · south gate", "校 园 电 车 · 南 门 站", p + new Vector3(0, 2.40f, -3.05f), .41f,
                 CampusMaterials.Paint("EADBB9"), chinese: true);
         }
 
         private static void Wayfinding(Transform root, CampusMeshBatch b, CampusMaterials m, Vector3 p, float yaw, string name, string english)
         {
-            b.Box(m.Metal, p + Vector3.up * 1.12f, new Vector3(.095f, 2.24f, .095f), yaw);
-            b.Box(m.Ink, p + Vector3.up * 1.72f, new Vector3(2.68f, .61f, .11f), yaw);
+            if (!CampusRebuiltProps.TryPlace("Wayfinding", root, p, yaw))
+            {
+                b.Box(m.Metal, p + Vector3.up * 1.12f, new Vector3(.095f, 2.24f, .095f), yaw);
+                b.Box(m.Ink, p + Vector3.up * 1.72f, new Vector3(2.68f, .61f, .11f), yaw);
+            }
             var facing = Quaternion.Euler(0, yaw, 0);
             CampusArchitecture.Sign(root, name, name, p + facing * new Vector3(0, 1.84f, -.061f), .44f,
                 CampusMaterials.Paint("EEDDBB"), yaw, chinese: true);
@@ -134,10 +171,18 @@ namespace FeicuiCampus
         private static void BicycleStation(Transform root, CampusMeshBatch b, CampusMaterials m, Vector3 p, float yaw, int count)
         {
             var q = Quaternion.Euler(0, yaw, 0);
-            Material[] frames = { m.Jade, m.Orange, m.Metal, m.Amber };
+            Material[] framePaint = { m.Jade, m.Orange, m.Metal, m.Amber };
+            string[] bikes = { "BicycleJade", "BicycleRust", "BicycleSlate", "BicycleOchre" };
+            var station = CampusGeometry.Child(root, "Bicycle station").transform;
+            station.localPosition = p;
+            station.localRotation = q;
             for (int rack = 0; rack <= count; rack++)
             {
-                Vector3 basePos = p + q * new Vector3((rack - count * .5f) * .79f, 0, .61f);
+                // The new rack pivots at its center, half the width from the original left foot.
+                Vector3 leftFoot = new Vector3((rack - count * .5f) * .79f, 0, .61f);
+                if (CampusRebuiltProps.TryPlace("BikeRack", station, leftFoot + Vector3.right * .185f, 0f)) continue;
+
+                Vector3 basePos = p + q * leftFoot;
                 b.Beam(m.Metal, basePos, basePos + Vector3.up * .54f, .033f, .034f);
                 b.Beam(m.Metal, basePos + Vector3.up * .54f, basePos + q * new Vector3(.18f, .71f, 0), .033f, .034f);
                 b.Beam(m.Metal, basePos + q * new Vector3(.18f, .71f, 0), basePos + q * new Vector3(.37f, .54f, 0), .033f, .034f);
@@ -145,8 +190,10 @@ namespace FeicuiCampus
             }
             for (int i = 0; i < count; i++)
             {
-                Vector3 origin = p + q * new Vector3((i - (count - 1) * .5f) * .79f, .009f, .05f * (i % 3));
-                Bike(b, m, frames[i % frames.Length], origin, yaw - 5 * (i % 3));
+                Vector3 origin = new Vector3((i - (count - 1) * .5f) * .79f, .009f, .05f * (i % 3));
+                float turn = -5 * (i % 3);
+                if (!CampusRebuiltProps.TryPlace(bikes[i % bikes.Length], station, origin, turn))
+                    Bike(b, m, framePaint[i % framePaint.Length], p + q * origin, yaw + turn);
             }
             CampusGeometry.Collider(root, "Bicycle rack", p, new Vector3(count * .80f + .30f, .80f, 1.95f), yaw).center = Vector3.up * .40f;
         }

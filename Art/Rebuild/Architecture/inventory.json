@@ -1,0 +1,447 @@
+{
+  "welcome": {
+    "Chinese": "游客服务中心",
+    "Width": 29.0,
+    "Depth": 20.0,
+    "Height": 9.0,
+    "Yaw": -90.0,
+    "Triangles": {
+      "Shell": 6812,
+      "Fittings": 3460
+    },
+    "Materials": 12
+  },
+  "hall": {
+    "Chinese": "校园展厅",
+    "Width": 46.0,
+    "Depth": 26.0,
+    "Height": 11.0,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 7406,
+      "Fittings": 4052
+    },
+    "Materials": 13
+  },
+  "library": {
+    "Chinese": "翡翠湖图书馆",
+    "Width": 100.0,
+    "Depth": 64.0,
+    "Height": 20.0,
+    "Yaw": -86.0,
+    "Triangles": {
+      "Shell": 32726,
+      "Fittings": 13866,
+      "Canopy": 960
+    },
+    "Materials": 16
+  },
+  "science": {
+    "Chinese": "翡翠科教楼",
+    "Width": 108.0,
+    "Depth": 49.0,
+    "Height": 33.0,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 62960,
+      "Fittings": 8716
+    },
+    "Materials": 16
+  },
+  "teach-a": {
+    "Chinese": "1号教学楼",
+    "Width": 59.0,
+    "Depth": 25.0,
+    "Height": 16.8,
+    "Yaw": 180.0,
+    "Triangles": {
+      "Shell": 14262,
+      "Fittings": 9220
+    },
+    "Materials": 15
+  },
+  "teach-b": {
+    "Chinese": "2号教学楼",
+    "Width": 57.0,
+    "Depth": 26.0,
+    "Height": 16.8,
+    "Yaw": 180.0,
+    "Triangles": {
+      "Shell": 15144,
+      "Fittings": 8380
+    },
+    "Materials": 15
+  },
+  "innovation": {
+    "Chinese": "工程培训中心",
+    "Width": 44.0,
+    "Depth": 32.0,
+    "Height": 16.8,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 10820,
+      "Fittings": 3508
+    },
+    "Materials": 16
+  },
+  "music": {
+    "Chinese": "学生活动中心",
+    "Width": 54.0,
+    "Depth": 31.0,
+    "Height": 13.1,
+    "Yaw": 180.0,
+    "Triangles": {
+      "Shell": 8504,
+      "Fittings": 4676
+    },
+    "Materials": 13
+  },
+  "east-cafe": {
+    "Chinese": "第四食堂",
+    "Width": 55.0,
+    "Depth": 32.0,
+    "Height": 12.1,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 10382,
+      "Fittings": 8132
+    },
+    "Materials": 14
+  },
+  "sport": {
+    "Chinese": "风雨操场馆",
+    "Width": 52.0,
+    "Depth": 28.0,
+    "Height": 13.4,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 13756,
+      "Fittings": 3888
+    },
+    "Materials": 15
+  },
+  "west-cafe": {
+    "Chinese": "综合服务北楼 · 第一、第二食堂",
+    "Width": 57.0,
+    "Depth": 37.0,
+    "Height": 12.5,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 12316,
+      "Fittings": 8852
+    },
+    "Materials": 14
+  },
+  "lakeside": {
+    "Chinese": "湖畔书屋",
+    "Width": 23.0,
+    "Depth": 17.0,
+    "Height": 7.3,
+    "Yaw": -90.0,
+    "Triangles": {
+      "Shell": 6508,
+      "Fittings": 2460
+    },
+    "Materials": 14
+  },
+  "studio": {
+    "Chinese": "设计工作室",
+    "Width": 38.0,
+    "Depth": 27.0,
+    "Height": 12.0,
+    "Yaw": -90.0,
+    "Triangles": {
+      "Shell": 9148,
+      "Fittings": 5228
+    },
+    "Materials": 14
+  },
+  "teach-c": {
+    "Chinese": "3号教学楼",
+    "Width": 54.0,
+    "Depth": 25.0,
+    "Height": 17.7,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 15626,
+      "Fittings": 8604
+    },
+    "Materials": 15
+  },
+  "dorm-a": {
+    "Chinese": "1号学生公寓",
+    "Width": 53.0,
+    "Depth": 19.0,
+    "Height": 18.1,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 20654,
+      "Fittings": 15976
+    },
+    "Materials": 17
+  },
+  "dorm-b": {
+    "Chinese": "2号学生公寓",
+    "Width": 51.0,
+    "Depth": 19.0,
+    "Height": 18.1,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 19712,
+      "Fittings": 15320
+    },
+    "Materials": 15
+  },
+  "dorm-c": {
+    "Chinese": "3号学生公寓",
+    "Width": 49.0,
+    "Depth": 20.0,
+    "Height": 19.0,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 20998,
+      "Fittings": 15856
+    },
+    "Materials": 17
+  },
+  "dorm-d": {
+    "Chinese": "4号学生公寓",
+    "Width": 52.0,
+    "Depth": 20.0,
+    "Height": 19.0,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 20874,
+      "Fittings": 16024
+    },
+    "Materials": 17
+  },
+  "dorm-e": {
+    "Chinese": "5号学生公寓",
+    "Width": 48.0,
+    "Depth": 21.0,
+    "Height": 18.1,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 18706,
+      "Fittings": 14216
+    },
+    "Materials": 16
+  },
+  "north": {
+    "Chinese": "综合服务北楼 · 教工餐厅",
+    "Width": 41.0,
+    "Depth": 25.0,
+    "Height": 11.3,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 8756,
+      "Fittings": 6500
+    },
+    "Materials": 14
+  },
+  "cafe-five": {
+    "Chinese": "第五食堂",
+    "Width": 41.0,
+    "Depth": 22.0,
+    "Height": 11.4,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 8288,
+      "Fittings": 6452
+    },
+    "Materials": 14
+  },
+  "teach-4": {
+    "Chinese": "4号教学楼",
+    "Width": 56.0,
+    "Depth": 25.0,
+    "Height": 17.7,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 15410,
+      "Fittings": 8700
+    },
+    "Materials": 15
+  },
+  "teach-5": {
+    "Chinese": "5号教学楼",
+    "Width": 56.0,
+    "Depth": 25.0,
+    "Height": 17.7,
+    "Yaw": 180.0,
+    "Triangles": {
+      "Shell": 15518,
+      "Fittings": 8520
+    },
+    "Materials": 15
+  },
+  "teach-6": {
+    "Chinese": "6号教学楼",
+    "Width": 56.0,
+    "Depth": 25.0,
+    "Height": 17.7,
+    "Yaw": 180.0,
+    "Triangles": {
+      "Shell": 14876,
+      "Fittings": 8928
+    },
+    "Materials": 15
+  },
+  "teach-7": {
+    "Chinese": "7号教学楼",
+    "Width": 58.0,
+    "Depth": 24.0,
+    "Height": 16.9,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 15278,
+      "Fittings": 8760
+    },
+    "Materials": 15
+  },
+  "teach-8": {
+    "Chinese": "8号教学楼",
+    "Width": 60.0,
+    "Depth": 25.0,
+    "Height": 16.9,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 16496,
+      "Fittings": 8904
+    },
+    "Materials": 15
+  },
+  "teach-9": {
+    "Chinese": "9号教学楼",
+    "Width": 51.0,
+    "Depth": 23.0,
+    "Height": 16.9,
+    "Yaw": 180.0,
+    "Triangles": {
+      "Shell": 13632,
+      "Fittings": 8572
+    },
+    "Materials": 15
+  },
+  "teach-10": {
+    "Chinese": "10号教学楼",
+    "Width": 54.0,
+    "Depth": 24.0,
+    "Height": 16.9,
+    "Yaw": 180.0,
+    "Triangles": {
+      "Shell": 14550,
+      "Fittings": 8164
+    },
+    "Materials": 15
+  },
+  "teach-11": {
+    "Chinese": "11号教学楼",
+    "Width": 54.0,
+    "Depth": 24.0,
+    "Height": 17.7,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 14528,
+      "Fittings": 8184
+    },
+    "Materials": 15
+  },
+  "teach-12": {
+    "Chinese": "12号教学楼",
+    "Width": 54.0,
+    "Depth": 24.0,
+    "Height": 17.7,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 14684,
+      "Fittings": 8808
+    },
+    "Materials": 15
+  },
+  "dorm-f": {
+    "Chinese": "6号学生公寓",
+    "Width": 46.0,
+    "Depth": 19.0,
+    "Height": 18.0,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 19756,
+      "Fittings": 14824
+    },
+    "Materials": 16
+  },
+  "dorm-g": {
+    "Chinese": "7号学生公寓",
+    "Width": 42.0,
+    "Depth": 20.0,
+    "Height": 18.0,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 18498,
+      "Fittings": 13888
+    },
+    "Materials": 17
+  },
+  "dorm-h": {
+    "Chinese": "8号学生公寓",
+    "Width": 42.0,
+    "Depth": 19.0,
+    "Height": 19.0,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 17780,
+      "Fittings": 13184
+    },
+    "Materials": 16
+  },
+  "dorm-i": {
+    "Chinese": "9号学生公寓",
+    "Width": 44.0,
+    "Depth": 19.0,
+    "Height": 18.5,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 19690,
+      "Fittings": 14800
+    },
+    "Materials": 17
+  },
+  "dorm-j": {
+    "Chinese": "10号学生公寓",
+    "Width": 43.0,
+    "Depth": 18.0,
+    "Height": 18.5,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 18486,
+      "Fittings": 13720
+    },
+    "Materials": 16
+  },
+  "dorm-k": {
+    "Chinese": "11号学生公寓",
+    "Width": 41.0,
+    "Depth": 18.0,
+    "Height": 18.5,
+    "Yaw": 0.0,
+    "Triangles": {
+      "Shell": 16604,
+      "Fittings": 12824
+    },
+    "Materials": 16
+  },
+  "training": {
+    "Chinese": "综合服务南楼",
+    "Width": 67.0,
+    "Depth": 31.0,
+    "Height": 12.5,
+    "Yaw": 180.0,
+    "Triangles": {
+      "Shell": 12920,
+      "Fittings": 6956
+    },
+    "Materials": 12
+  }
+}
