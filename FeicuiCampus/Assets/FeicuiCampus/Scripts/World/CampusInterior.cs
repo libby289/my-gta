@@ -103,7 +103,7 @@ namespace FeicuiCampus
                 b.Box(m.BrightGlass, new Vector3(side * 1.67f, 1.22f, -8.955f), new Vector3(.66f, 2.18f, .055f));
             }
             b.Box(m.Floorwood, new Vector3(0, -.09f, -10.05f), new Vector3(2.40f, .18f, 2.2f));
-            b.Box(m.BrightGlass, new Vector3(0, 1.34f, -10.89f), new Vector3(2.36f, 2.73f, .06f));
+            SolidBox(root, b, m.BrightGlass, "Entry vestibule back panel", new Vector3(0, 1.34f, -10.89f), new Vector3(2.36f, 2.73f, .06f));
             b.Box(m.Curbs, new Vector3(0, 2.48f, -9.77f), new Vector3(2.60f, .22f, 1.90f));
             b.Box(m.RoadReflector, new Vector3(0, 2.84f, -8.97f), new Vector3(1.15f, .26f, .07f));
             CampusArchitecture.Sign(root, "Interior exit sign", "出口   EXIT", new Vector3(0, 2.85f, -8.92f), .42f,

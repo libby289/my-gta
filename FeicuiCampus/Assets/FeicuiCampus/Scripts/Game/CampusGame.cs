@@ -25,6 +25,7 @@ namespace FeicuiCampus
         private Transform _beacon;
         private Transform _beaconCore;
         private CampusNpc _guide, _librarian, _host;
+        private CampusMilkFrog _milkFrog;
         private readonly List<CampusNpc> _people = new List<CampusNpc>();
         private readonly Dictionary<string, CampusInterior> _rooms = new Dictionary<string, CampusInterior>();
         private CampusInterior _inside;
@@ -40,7 +41,7 @@ namespace FeicuiCampus
 
         public int CompletedObjectives => _progress;
         public int BuildingCount => CampusLayout.Buildings.Length;
-        public int NpcCount => _people.Count;
+        public int NpcCount => _people.Count + (_milkFrog ? 1 : 0);
         public string CurrentInterior => _inside != null ? _activeBuilding.Name : string.Empty;
         public int CurrentFloor => _inside != null ? _inside.FloorAt(_player.transform.position) : 0;
         public CampusPlayer Player => _player;
@@ -68,6 +69,7 @@ namespace FeicuiCampus
             _player = CampusGeometry.Child(transform, "Player · festival volunteer").AddComponent<CampusPlayer>();
             _player.transform.SetPositionAndRotation(CampusLayout.PlayerStart, CampusLayout.StartRotation);
             _player.Configure(sceneCamera);
+            _milkFrog = CampusMilkFrog.Create(_outside, _player);
             CampusNpc.SetPlayer(_player);
             CampusNpc.SetCampusPeriod(_lighting.Period);
             _player.InteractPressed += Interact;
@@ -159,18 +161,24 @@ namespace FeicuiCampus
         private void CreateBeacon()
         {
             _beacon = CampusGeometry.Child(transform, "Objective marker").transform;
-            var ring = new CampusMeshBatch(_beacon);
-            for (int i = 0; i < 48; ++i)
+            if (!CampusRebuiltSite.TryPlace("ObjectiveRing", _beacon, Vector3.zero))
             {
-                float a = i * Mathf.PI * 2 / 48, next = (i + .76f) * Mathf.PI * 2 / 48;
-                ring.Beam(_materials.RoadReflector, new Vector3(Mathf.Cos(a) * .86f, .043f, Mathf.Sin(a) * .86f),
-                    new Vector3(Mathf.Cos(next) * .86f, .043f, Mathf.Sin(next) * .86f), .069f, .02f);
+                var ring = new CampusMeshBatch(_beacon);
+                for (int i = 0; i < 48; ++i)
+                {
+                    float a = i * Mathf.PI * 2 / 48, next = (i + .76f) * Mathf.PI * 2 / 48;
+                    ring.Beam(_materials.RoadReflector, new Vector3(Mathf.Cos(a) * .86f, .043f, Mathf.Sin(a) * .86f),
+                        new Vector3(Mathf.Cos(next) * .86f, .043f, Mathf.Sin(next) * .86f), .069f, .02f);
+                }
+                ring.Flush("Interaction ring");
             }
-            ring.Flush("Interaction ring");
             _beaconCore = CampusGeometry.Child(_beacon, "Floating amber marker").transform;
-            var gem = new CampusMeshBatch(_beaconCore);
-            gem.Ball(_materials.Lamp, Vector3.zero, new Vector3(.22f, .38f, .22f), 0, 4, 2);
-            gem.Flush("Amber beacon");
+            if (!CampusRebuiltSite.TryPlace("ObjectiveCrystal", _beaconCore, Vector3.zero))
+            {
+                var gem = new CampusMeshBatch(_beaconCore);
+                gem.Ball(_materials.Lamp, Vector3.zero, new Vector3(.22f, .38f, .22f), 0, 4, 2);
+                gem.Flush("Amber beacon");
+            }
             foreach (var renderer in _beacon.GetComponentsInChildren<MeshRenderer>())
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
@@ -258,6 +266,13 @@ namespace FeicuiCampus
             Vector3 p = _player.transform.position;
             if (CanAdvance(p)) { Advance(p); return; }
             var near = ClosestPerson(p);
+            if (MilkFrogIsNearest(p, near))
+            {
+                _milkFrog.PerformFor(p);
+                _hud.Toast(CampusMilkFrog.DisplayName, "嘿嘿，来一段招牌抖腿！", 4f);
+                _sound.Cue(false);
+                return;
+            }
             if (near != null)
             {
                 _hud.Toast(near.DisplayName, near.Talk(p, _progress), 5.3f);
@@ -357,6 +372,10 @@ namespace FeicuiCampus
             }
             return nearest.Id != null;
         }
+
+        private bool MilkFrogIsNearest(Vector3 point, CampusNpc person) =>
+            _inside == null && _milkFrog && _milkFrog.IsWithinReach(point) &&
+            (!person || (_milkFrog.transform.position - point).sqrMagnitude < (person.transform.position - point).sqrMagnitude);
 
         private CampusNpc ClosestPerson(Vector3 p)
         {
@@ -521,6 +540,8 @@ namespace FeicuiCampus
             if (_inside != null && Close(p, _inside.Exit, 2.3f)) return "向前走 · 返回校园";
             if (_inside == null && TryDoor(p, out var building)) return "步行进入 · " + building.Name;
             var npc = ClosestPerson(p);
+            if (MilkFrogIsNearest(p, npc))
+                return _milkFrog.IsPerforming ? "奶蛙 · 正在表演" : "E  ·  奶蛙 / 看捧腹抖腿";
             if (npc != null) return $"E  ·  {npc.DisplayName}  /  {npc.ActivityLabel}";
             return _player.VehiclePrompt;
         }

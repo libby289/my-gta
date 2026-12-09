@@ -40,14 +40,17 @@ namespace FeicuiCampus
                 new Vector3(SideWallX, (DoorHeight + StoreyHeight) / 2, StairDoorZ),
                 new Vector3(.26f, StoreyHeight - DoorHeight, DoorHalfWidth * 2));
 
-            for (int side = -1; side <= 1; side += 2)
+            if (!TryStairModule(root, "StructureStairPortal", new Vector3(SideWallX, 0f, StairDoorZ), 90f))
             {
-                float z = StairDoorZ + side * (DoorHalfWidth + .07f);
-                b.Box(m.DarkTrim, new Vector3(SideWallX, DoorHeight / 2, z), new Vector3(.39f, DoorHeight, .14f));
-                b.Box(m.RoadReflector, new Vector3(SideWallX, 1.58f, z), new Vector3(.41f, .63f, .033f));
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float z = StairDoorZ + side * (DoorHalfWidth + .07f);
+                    b.Box(m.DarkTrim, new Vector3(SideWallX, DoorHeight / 2, z), new Vector3(.39f, DoorHeight, .14f));
+                    b.Box(m.RoadReflector, new Vector3(SideWallX, 1.58f, z), new Vector3(.41f, .63f, .033f));
+                }
+                b.Box(m.DarkTrim, new Vector3(SideWallX, DoorHeight + .06f, StairDoorZ), new Vector3(.39f, .12f, DoorHalfWidth * 2 + .28f));
+                b.Box(m.DarkTrim, new Vector3(SideWallX, .012f, StairDoorZ), new Vector3(.37f, .018f, DoorHalfWidth * 2));
             }
-            b.Box(m.DarkTrim, new Vector3(SideWallX, DoorHeight + .06f, StairDoorZ), new Vector3(.39f, .12f, DoorHalfWidth * 2 + .28f));
-            b.Box(m.DarkTrim, new Vector3(SideWallX, .012f, StairDoorZ), new Vector3(.37f, .018f, DoorHalfWidth * 2));
 
             void WallWing(float from, float to)
             {
@@ -97,10 +100,10 @@ namespace FeicuiCampus
                 new Vector3(ShaftWall, StoreyHeight, FlightBackZ - FlightFrontZ));
 
             // Only the shared landing meets the room floor. No full-width slab crosses the flights.
-            StairSlab(root, b, m.Paving, "Stair floor landing", 0, StairFrontZ, FlightFrontZ);
+            StairSlab(root, b, m.Paving, "Stair floor landing", 0, StairFrontZ, FlightFrontZ, "StructureStairLevel");
             if (floor == 1)
             {
-                StairSlab(root, b, m.Paving, "Stairwell foundation", 0, FlightFrontZ, StairBackZ);
+                StairSlab(root, b, m.Paving, "Stairwell foundation", 0, FlightFrontZ, StairBackZ, "StructureStairFoundation");
                 CloseStairLane(root, b, m, DownLaneX, 3.1f);
             }
             else
@@ -113,7 +116,7 @@ namespace FeicuiCampus
                 StairLaneSign(root, b, m, UpLaneX, $"UP  ·  F{floor + 1}", m.Lamp);
                 float turnHeight = StoreyHeight / 2;
                 StairFlight(root, b, m, new Vector3(UpLaneX, 0, FlightFrontZ), new Vector3(UpLaneX, turnHeight, FlightBackZ));
-                StairSlab(root, b, m.Paving, "Stair turn landing", turnHeight, FlightBackZ, StairBackZ);
+                StairSlab(root, b, m.Paving, "Stair turn landing", turnHeight, FlightBackZ, StairBackZ, "StructureStairTurn");
                 StairFlight(root, b, m, new Vector3(DownLaneX, turnHeight, FlightBackZ), new Vector3(DownLaneX, StoreyHeight, FlightFrontZ));
                 TurnLandingTrim(root, b, m, turnHeight);
             }
@@ -129,10 +132,14 @@ namespace FeicuiCampus
             b.Flush($"Stairwell geometry · F{floor}");
         }
 
-        private static void StairSlab(Transform root, CampusMeshBatch b, Material material, string name, float height, float fromZ, float toZ)
+        private static void StairSlab(Transform root, CampusMeshBatch b, Material material, string name, float height,
+            float fromZ, float toZ, string module = null)
         {
-            SolidBox(root, b, material, name, new Vector3(StairDividerX, height - LandingDepth / 2, (fromZ + toZ) / 2),
-                new Vector3(StairWidth, LandingDepth, toZ - fromZ));
+            var center = new Vector3(StairDividerX, height - LandingDepth / 2, (fromZ + toZ) / 2);
+            var size = new Vector3(StairWidth, LandingDepth, toZ - fromZ);
+            if (module == null || !TryStairModule(root, module, center))
+                b.Box(material, center, size);
+            CampusGeometry.Collider(root, name, center, size);
         }
 
         private static void CloseStairLane(Transform root, CampusMeshBatch b, CampusMaterials m, float x, float height)
@@ -160,6 +167,10 @@ namespace FeicuiCampus
             Vector3 center = (from + to) / 2 - rotation * (Vector3.up * (slopeDepth / 2));
             var slope = CampusGeometry.Collider(root, "Walkable stair slope", center, new Vector3(LaneWidth, slopeDepth, (to - from).magnitude));
             slope.transform.localRotation = rotation;
+
+            float yaw = to.z < from.z ? 180f : 0f;
+            if (TryStairModule(root, "StructureStairFlight", from, yaw, extendsForward: true))
+                return;
 
             const int steps = 16;
             float riser = (to.y - from.y) / steps;
@@ -192,12 +203,16 @@ namespace FeicuiCampus
 
         private static void TurnLandingTrim(Transform root, CampusMeshBatch b, CampusMaterials m, float height)
         {
-            float y = height + RailHeight;
-            Vector3 left = new Vector3(StairMinX + RailInset, y, StairBackZ - RailInset);
-            Vector3 right = new Vector3(StairMaxX - RailInset, y, StairBackZ - RailInset);
-            Handrail(root, b, m, new Vector3(left.x, y, FlightBackZ), left);
-            Handrail(root, b, m, left, right);
-            Handrail(root, b, m, right, new Vector3(right.x, y, FlightBackZ));
+            if (!TryStairModule(root, "StructureStairTurnRail", new Vector3(StairDividerX, height, FlightBackZ),
+                    extendsForward: true))
+            {
+                float y = height + RailHeight;
+                Vector3 left = new Vector3(StairMinX + RailInset, y, StairBackZ - RailInset);
+                Vector3 right = new Vector3(StairMaxX - RailInset, y, StairBackZ - RailInset);
+                Handrail(root, b, m, new Vector3(left.x, y, FlightBackZ), left);
+                Handrail(root, b, m, left, right);
+                Handrail(root, b, m, right, new Vector3(right.x, y, FlightBackZ));
+            }
             b.Box(m.RoadReflector, new Vector3(StairDividerX, height + .38f, StairBackZ - .128f),
                 new Vector3(2.30f, .075f, .043f));
             var turn = new Vector3(StairDividerX, height + .022f, FlightBackZ + 1.13f);

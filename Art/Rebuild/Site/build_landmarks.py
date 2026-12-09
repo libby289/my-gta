@@ -603,6 +603,12 @@ for name,w,service,location in [('NorthSideGate',7.2,False,(-22,524,0)),('WestGa
 sculpture().publish((48,518,0))
 lookout().publish((-156,226,.14))
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(SOURCE))
+from site_details import build_details
+for model, offset in build_details(Assembly, color_foundry, relief):
+    model.publish(offset)
+
 # Only the authoring views include a lighting rig and context surfaces. FBXs above contain just model geometry.
 for ob in gateway_study.layer.objects:
     ob.rotation_euler.z=PI

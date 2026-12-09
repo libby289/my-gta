@@ -138,6 +138,13 @@ namespace FeicuiCampus
         {
             var root = CampusGeometry.Child(parent, "Campus lanes and public walks").transform;
             var b = new CampusMeshBatch(root);
+            if (!CampusRebuiltRoads.TryBuildNetwork(root)) BuildLegacyRoadSurfaces(b, m);
+            BuildGardenCrossing(root, b, m);
+            b.Flush("Campus paving, main axis and lakeside crossing");
+        }
+
+        private static void BuildLegacyRoadSurfaces(CampusMeshBatch b, CampusMaterials m)
+        {
             foreach (CampusRoute route in CampusSitePlan.Routes)
             {
                 if (!route.Paved)
@@ -164,7 +171,6 @@ namespace FeicuiCampus
                     }
                 }
             }
-            BuildGardenCrossing(root, b, m);
             foreach (CampusBuilding building in CampusLayout.Buildings)
                 b.Strip(m.Paving, building.Entrance - building.Outward * 1f, building.Entrance + building.Outward * 19f, 4.45f, .052f);
             CampusBuilding library = CampusLayout.Building("library");
@@ -172,7 +178,6 @@ namespace FeicuiCampus
             forecourt.y = .024f;
             b.Box(m.Paving, forecourt, new Vector3(library.Width + 1, .048f, 10.2f), library.Yaw);
             b.Box(m.Paving, CampusLayout.EventDesk + new Vector3(0, -.061f, 1.25f), new Vector3(19.0f, .056f, 12.2f));
-            b.Flush("Campus paving, main axis and lakeside crossing");
         }
 
         private static void BuildGardenCrossing(Transform parent, CampusMeshBatch b, CampusMaterials m)
@@ -181,18 +186,22 @@ namespace FeicuiCampus
             float z = CampusLayout.MainRoad;
             Vector3 center = new Vector3((west + east) * .5f, -.215f, z);
             var size = new Vector3(east - west, .52f, 12.5f);
-            b.Box(m.Curbs, center, size);
+            bool imported = CampusRebuiltCivil.TryGardenCrossing(parent, center + Vector3.up * size.y * .5f);
+            if (!imported) b.Box(m.Curbs, center, size);
             CampusGeometry.Collider(parent, "Garden crossing deck", center, size);
-            b.Strip(m.Asphalt, new Vector3(west, 0, z), new Vector3(east, 0, z), 9.2f, .048f);
+            if (!imported) b.Strip(m.Asphalt, new Vector3(west, 0, z), new Vector3(east, 0, z), 9.2f, .048f);
             for (int side = -1; side <= 1; side += 2)
             {
                 float edge = z + side * 5.95f;
                 Vector3 a = new Vector3(west, 0, edge), c = new Vector3(east, 0, edge);
-                b.Strip(m.Paving, new Vector3(west, 0, z + side * 5.27f), new Vector3(east, 0, z + side * 5.27f), 1.38f, .050f);
-                b.Beam(m.Limestone, a + Vector3.up * .56f, c + Vector3.up * .56f, .22f, .23f);
-                b.Beam(m.Metal, a + Vector3.up * .87f, c + Vector3.up * .87f, .07f, .075f);
-                for (float x = west; x <= east; x += 2f)
-                    b.Box(m.Metal, new Vector3(x, .48f, edge), new Vector3(.095f, .91f, .115f));
+                if (!imported)
+                {
+                    b.Strip(m.Paving, new Vector3(west, 0, z + side * 5.27f), new Vector3(east, 0, z + side * 5.27f), 1.38f, .050f);
+                    b.Beam(m.Limestone, a + Vector3.up * .56f, c + Vector3.up * .56f, .22f, .23f);
+                    b.Beam(m.Metal, a + Vector3.up * .87f, c + Vector3.up * .87f, .07f, .075f);
+                    for (float x = west; x <= east; x += 2f)
+                        b.Box(m.Metal, new Vector3(x, .48f, edge), new Vector3(.095f, .91f, .115f));
+                }
                 CampusGeometry.Collider(parent, "Garden crossing railing", (a + c) * .5f + Vector3.up * .54f,
                     new Vector3(east - west, .95f, .23f));
             }
@@ -233,8 +242,12 @@ namespace FeicuiCampus
             Vector2[] shore = CampusSitePlan.LakeOutline;
             Vector2[] path = CampusSitePlan.ShoreTrail;
             Vector2[] edge = CampusSitePlan.LakeEdge;
-            Ribbon(b, m.Path, path, CampusSitePlan.ShoreTrailWidth, 0, .050f, true);
-            Ribbon(b, m.Curbs, path, .11f, -1.92f, .064f, true);
+            bool rebuiltPaths = CampusRebuiltRoads.TryBuildLakeside(root);
+            if (!rebuiltPaths)
+            {
+                Ribbon(b, m.Path, path, CampusSitePlan.ShoreTrailWidth, 0, .050f, true);
+                Ribbon(b, m.Curbs, path, .11f, -1.92f, .064f, true);
+            }
             for (int i = 0; i < shore.Length; ++i)
             {
                 int next = (i + 1) % shore.Length;
@@ -255,15 +268,22 @@ namespace FeicuiCampus
                 if (i % 3 != 0 || middle.z < -85 || Vector3.Distance(middle, CampusLayout.PavilionView) < 12) continue;
                 Vector3 a = CampusSitePlan.World(Vector2.Lerp(shore[i], path[i], .64f), .75f);
                 Vector3 c = CampusSitePlan.World(Vector2.Lerp(shore[next], path[next], .64f), .75f);
-                b.Box(m.Ink, a + Vector3.down * .32f, new Vector3(.13f, .73f, .13f));
-                b.Beam(m.WoodDark, a, c, .077f, .088f);
+                var footingOffset = Vector3.down * .69f;
+                if (!CampusRebuiltCivil.TryLakeshoreRail(root, a + footingOffset, c + footingOffset))
+                {
+                    b.Box(m.Ink, a + Vector3.down * .32f, new Vector3(.13f, .73f, .13f));
+                    b.Beam(m.WoodDark, a, c, .077f, .088f);
+                }
             }
-            b.Strip(m.Paving, new Vector3(CampusLayout.BridgeWestX - 4.2f, 0, CampusLayout.BridgeZ),
-                new Vector3(CampusLayout.BridgeWestX, 0, CampusLayout.BridgeZ), 4.1f, .048f);
-            b.Strip(m.Paving, new Vector3(CampusLayout.BridgeEastX, 0, CampusLayout.BridgeZ),
-                new Vector3(CampusLayout.BridgeEastX + 8f, 0, CampusLayout.BridgeZ + 1), 4.1f, .048f);
-            b.Strip(m.Paving, CampusPlaza.Center + Vector3.forward * (19.95f * CampusPlaza.FootprintScale),
-                CampusPlaza.Center + Vector3.forward * (23.3f * CampusPlaza.FootprintScale), 3.45f, .053f);
+            if (!rebuiltPaths)
+            {
+                b.Strip(m.Paving, new Vector3(CampusLayout.BridgeWestX - 4.2f, 0, CampusLayout.BridgeZ),
+                    new Vector3(CampusLayout.BridgeWestX, 0, CampusLayout.BridgeZ), 4.1f, .048f);
+                b.Strip(m.Paving, new Vector3(CampusLayout.BridgeEastX, 0, CampusLayout.BridgeZ),
+                    new Vector3(CampusLayout.BridgeEastX + 8f, 0, CampusLayout.BridgeZ + 1), 4.1f, .048f);
+                b.Strip(m.Paving, CampusPlaza.Center + Vector3.forward * (19.95f * CampusPlaza.FootprintScale),
+                    CampusPlaza.Center + Vector3.forward * (23.3f * CampusPlaza.FootprintScale), 3.45f, .053f);
+            }
             CampusLakeLandmarks.BuildBridge(b, m, root);
             Pavilion(b, m, root);
             b.Flush("Liren Lake promenades, lookout and White Egret Bridge");
@@ -307,16 +327,14 @@ namespace FeicuiCampus
             var root = CampusGeometry.Child(parent, "Northeast sports grounds and campus services").transform;
             var b = new CampusMeshBatch(root);
             foreach (Vector2 field in CampusSitePlan.SportFields)
-                Athletics(b, m, CampusSitePlan.World(field), CampusSitePlan.SportFieldSize);
-            Vector3 courts = CampusSitePlan.World(CampusSitePlan.CourtsCenter, .027f);
-            Vector2 courtsSize = CampusSitePlan.CourtsSize;
-            b.Box(m.Sport, courts, new Vector3(courtsSize.x, .052f, courtsSize.y));
-            for (int i = -1; i <= 1; ++i)
             {
-                Vector3 center = courts + Vector3.forward * (i * 30.3f);
-                StripeRectangle(b, m.White, center, 23.5f, 26.9f, .067f);
-                b.Strip(m.White, center + Vector3.left * 11.75f, center + Vector3.right * 11.75f, .058f, .067f);
+                Vector3 center = CampusSitePlan.World(field);
+                if (!CampusRebuiltSite.TryPlace("AthleticsTrack", root, center))
+                    Athletics(b, m, center, CampusSitePlan.SportFieldSize);
             }
+            Vector3 courts = CampusSitePlan.World(CampusSitePlan.CourtsCenter);
+            if (!CampusRebuiltSite.TryPlace("BasketballCourts", root, courts))
+                DrawCourtFallback(b, m, courts + Vector3.up * .027f);
             TeachingCourtyard(root, b, m);
             Kiosk(root, b, m);
             foreach (CampusRoute route in CampusSitePlan.Routes)
@@ -345,6 +363,18 @@ namespace FeicuiCampus
                 }
             }
             b.Flush("Twin running tracks, courts, kiosk and street lights");
+        }
+
+        private static void DrawCourtFallback(CampusMeshBatch b, CampusMaterials m, Vector3 courts)
+        {
+            Vector2 size = CampusSitePlan.CourtsSize;
+            b.Box(m.Sport, courts, new Vector3(size.x, .052f, size.y));
+            for (int i = -1; i <= 1; ++i)
+            {
+                Vector3 center = courts + Vector3.forward * (i * 30.3f);
+                StripeRectangle(b, m.White, center, 23.5f, 26.9f, .067f);
+                b.Strip(m.White, center + Vector3.left * 11.75f, center + Vector3.right * 11.75f, .058f, .067f);
+            }
         }
 
         private static void TeachingCourtyard(Transform root, CampusMeshBatch b, CampusMaterials m)
@@ -434,19 +464,23 @@ namespace FeicuiCampus
         private static void Kiosk(Transform root, CampusMeshBatch b, CampusMaterials m)
         {
             Vector3 p = CampusLayout.EventDesk + new Vector3(2.4f, 0, 2);
-            b.Box(m.Jade, p + new Vector3(0, .6f, 0), new Vector3(3.8f, 1.10f, 1.05f));
-            b.Box(m.Floorwood, p + new Vector3(0, 1.17f, 0), new Vector3(4.04f, .11f, 1.24f));
-            b.Box(m.Awning, p + new Vector3(0, 2.65f, 0), new Vector3(5.5f, .16f, 4.32f));
-            for (int i = -4; i <= 4; ++i)
-                if (i % 2 == 0) b.Box(m.Jade, p + new Vector3(i * .6f, 2.75f, 0), new Vector3(.60f, .05f, 4.30f));
+            bool imported = CampusRebuiltSite.TryPlace("FestivalKiosk", root, p);
+            if (!imported)
+            {
+                b.Box(m.Jade, p + new Vector3(0, .6f, 0), new Vector3(3.8f, 1.10f, 1.05f));
+                b.Box(m.Floorwood, p + new Vector3(0, 1.17f, 0), new Vector3(4.04f, .11f, 1.24f));
+                b.Box(m.Awning, p + new Vector3(0, 2.65f, 0), new Vector3(5.5f, .16f, 4.32f));
+                for (int i = -4; i <= 4; ++i)
+                    if (i % 2 == 0) b.Box(m.Jade, p + new Vector3(i * .6f, 2.75f, 0), new Vector3(.60f, .05f, 4.30f));
+            }
             for (int x = -1; x <= 1; x += 2)
                 for (int z = -1; z <= 1; z += 2)
                 {
                     var post = p + new Vector3(x * 2.56f, 1.30f, z * 1.98f);
-                    b.Box(m.Metal, post, new Vector3(.105f, 2.59f, .105f));
+                    if (!imported) b.Box(m.Metal, post, new Vector3(.105f, 2.59f, .105f));
                     CampusGeometry.Collider(root, "Kiosk support", post, new Vector3(.14f, 2.59f, .14f));
                 }
-            b.Box(m.Ink, p + new Vector3(0, 2.46f, -2.22f), new Vector3(3.37f, .42f, .09f));
+            if (!imported) b.Box(m.Ink, p + new Vector3(0, 2.46f, -2.22f), new Vector3(3.37f, .42f, .09f));
             CampusArchitecture.Sign(root, "Campus festival sign", "翡 翠 湖 校 园 节", p + new Vector3(0, 2.46f, -2.277f), .57f,
                 CampusMaterials.Paint("FFDB9F"), chinese: true);
             CampusGeometry.Collider(root, "Festival counter", p + new Vector3(0, .61f, 0), new Vector3(3.8f, 1.15f, 1.08f));
@@ -679,7 +713,7 @@ namespace FeicuiCampus
                     var c = from + direction * Mathf.Min(d + 6f, length);
                     var middle = (a + c) * .5f;
                     if (CampusGateModels.InOpening(a, c)) continue;
-                    Fence(b, m, a, c);
+                    if (!CampusRebuiltCivil.TryPerimeterFence(root, a, c)) Fence(b, m, a, c);
                     CampusGeometry.Collider(root, "Perimeter hedge and rail", middle + Vector3.up * .68f,
                         new Vector3(.40f, 1.42f, (c - a).magnitude + .09f), yaw);
                 }

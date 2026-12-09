@@ -757,10 +757,13 @@ namespace FeicuiCampus
             {
                 var phone = CampusModel.Pivot(_rightElbow ? _rightElbow : _rightArm, "Phone",
                     _rightElbow ? new Vector3(.008f, -.282f, .063f) : new Vector3(.018f, -.474f, .047f));
-                var parts = model.Parts(phone);
-                parts.Box(frame, Vector3.zero, new Vector3(.080f, .145f, .021f));
-                parts.Box(paper, new Vector3(0, .005f, .012f), new Vector3(.067f, .116f, .004f));
-                parts.Bake();
+                if (!CampusRebuiltSite.TryPlace("ResidentPhone", phone, Vector3.zero))
+                {
+                    var parts = model.Parts(phone);
+                    parts.Box(frame, Vector3.zero, new Vector3(.080f, .145f, .021f));
+                    parts.Box(paper, new Vector3(0, .005f, .012f), new Vector3(.067f, .116f, .004f));
+                    parts.Bake();
+                }
                 _phone = phone.gameObject;
                 _phone.SetActive(false);
             }
@@ -768,11 +771,14 @@ namespace FeicuiCampus
             {
                 var book = CampusModel.Pivot(_rightElbow ? _rightElbow : _rightArm, "Booklet",
                     _rightElbow ? new Vector3(-.055f, -.286f, .075f) : new Vector3(-.065f, -.475f, .055f));
-                var parts = model.Parts(book);
-                parts.Box(frame, Vector3.zero, new Vector3(.196f, .173f, .025f));
-                parts.Box(paper, new Vector3(0, .004f, .017f), new Vector3(.180f, .158f, .012f));
-                parts.Box(frame, new Vector3(0, .005f, .024f), new Vector3(.008f, .143f, .004f));
-                parts.Bake();
+                if (!CampusRebuiltSite.TryPlace("ResidentBooklet", book, Vector3.zero))
+                {
+                    var parts = model.Parts(book);
+                    parts.Box(frame, Vector3.zero, new Vector3(.196f, .173f, .025f));
+                    parts.Box(paper, new Vector3(0, .004f, .017f), new Vector3(.180f, .158f, .012f));
+                    parts.Box(frame, new Vector3(0, .005f, .024f), new Vector3(.008f, .143f, .004f));
+                    parts.Bake();
+                }
                 _book = book.gameObject;
                 _book.SetActive(false);
             }

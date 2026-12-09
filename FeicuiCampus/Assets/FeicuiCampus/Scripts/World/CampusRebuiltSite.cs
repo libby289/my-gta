@@ -31,7 +31,7 @@ namespace FeicuiCampus
         {
             var terrain = Load("CampusTerrain");
             var water = Load("CampusWaterline");
-            if (!UsableSurface(terrain) || !UsableSurface(water)) return false;
+            if (!UsableSurface(terrain, requireReadableMesh: true) || !UsableSurface(water)) return false;
 
             GameObject land = Spawn(terrain, parent, Vector3.zero, 0f, false);
             var terrainFilter = land.GetComponent<MeshFilter>();
@@ -45,8 +45,9 @@ namespace FeicuiCampus
             return true;
         }
 
-        private static bool UsableSurface(GameObject model) => model &&
-            model.TryGetComponent(out MeshFilter filter) && filter.sharedMesh && model.TryGetComponent<MeshRenderer>(out _);
+        private static bool UsableSurface(GameObject model, bool requireReadableMesh = false) => model &&
+            model.TryGetComponent(out MeshFilter filter) && filter.sharedMesh &&
+            (!requireReadableMesh || filter.sharedMesh.isReadable) && model.TryGetComponent<MeshRenderer>(out _);
 
         private static GameObject Spawn(GameObject source, Transform parent, Vector3 position, float yaw, bool assignSurfaces = true)
         {

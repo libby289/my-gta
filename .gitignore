@@ -25,3 +25,7 @@
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Blender Python script caches
+__pycache__/
+*.pyc

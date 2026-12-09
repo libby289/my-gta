@@ -55,7 +55,7 @@ function Test-PlayerLaunch([string]$Executable, [string]$Log) {
         -WindowStyle Hidden -PassThru
     try {
         $timer = [Diagnostics.Stopwatch]::StartNew()
-        $startupError = '(?im)\b\w+Exception:|Failed to initialize player|Scene .* couldn.t be loaded|level0.*corrupt|Fallback handler could not load library.*Assembly-CSharp'
+        $startupError = '(?im)\b\w+Exception:|Failed to initialize player|Scene .* couldn.t be loaded|level0.*corrupt|CollisionMeshData couldn.t be created|Fallback handler could not load library.*Assembly-CSharp'
         $loaded = $false
         while ($timer.Elapsed.TotalSeconds -lt 90 -and !$loaded) {
             if ($player.WaitForExit(600)) {
@@ -87,7 +87,7 @@ function Test-PlayerLaunch([string]$Executable, [string]$Log) {
     }
 }
 
-$unity = (Get-Command unity -CommandType Application).Source
+$unity = (Get-Command unity -CommandType Application | Select-Object -First 1).Source
 $null = Get-VerifiedDirectory $repository
 $null = Get-VerifiedDirectory $project
 if (!(Test-Path -LiteralPath (Join-Path $project 'ProjectSettings\ProjectVersion.txt') -PathType Leaf)) {

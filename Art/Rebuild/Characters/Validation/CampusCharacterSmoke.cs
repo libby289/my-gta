@@ -103,6 +103,8 @@ namespace FeicuiCampus.Editor
             var game = Object.FindAnyObjectByType<CampusGame>();
             Require(game && game.Player, "campus scene instantiated");
             var player = game.Player;
+            player.Warp(CampusLayout.PlayerStart, CampusLayout.StartRotation);
+            Physics.SyncTransforms();
             var character = Body(player.transform);
             var avatars = Object.FindObjectsByType<CampusNpc>();
             string[] variants = avatars.Select(n => Body(n.transform).transform.parent.name.Split(' ')[0]).Distinct().OrderBy(s => s).ToArray();
@@ -148,6 +150,7 @@ namespace FeicuiCampus.Editor
             Vector3 start = player.transform.position;
             var heading = player.transform.rotation;
             var left = Bone(skin,"FC_Thigh.R");
+            for (int i = 0; i < 12; i++) Invoke(player,"Walk",Vector2.zero,false,false,.016f);
             Quaternion before = left.rotation;
             for (int i = 0; i < 35; i++) Invoke(player,"Walk",Vector2.up,false,false,.016f);
             Require(Vector3.Distance(player.transform.position,start) > .60f, "walking moved the player");
