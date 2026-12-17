@@ -1,0 +1,7 @@
+Blender 5.3.0 | round-trip and static geometry checks, metres
+DanxiaNorthGate 47740 triangles, 10 URP slots, XYZ bounds [-25.5    -2.383  -0.   ] [25.5    2.384  3.419]
+ETimes 14176 triangles, 5 URP slots, XYZ bounds [-1.82 -0.96 -0.  ] [2.923 0.96  7.255]
+Checked 20 portal boxes and 1 sculpture plinth. No conflict in either lane or footway.
+Traffic X [157.7,166.3] [176.7,185.3], open to sky. Walk X [147.68,153.40] [189.60,195.32] height >= 2.90.
+6 m perimeter segments excluded: 10 bounds XZ [141.558 601.146] [201.556 601.595]
+PASS. Static checks only. Does not include Unity import, runtime physics or surrounding game objects.

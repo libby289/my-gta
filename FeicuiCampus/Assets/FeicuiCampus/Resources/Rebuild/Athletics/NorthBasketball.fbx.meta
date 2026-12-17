@@ -1,0 +1,61 @@
+fileFormatVersion: 2
+guid: 7830400c4cba5ac6800e41e63f5b5c7e
+ModelImporter:
+  serializedVersion: 24600
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FC_Apron
+    second: {fileID: 2100000, guid: fd16a5510ba258d785255c7c85e69e3a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FC_Blue
+    second: {fileID: 2100000, guid: 731e0b76ef9b520c8c7192450e516917, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FC_Clay
+    second: {fileID: 2100000, guid: e0c76d4d2ccb57e784fcc2113fe52f36, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FC_Kit
+    second: {fileID: 2100000, guid: 2e3b5bea617854b89f21576691a1ce18, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FC_Paving
+    second: {fileID: 2100000, guid: 15831f1f6a1453faa80b839256643899, type: 2}
+  materials:
+    materialImportMode: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    isReadable: 0
+  meshes:
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    importBlendShapes: 0
+    importCameras: 0
+    importLights: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 1
+    preserveHierarchy: 0
+    generateMeshLods: 0
+    importVertexColors: 0
+    generateSecondaryUV: 0
+    useFileScale: 1
+  tangentSpace:
+    normalImportMode: 0
+    tangentImportMode: 3
+  importAnimation: 0
+  animationType: 0
+  avatarSetup: 0

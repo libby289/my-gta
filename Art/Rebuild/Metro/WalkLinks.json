@@ -1,0 +1,217 @@
+{
+  "units": "campus-local metres [X east, Z north]",
+  "attribution": "© OpenStreetMap contributors / ODbL 1.0",
+  "osmBase": "2026-12-16T02:28:03Z",
+  "paths": [
+    {
+      "id": "Jinxiu",
+      "exit": 1,
+      "way": 1209387189,
+      "width": 4.0,
+      "points": [
+        [
+          244.272,
+          -451.178
+        ],
+        [
+          240.327,
+          -447.639
+        ],
+        [
+          228.64,
+          -460.664
+        ],
+        [
+          218.354,
+          -472.759
+        ]
+      ],
+      "sidewalkEdge": [
+        218.354,
+        -472.759
+      ],
+      "offsetFromCentre": 7.0,
+      "keepClearAlongStreet": 3.0
+    },
+    {
+      "id": "FeicuiEast",
+      "exit": 1,
+      "way": 493388198,
+      "width": 4.0,
+      "points": [
+        [
+          244.272,
+          -451.178
+        ],
+        [
+          239.062,
+          -446.503
+        ],
+        [
+          221.518,
+          -430.765
+        ]
+      ],
+      "sidewalkEdge": [
+        221.518,
+        -430.765
+      ],
+      "offsetFromCentre": 7.45,
+      "keepClearAlongStreet": 3.0
+    },
+    {
+      "id": "FeicuiSW",
+      "exit": 2,
+      "way": 493388198,
+      "width": 4.0,
+      "points": [
+        [
+          128.085,
+          -540.31
+        ],
+        [
+          124.374,
+          -535.595
+        ],
+        [
+          115.864,
+          -525.433
+        ]
+      ],
+      "sidewalkEdge": [
+        115.864,
+        -525.433
+      ],
+      "offsetFromCentre": 7.45,
+      "keepClearAlongStreet": 3.0
+    },
+    {
+      "id": "FeicuiNE",
+      "exit": 2,
+      "way": 493388198,
+      "width": 4.0,
+      "points": [
+        [
+          124.374,
+          -535.595
+        ],
+        [
+          138.52,
+          -524.464
+        ],
+        [
+          129.658,
+          -513.882
+        ]
+      ],
+      "sidewalkEdge": [
+        129.658,
+        -513.882
+      ],
+      "offsetFromCentre": 7.45,
+      "keepClearAlongStreet": 3.0
+    },
+    {
+      "id": "Service",
+      "exit": 2,
+      "way": 1545613928,
+      "width": 3.6,
+      "points": [
+        [
+          128.085,
+          -540.31
+        ],
+        [
+          129.322,
+          -541.882
+        ],
+        [
+          131.109,
+          -544.15
+        ]
+      ],
+      "sidewalkEdge": [
+        131.109,
+        -544.15
+      ],
+      "offsetFromCentre": 4.800000000000001,
+      "keepClearAlongStreet": 3.0
+    },
+    {
+      "id": "FeicuiCampus",
+      "exit": 3,
+      "way": 324769654,
+      "width": 4.0,
+      "points": [
+        [
+          187.764,
+          -393.595
+        ],
+        [
+          190.95,
+          -396.629
+        ],
+        [
+          202.004,
+          -406.2
+        ]
+      ],
+      "sidewalkEdge": [
+        202.004,
+        -406.2
+      ],
+      "offsetFromCentre": 7.45,
+      "keepClearAlongStreet": 3.0
+    },
+    {
+      "id": "SouthGate",
+      "exit": 3,
+      "way": 0,
+      "width": 4.4,
+      "points": [
+        [
+          187.764,
+          -393.595
+        ],
+        [
+          185.266,
+          -392.666
+        ],
+        [
+          182.255,
+          -392.492
+        ],
+        [
+          180.133,
+          -393.923
+        ],
+        [
+          172.202,
+          -402.251
+        ],
+        [
+          164.616,
+          -404.417
+        ],
+        [
+          156.427,
+          -407.941
+        ],
+        [
+          154.409,
+          -409.956
+        ],
+        [
+          153.414,
+          -411.23
+        ]
+      ],
+      "sidewalkEdge": [
+        153.414,
+        -411.23
+      ],
+      "offsetFromCentre": 0,
+      "keepClearAlongStreet": 3.0
+    }
+  ]
+}

@@ -52,6 +52,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: FCX_Ivory
+    second: {fileID: 2100000, guid: 31339e45cfcbe8c78f5f7eae595ce053, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: FCX_RoofMuted
     second: {fileID: 2100000, guid: c6b99088afd41a0a536ac86ef561c590, type: 2}
   - first:

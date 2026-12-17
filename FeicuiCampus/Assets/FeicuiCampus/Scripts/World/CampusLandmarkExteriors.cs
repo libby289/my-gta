@@ -285,6 +285,31 @@ namespace FeicuiCampus
             }
         }
 
+        // Closed local X/Z perimeter. Both the walking surface constraints and the atlas
+        // follow the stepped wings and the deep northwest courtyard in Signature/library.py.
+        internal static Vector2[] LibraryOutline(CampusBuilding building)
+        {
+            float recess = -building.Depth * .5f + 1.94f;
+            var points = new System.Collections.Generic.List<Vector2>(50) { new(31.5f, -59.12f) };
+            void Edge(float x, float z) => points.Add(new Vector2(x, z));
+            Edge(42.5f, -47.45f);
+            for (int i = 1; i <= 18; i++)
+            {
+                float angle = -.82f + i * .068f;
+                Edge(4.13f + 59.53f * Mathf.Cos(angle), -5.3f + 57.78f * Mathf.Sin(angle));
+            }
+            Edge(58.2f, 17.2f); Edge(CampusLibrarySide.Start.x, CampusLibrarySide.Start.y);
+            points.Add(CampusLibrarySide.End);
+            Edge(1.7f, 54.6f);
+            Edge(-16.1f, 62.81f); Edge(-19.5f, 38.7f); Edge(-36.7f, 39.2f); Edge(-36.7f, 45.1f);
+            Edge(-55.7f, 51.6f); Edge(-56.2f, 20.8f); Edge(-63.58f, 19.3f); Edge(-63.58f, -11.4f);
+            Edge(-62.6f, -17.8f); Edge(-60.1f, -25.1f); Edge(-56.33f, -32.7f); Edge(-52, -39.3f);
+            Edge(-47, -45.7f); Edge(-41.2f, -51.32f); Edge(-35.4f, -55.9f); Edge(-31.5f, -59.12f);
+            Edge(-21, -61.24f); Edge(-2.85f, recess);
+            Edge(2.85f, recess); Edge(21, -61.24f); Edge(31.5f, -59.12f);
+            return points.ToArray();
+        }
+
         private static void BuildAuthoredLibraryEntrance(Transform root, CampusBuilding building, CampusMaterials m)
         {
             var entry = new CampusMeshBatch(root);
@@ -295,8 +320,21 @@ namespace FeicuiCampus
             float head = floor + CampusArchitecture.DoorClearHeight;
             float openingHalf = CampusArchitecture.DoorHalfWidth + CampusArchitecture.VestibuleLiningThickness;
             float vestibuleBack = front + 3.70f;
-            CampusGeometry.Collider(root, "Library mass", new Vector3(0, height * .5f, 2.23f),
-                new Vector3(width, height, depth - 4.45f));
+            var outline = LibraryOutline(building);
+            for (int i = 1; i < outline.Length; ++i)
+            {
+                Vector2 start = outline[i - 1], end = outline[i];
+                // Leave both doorways clear for their individual vestibule colliders.
+                if (start == CampusLibrarySide.Start || start == new Vector2(-2.85f, recess)) continue;
+                Vector2 delta = end - start;
+                float yaw = -Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg;
+                CampusGeometry.Collider(root, "Library wing", CampusSitePlan.World((start + end) * .5f, 10),
+                    new Vector3(delta.magnitude + .18f, 20, .42f), yaw);
+            }
+            CampusLibrarySide.Build(root, m);
+            var tower = CampusGeometry.Child(root, "Library tower").AddComponent<CapsuleCollider>();
+            tower.center = new Vector3(42.5f, 14, -47.45f); tower.radius = 5.14f; tower.height = 43;
+            CampusGeometry.Collider(root, "Library rear lobby", new Vector3(0, 7, -58.45f), new Vector3(43, 14, .4f));
             BuildLibraryStairs(root, null, null, null, width, front, recess);
             CampusArchitecture.BuildOpenGlassDoors(root, entry, m, m.Metal, threshold, floor);
             CampusArchitecture.BuildVestibule(root, entry, m, floor, threshold, vestibuleBack);

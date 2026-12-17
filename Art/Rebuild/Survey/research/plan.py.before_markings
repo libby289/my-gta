@@ -1,0 +1,221 @@
+"""Author one metric plan for Blender and Unity. Geometry © OpenStreetMap contributors, ODbL 1.0.
+Run with Python 3, Shapely 2.1+ and Pillow. See README.md for conventions.
+"""
+from pathlib import Path
+import math, re, json, sys
+from collections import defaultdict
+from shapely import (Polygon, LineString, Point, box, union_all, get_parts, set_precision,
+                     line_merge, constrained_delaunay_triangles, segmentize)
+from shapely.ops import nearest_points
+from shapely.geometry.polygon import orient
+from shapely.affinity import rotate
+from PIL import Image,ImageDraw,ImageFont
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parents[2]
+GAME=ROOT/'FeicuiCampus'
+OUT=GAME/'Logs/Survey'
+OUT.mkdir(parents=True,exist_ok=True)
+WORLD=GAME/'Assets/FeicuiCampus/Scripts/World'
+sys.path.insert(0,str(HERE.parent/'Site'))
+from fit_site import xyz
+F=json.loads((HERE.parent/'Site/osm_feicui_reference.geojson').read_text('utf8'))['features']
+shapes={}
+for feat in F:
+    g,t=feat['geometry'],feat['properties']; c=g['coordinates']
+    ident=int(t['osm'].split('/')[1])
+    if g['type']=='Polygon': obj=Polygon(list(map(xyz,c[0]))).buffer(0)
+    elif g['type']=='LineString': obj=LineString(list(map(xyz,c)))
+    else:continue
+    shapes[ident]=(obj,t)
+site=shapes[20701543][0]
+lake=shapes[87494667][0]
+island=shapes[89416274][0]
+# Retain the original shore vertices, adding sample points along the long straight runs.
+def ring(poly):return list(orient(poly,sign=-1).exterior.coords)[:-1]
+shore=ring(segmentize(lake,4.5))
+walk=orient(lake.buffer(7.5,quad_segs=6),sign=-1).exterior
+# Follow the offset ring itself around sharp bays. The closest bank point is needed by planting.
+trail=ring(segmentize(lake.buffer(7.5,quad_segs=6),4.5))
+bank=[nearest_points(Point(p),lake.exterior)[1].coords[0] for p in trail]
+plots={}; entries={}; courts={}
+for id,data in re.findall(r'new CampusBuilding\("([^"]+)", "[^"]+", "[^"]+", (.*?), CampusBuildingKind', (WORLD/'CampusLayout.cs').read_text('utf8')):
+    x,z,w,d,h,yaw=[float(n.strip('f ')) for n in data.split(',')]
+    plots[id]=rotate(box(x-w*.5,z-d*.5,x+w*.5,z+d*.5),-yaw)
+    if id.startswith('dorm-'):
+        assert yaw == 0
+        # Paired bars from the 2025 HFUT traffic plan. The westernmost new court opens west (OSM 1545613793).
+        rear=z+d+23; side=1 if id=='dorm-m' else -1
+        cx=x+side*(w/2-4.5); mid=(rear+z)/2
+        plots[id]=union_all([plots[id],box(x-w/2,rear-d/2,x+w/2,rear+d/2),box(cx-4.5,mid-11.5,cx+4.5,mid+11.5)])
+        courts[id]=[(x+side*(w/2-11.5),mid),(x-side*(w/2+4.0),mid)]
+    angle=math.radians(yaw); dx,dz=-math.sin(angle),-math.cos(angle)
+    entries[id]=[(x+dx*(d*.5+pad),z+dz*(d*.5+pad)) for pad in (0,9 if id=='library' else 4.6)]
+assert len(entries)==39 and len(courts)==13
+for id,(poly,t) in shapes.items():
+    if id in [324908686,325191848,1487843459,1488748974,1488748975] or 330067524<=id<=330067534:plots[str(id)]=poly
+for k in entries:
+    p=plots[k]
+    for k2,q in plots.items():
+        if k!=k2 and p.intersection(q).area>.1:raise ValueError(f'overlap {k}, {k2}')
+    if p.distance(lake)<3:raise ValueError(f'wet plot: {k}')
+    assert site.covers(p), f"Outside site: {k}"
+facades=union_all(list(plots.values()))
+tracks=union_all([box(x-w/2,y-h/2,x+w/2,y+h/2) for x,y,w,h in [(284,488,102,165),(513,488,102,165),(404,430,100,90),(-476,90,74,112),(-483,171,84,33)]])
+obstacles=union_all([facades,tracks])
+bridges=[((-72,-4.8),(-12,-4.8)),((-76.4,-149.4),(-10.3,-113.7)),((-51.5,-272.4),(-27.6,-259.9)),((-64,210),(-49,214))]
+roadtypes={'unclassified':8.6,'service':5.6,'living_street':7.4}
+routes=[];plazas=[];source=set()
+def add(line,width,paved=False,key='link'):
+    if line.length<1:return
+    if line.distance(obstacles)<width*.5-.01 and paved:print('tight road',key,round(line.distance(obstacles),1),[k for k,p in plots.items() if line.distance(p)<width*.5])
+    for v in get_parts(line.difference(obstacles.buffer(width/2+.15)).difference(lake.buffer(2.8+width/2))):
+        if v.geom_type=='LineString' and v.length>1.3:
+            routes.append((v,width,paved,key));source.add(key)
+for key,(p,t) in shapes.items():
+    if t['kind']!='path':continue
+    kind=t.get('highway'); road=kind in roadtypes
+    if p.length>2500 or p.distance(site)>10 or not isinstance(p,LineString):continue
+    if p.is_ring and kind=='pedestrian':
+        plazas.append(Polygon(p.coords).buffer(0));continue
+    width=roadtypes.get(kind,{'pedestrian':5.0,'steps':4.5,'cycleway':4.0,'path':2.45}.get(kind,3.1))
+    if t.get('name') in ('香樟东路','香樟西路','合欢路'):width=9.0
+    if t.get('name') in ('入口','出口'):width=8.6
+    if kind=='unclassified' and p.length<20:width=6.2
+    if key==324909354:width=5.2
+    if key==324909357:p=LineString([(341,483),(455,483)])
+    if key==931362732:p=LineString([(162,563),(139,563)])
+    if key==931362733:p=LineString([(206,487),(227,487)])
+    if p.bounds[3]<-400 or p.bounds[0]>600:continue
+    # Only the gate approaches actually cross the playable campus perimeter.
+    clearance = site.buffer(-8.2) if road and (t.get('name')=='广玉兰路' or (p.bounds[0]>195 and (p.bounds[2]>545 or -35<p.bounds[1]<-22 and p.bounds[2]>445))) else site.buffer(18)
+    add(p.intersection(clearance),width,road,key)
+# Complete missing paths across the west playing fields, dormitories and at the forecourts.
+for chain in [ [(-431,-4),(-273,-4),(-128,-4),(-72,-4.8)], [(-12,-4.8),(25,-5),(169,-6),(308,-9)],
+    [(169,125),(169,173)],[(74,125),(74,116),(262,116),(262,125)],[(66,243),(167,253),(261,248),(284,236)],
+    [(-18,315),(-16,290),(-18,271)],[(-60,249),(-49,279),(-16,290),(20,279),(38,252),(54,236)],
+    [(-132,240),(-117,196),(-117,156),(-114,125),(-97,80),(-72,26),(-72,-5)],
+    [(-102,-139),(-76.4,-149.4)], [(-193,-4),(-193,-59),(-127,-59),(-87,-85),(-81,-134),(-76.4,-149.4)],
+    [(-273,130),(-184,130),(-125,130)], [(-429,277),(-354,277),(-275,277),(-195,277)],
+    [(-273,343),(-273,370),(-115,370),(-45,370)], [(-430,230),(-355,230),(-355,341)],
+    [(-535,277),(-431,277)], [(-533,197),(-430,197),(-355,197)], [(-445,199),(-445,278)],
+    [(-195,328),(-115,328),(-46,328)], [(-116,490),(31,490)], [(-115,400),(32,400)],
+    [(35,387),(135,387)],[(36,489),(160,489)],[(35,434),(152,434)],[(130,416),(133,484)],[(150,500),(150,478)],
+    [(337,80),(409,80)],[(339,143),(409,143)],[(411,211),(510,211)],[(410,265),(367,265),(367,233),(410,233)],
+    [(311,24),(340,23),(410,21)], [(-274,-34),(-241,-34),(-196,-58)],
+    [(-275,-115),(-245,-126),(-238,-145),(-238,-199),(-215,-221)],[(106,-140),(106,-104),(169,-104),(260,-104)],
+    [(169,-60),(56,-60),(41,-55)],[(169,-60),(287,-60),(303,-46)],[(169,44),(61,44),(28,44)],[(169,44),(282,44),(313,44)],
+    [(53,76),(169,76),(279,76)],[(53,76),(53,11),(53,-8)],[(281,77),(291,77),(291,-11)] ]:add(LineString(chain),4.0)
+for path in courts.values():
+    add(LineString(path),3.2)
+    outer=Point(path[-1]); links=[]
+    for road,*_ in routes[:-1]:
+        q=nearest_points(outer,road)[1]
+        line=LineString([outer,q])
+        if line.length < 35 and line.distance(obstacles)>1.85:links.append(line)
+    if links:add(min(links,key=lambda l:l.length),3.2)
+# OSM entrance/exit lanes run perpendicular to the public street.
+add(LineString([(-117,611),(612,611)]),15,True,'north frontage')
+for a,b in bridges:
+    for p in (a,b):
+        q=nearest_points(Point(p),walk)[1].coords[0]
+        if math.dist(p,q)>1:add(LineString([p,q]),3.4)
+# Short thresholds in front of the eight separately modelled college groups.
+colleges=json.loads((HERE.parent/'Colleges/survey.json').read_text('utf8'))['buildings']
+targets=[(-130,76.6),(314,53.8),(314,116.2),(411,235),(368,-28),(246,-184),(331,-87),(543,329)]
+for college,target in zip(colleges,targets,strict=True):
+    add(LineString([college['approach'],target]),4.4)
+# Connect the walkable passenger lanes and the apron to the service road.
+plazas.extend([box(143.5,572,199.5,602),box(148.5,547,155.5,578),box(187,545,196,578)])
+# Always connect the door to a nearby traversable route instead of ending in grass.
+links=[]
+base_routes=routes.copy()
+for name,(door,start) in entries.items():
+    add(LineString([door,start]),4.6)
+    options=[]
+    for route,*_ in base_routes:
+        q=nearest_points(Point(start),route)[1].coords[0]
+        if math.dist(start,q)<.08 or math.dist(start,q)>85:continue
+        line=LineString([start,q])
+        if line.distance(obstacles)>1.5 and line.distance(lake)>4.8:options.append(line)
+    if options:
+        best=min(options,key=lambda p:p.length);add(best,3.6);links.append((name,round(best.length,1)))
+    elif min(l.distance(Point(start)) for l,*_ in base_routes)<.1:links.append((name,0))
+    else:print('no link',name)
+# Route and ground cover share the same geometry. Triangulate road markings into the surface.
+def union(items):return union_all(list(items),grid_size=.01)
+roads=[(l,w,k) for l,w,a,k in routes if a]
+asphalt=union(l.buffer(w/2,quad_segs=6) for l,w,k in roads)
+side=asphalt.buffer(1.95,quad_segs=4)
+paths=union(l.buffer(w/2,quad_segs=4) for l,w,a,k in routes if not a)
+promenade=walk.buffer(1.65,quad_segs=5)
+plazas.extend([box(145,493,154,501),box(-24,283,-7,294),box(102,143,234,182.5),box(-103,-164,-83,-120),box(49,483,138,496),box(346,488,460,509),box(146,-19,192,7),box(132,485,154,501)])
+for key,(door,start) in entries.items():plazas.append(LineString([door,start]).buffer(4.2,cap_style='square'))
+markings=[]
+for l,w,key in roads:
+    if w<7 or l.length<16 or l.bounds[3]>601 and l.bounds[2]-l.bounds[0]<16:continue
+    for i in range(6,int(l.length)-4,7):
+        a,b=l.interpolate(i),l.interpolate(i+3.25)
+        if any(v!=l and v.distance(a)<u/2+2 for v,u,_ in roads):continue
+        markings.append(LineString([a,b]).buffer(.077,cap_style='flat'))
+for x,z,yaw in [(161.9,568,-2),(181.6,568,0),(159.8,513,-1),(182.8,514,0),(29,115,-2),(314,111,0),(-273,12,0),(-274,-17,0),(26,10,0),(308,-24,2),(123,125,90),(226,125,90),(274,375,90),(411,245,0),(-446,-15,90)]:
+    for s in range(-4,5):markings.append(rotate(box(x+s*.88-.21,z-1.65,x+s*.88+.21,z+1.65),yaw,origin=(x,z)))
+# A stone seam bounds each sidewalk and lakeside gravel path. Pedestrian crossings cut the curb.
+levels=[('RoadMarking',.024,union(markings).intersection(asphalt)),('RoadAsphalt',.024,asphalt),
+        ('RoadSetts',.045,union(plazas)),('RoadSetts',.044,paths),('RoadGranite',.059,asphalt.buffer(.17)),
+        ('RoadWalkSlabs',.045,side),('LakeWalk',.052,promenade),('LakeEdge',.059,promenade.buffer(.17))]
+# Keep two grass panels under the privet lettering, with the centre walk unobstructed.
+mask=union([obstacles.buffer(.015),lake.buffer(3.3),box(-55,219,19,266),
+            box(-33.2,276.45,-18.1,283.7),box(-13.9,276.45,1.2,283.7)])
+triangles=defaultdict(list);areas={}
+for mat,y,area in levels:
+    area=set_precision(area,.01).difference(mask,grid_size=.01)
+    area=set_precision(area,.02)
+    mask=union([area,mask]);actual=0
+    for tri in constrained_delaunay_triangles(area).geoms:
+        if tri.area<.00035: continue
+        vertices=[(round(x,3),round(z,3),y) for x,z in list(orient(tri,1).exterior.coords)[:3]]
+        triangles[mat].append(vertices);actual+=tri.area
+    assert abs(area.area-actual)<.4,(area.area,actual)
+    areas[mat]=round(areas.get(mat,0)+actual,1)
+(OUT/'surface.json').write_text(json.dumps(dict(shore=shore,island=ring(island),meshes=triangles),separators=(',',':')),'utf8')
+# Code generation retains OSM way IDs for inspection in the game source.
+def vec(p):return 'new Vector2(%.3ff, %.3ff)'%tuple(p)
+def array(name,points):
+    return '        internal static readonly Vector2[] '+name+' =\n        {\n'+'\n'.join('            '+', '.join(map(vec,points[i:i+4]))+',' for i in range(0,len(points),4))+'\n        };\n'
+cs='''// Generated by Art/Rebuild/Survey/plan.py. © OpenStreetMap contributors, ODbL 1.0.
+using UnityEngine;
+
+namespace FeicuiCampus
+{
+    internal static class CampusOsmShoreline
+    {
+'''
+for key,points in [('Boundary',ring(site)),('Outer',shore),('Island',ring(island)),('Bank',bank),('Promenade',trail)]:cs+=array(key,points)
+cs+='        internal static readonly CampusRoute[] Routes =\n        {\n'
+for l,w,a,k in routes:cs+=f'            new CampusRoute({w}f, {str(a).lower()}, '+', '.join(map(vec,l.coords))+f'), // {k}\n'
+cs+='        };\n    }\n}\n';(WORLD/'CampusOsmShoreline.cs').write_text(cs,'utf8',newline='\n')
+stats={'sourceFeatures':len(F),'waysUsed':sum(isinstance(i,int) for i in source),'segments':len(routes),'roadMetres':round(sum(l.length for l,w,k in roads)),'shoreMetres':round(lake.length),'siteHectares':round(site.area/10000,2),'lakeHectares':round((lake.area-island.area)/10000,2),'buildingsWithInteriors':len(entries),'entranceLinks':len(links),'surfaceSquareMetres':areas,'triangles':sum(map(len,triangles.values()))}
+print(stats);(HERE/'survey.json').write_text(json.dumps(stats,indent=2)+'\n','utf8')
+# A north-up printable check plan; all shapes below come from the live scene inputs.
+S=2;im=Image.new('RGB',(1420*S,1500*S),'#f4f2eb');draw=ImageDraw.Draw(im)
+def px(x,z):return int((x+720)*S),int((704-z)*S)
+def font(n):return ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',n*S)
+def poly(p,color):
+    for g in get_parts(p):
+        if g.geom_type!='Polygon':continue
+        draw.polygon([px(*v) for v in g.exterior.coords],color)
+        for hole in g.interiors:draw.polygon([px(*v) for v in hole.coords],'#e0ead4')
+def label(x,z,name,n=15):draw.text(px(x,z),name,'#1f3b40',font(n),anchor='mm',stroke_width=S,stroke_fill='#f4f2eb')
+poly(site,'#e0ead4');poly(tracks,'#97c3a2');poly(lake,'#6fadb8');poly(island,'#93b786')
+for mat,faces in triangles.items():
+    for face in faces:draw.polygon([px(x,z) for x,z,_ in face],{'RoadAsphalt':'#7c9194','RoadGranite':'#adbab7','RoadSetts':'#f5f0e2'}.get(mat,'#fffbee'))
+for a,b in bridges:draw.line((px(*a),px(*b)),fill='#a47444',width=4*S)
+for k,v in plots.items():poly(v,'#738998' if k.startswith('dorm') else '#bf8768' if k.startswith('teach') else '#647579' if k.isdigit() else '#bd9c6b')
+for k in entries:
+    if k.startswith('dorm'):label(entries[k][0][0],entries[k][0][1]+7.5,str(ord(k[-1])-96),11)
+    if k.startswith('teach'):label(*plots[k].centroid.coords[0],{'a':'1','b':'2','c':'3'}.get(k[6:],k[6:]),11)
+for x,z,text in [(171,592,'北门'),(-315,316,'第四食堂'),(-81,420,'生活区'),(93,533,'综合服务楼'),(403,534,'风雨操场馆'),(-475,88,'西操场'),(-215,70,'建艺馆'),(-163,-137,'图书馆'),(-18,250,'东风广场'),(-46,110,'励人湖'),(-42,-4,'白鹭桥'),(165,210,'翡翠科教楼'),(370,106,'实验楼群'),(466,124,'工培中心'),(167,-166,'教学区'),(-576,-1,'西门'),(443,21,'东门'),(142,-411,'南门')]:label(x,z,text)
+draw.text((62*S,36*S),'翡翠湖校区    /    场景总平面',font=font(28),fill='#143d42');draw.text((64*S,86*S),'HEFEI UNIVERSITY OF TECHNOLOGY     •     FEICUI CAMPUS     /     01',font=font(12),fill='#40666c');label(625,644,'N ↑',21)
+draw.line((px(390,-635),px(590,-635)),fill='#28505a',width=S*4);label(490,-660,'0                    100                  200 m',12)
+draw.text((62*S,1434*S),'地图数据 © OpenStreetMap contributors  ·  ODbL 1.0    /    游戏建模示意，部分建筑与步道为估计位置',fill='#30575a',font=font(14))
+im.resize((2130,2250),Image.Resampling.LANCZOS).save(ROOT/'Previews/Survey/CampusPlan.png');im.resize((994,1050),Image.Resampling.LANCZOS).save(OUT/'plan-check.png')

@@ -1,0 +1,10593 @@
+{
+ "meta": {
+  "generated": "2026-12-16",
+  "bbox_south_west_north_east": [
+   31.76,
+   117.185,
+   31.783,
+   117.215
+  ],
+  "osm_base": "2026-12-16T02:27:05Z",
+  "origin_lon_lat": [
+   117.19785,
+   31.77148
+  ],
+  "parts": {
+   "buildings": {
+    "osm_base": "2026-12-16T02:27:05Z",
+    "elements": 885
+   },
+   "highways": {
+    "osm_base": "2026-12-16T02:27:05Z",
+    "elements": 638
+   },
+   "landuse_poi": {
+    "osm_base": "2026-12-16T02:27:05Z",
+    "elements": 396
+   },
+   "relations": {
+    "osm_base": "2026-12-16T02:28:03Z",
+    "elements": 38,
+    "note": "member geometries merged from raw/relations.json"
+   }
+  },
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0"
+ },
+ "counts": {
+  "elements_merged": 1878,
+  "element_types": {
+   "way": 1712,
+   "relation": 38,
+   "node": 128
+  },
+  "buildings_total": 885,
+  "buildings_inside_campus": 59,
+  "buildings_outside_campus_bbox": 826,
+  "buildings_with_name_total": 64,
+  "buildings_with_name_inside": 51,
+  "buildings_with_levels": 0,
+  "buildings_with_height": 0,
+  "buildings_in_old_extract": 44,
+  "buildings_inside_new_vs_old": [
+   59,
+   44
+  ],
+  "buildings_by_type_total": {
+   "yes": 201,
+   "university": 5,
+   "school": 69,
+   "commercial": 8,
+   "apartments": 42,
+   "hotel": 2,
+   "grandstand": 1,
+   "college": 4,
+   "residential": 357,
+   "retail": 67,
+   "kindergarten": 6,
+   "house": 110,
+   "dormitory": 13
+  },
+  "buildings_by_type_inside": {
+   "yes": 15,
+   "university": 4,
+   "school": 23,
+   "grandstand": 1,
+   "college": 3,
+   "dormitory": 13
+  },
+  "highways_total": 595,
+  "highways_inside": 172,
+  "highways_inside_by_type": {
+   "cycleway": {
+    "count": 11,
+    "km": 1.532
+   },
+   "footway": {
+    "count": 62,
+    "km": 6.105
+   },
+   "living_street": {
+    "count": 1,
+    "km": 0.337
+   },
+   "path": {
+    "count": 51,
+    "km": 3.563
+   },
+   "pedestrian": {
+    "count": 5,
+    "km": 2.91
+   },
+   "service": {
+    "count": 12,
+    "km": 1.881
+   },
+   "steps": {
+    "count": 3,
+    "km": 0.114
+   },
+   "unclassified": {
+    "count": 27,
+    "km": 6.376
+   }
+  },
+  "highways_total_by_type": {
+   "construction": {
+    "count": 5,
+    "km": 2.163
+   },
+   "cycleway": {
+    "count": 11,
+    "km": 1.532
+   },
+   "footway": {
+    "count": 129,
+    "km": 14.056
+   },
+   "living_street": {
+    "count": 1,
+    "km": 0.337
+   },
+   "path": {
+    "count": 68,
+    "km": 4.375
+   },
+   "pedestrian": {
+    "count": 12,
+    "km": 4.206
+   },
+   "primary": {
+    "count": 16,
+    "km": 64.414
+   },
+   "primary_link": {
+    "count": 2,
+    "km": 1.233
+   },
+   "residential": {
+    "count": 14,
+    "km": 4.773
+   },
+   "secondary": {
+    "count": 6,
+    "km": 11.899
+   },
+   "service": {
+    "count": 251,
+    "km": 70.499
+   },
+   "steps": {
+    "count": 5,
+    "km": 0.198
+   },
+   "tertiary": {
+    "count": 34,
+    "km": 37.487
+   },
+   "tertiary_link": {
+    "count": 2,
+    "km": 0.144
+   },
+   "trunk": {
+    "count": 2,
+    "km": 11.333
+   },
+   "trunk_link": {
+    "count": 5,
+    "km": 1.892
+   },
+   "unclassified": {
+    "count": 32,
+    "km": 9.995
+   }
+  },
+  "highway_nodes": {
+   "traffic_signals": 6,
+   "bus_stop": 13,
+   "crossing": 1,
+   "motorway_junction": 2
+  }
+ },
+ "boundary": {
+  "osm": "relation/20701543",
+  "name": "合肥工业大学(翡翠湖校区)",
+  "area_m2": 996830.0,
+  "vertices": 79
+ },
+ "buildings_inside": [
+  {
+   "osm": "way/324750777",
+   "type": "way",
+   "id": 324750777,
+   "name": "合肥工业大学图书馆",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 11336.0,
+   "lat": 31.7701728,
+   "lon": 117.1961145,
+   "x": -164.1,
+   "z": -145.4,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 152.6,
+    "short": 124.9,
+    "angle": -126.7
+   },
+   "tags": {
+    "amenity": "library",
+    "building": "yes",
+    "name": "合肥工业大学图书馆"
+   }
+  },
+  {
+   "osm": "way/324750786",
+   "type": "way",
+   "id": 324750786,
+   "name": "翡翠科教楼",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 10187.6,
+   "lat": 31.7733688,
+   "lon": 117.1996311,
+   "x": 168.4,
+   "z": 210.0,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 192.5,
+    "short": 53.5,
+    "angle": -0.5
+   },
+   "tags": {
+    "building": "yes",
+    "name": "翡翠科教楼"
+   }
+  },
+  {
+   "osm": "way/324750787",
+   "type": "way",
+   "id": 324750787,
+   "name": "十二教",
+   "name_en": null,
+   "building": "university",
+   "levels": null,
+   "height": null,
+   "area_m2": 1906.0,
+   "lat": 31.7723432,
+   "lon": 117.198853,
+   "x": 94.8,
+   "z": 96.0,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 102.6,
+    "short": 39.8,
+    "angle": 179.8
+   },
+   "tags": {
+    "building": "university",
+    "name": "十二教"
+   }
+  },
+  {
+   "osm": "way/324750788",
+   "type": "way",
+   "id": 324750788,
+   "name": "十一教",
+   "name_en": null,
+   "building": "university",
+   "levels": null,
+   "height": null,
+   "area_m2": 1735.7,
+   "lat": 31.7723659,
+   "lon": 117.2003917,
+   "x": 240.3,
+   "z": 98.5,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 92.3,
+    "short": 39.3,
+    "angle": 179.1
+   },
+   "tags": {
+    "building": "university",
+    "name": "十一教"
+   }
+  },
+  {
+   "osm": "way/324750789",
+   "type": "way",
+   "id": 324750789,
+   "name": "十教",
+   "name_en": null,
+   "building": "university",
+   "levels": null,
+   "height": null,
+   "area_m2": 1159.6,
+   "lat": 31.7720336,
+   "lon": 117.199106,
+   "x": 118.7,
+   "z": 61.6,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 74.4,
+    "short": 15.8,
+    "angle": 179.9
+   },
+   "tags": {
+    "building": "university",
+    "name": "十教"
+   }
+  },
+  {
+   "osm": "way/324750790",
+   "type": "way",
+   "id": 324750790,
+   "name": "九教",
+   "name_en": null,
+   "building": "university",
+   "levels": null,
+   "height": null,
+   "area_m2": 1342.3,
+   "lat": 31.7720464,
+   "lon": 117.2003059,
+   "x": 232.2,
+   "z": 63.0,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 85.6,
+    "short": 15.7,
+    "angle": -0.9
+   },
+   "tags": {
+    "building": "university",
+    "name": "九教"
+   }
+  },
+  {
+   "osm": "way/324908686",
+   "type": "way",
+   "id": 324908686,
+   "name": "建艺馆",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 5222.7,
+   "lat": 31.7720944,
+   "lon": 117.1955716,
+   "x": -215.4,
+   "z": 68.3,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 85.4,
+    "short": 61.1,
+    "angle": 89.7
+   },
+   "tags": {
+    "building": "school",
+    "name": "建艺馆"
+   }
+  },
+  {
+   "osm": "way/324985464",
+   "type": "way",
+   "id": 324985464,
+   "name": "八教",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 1841.0,
+   "lat": 31.7716603,
+   "lon": 117.1989574,
+   "x": 104.7,
+   "z": 20.0,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 89.2,
+    "short": 28.4,
+    "angle": 180.0
+   },
+   "tags": {
+    "building": "school",
+    "name": "八教"
+   }
+  },
+  {
+   "osm": "way/324985465",
+   "type": "way",
+   "id": 324985465,
+   "name": "七教",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 1930.0,
+   "lat": 31.7716415,
+   "lon": 117.2003862,
+   "x": 239.8,
+   "z": 18.0,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 87.0,
+    "short": 28.1,
+    "angle": -1.1
+   },
+   "tags": {
+    "building": "school",
+    "name": "七教"
+   }
+  },
+  {
+   "osm": "way/324985466",
+   "type": "way",
+   "id": 324985466,
+   "name": "六教",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 1174.4,
+   "lat": 31.7711501,
+   "lon": 117.1989865,
+   "x": 107.4,
+   "z": -36.7,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 87.5,
+    "short": 23.2,
+    "angle": 178.6
+   },
+   "tags": {
+    "building": "school",
+    "name": "六教"
+   }
+  },
+  {
+   "osm": "way/324985467",
+   "type": "way",
+   "id": 324985467,
+   "name": "五教",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 1460.8,
+   "lat": 31.7711407,
+   "lon": 117.2003475,
+   "x": 236.1,
+   "z": -37.7,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 85.9,
+    "short": 24.3,
+    "angle": 179.0
+   },
+   "tags": {
+    "building": "school",
+    "name": "五教"
+   }
+  },
+  {
+   "osm": "way/324985468",
+   "type": "way",
+   "id": 324985468,
+   "name": "四教",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 1606.0,
+   "lat": 31.7707239,
+   "lon": 117.1990306,
+   "x": 111.6,
+   "z": -84.1,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 79.5,
+    "short": 23.6,
+    "angle": -0.8
+   },
+   "tags": {
+    "building": "school",
+    "name": "四教"
+   }
+  },
+  {
+   "osm": "way/324985469",
+   "type": "way",
+   "id": 324985469,
+   "name": "三教",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 1456.7,
+   "lat": 31.7706542,
+   "lon": 117.200446,
+   "x": 245.4,
+   "z": -91.8,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 83.8,
+    "short": 40.9,
+    "angle": -0.4
+   },
+   "tags": {
+    "building": "school",
+    "name": "三教"
+   }
+  },
+  {
+   "osm": "way/324985470",
+   "type": "way",
+   "id": 324985470,
+   "name": "二教",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 868.3,
+   "lat": 31.7704078,
+   "lon": 117.1990736,
+   "x": 115.7,
+   "z": -119.2,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 58.5,
+    "short": 14.8,
+    "angle": -179.8
+   },
+   "tags": {
+    "building": "school",
+    "name": "二教"
+   }
+  },
+  {
+   "osm": "way/324985471",
+   "type": "way",
+   "id": 324985471,
+   "name": "一教",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 1090.9,
+   "lat": 31.7703863,
+   "lon": 117.2002428,
+   "x": 226.2,
+   "z": -121.6,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 60.5,
+    "short": 18.0,
+    "angle": 179.6
+   },
+   "tags": {
+    "building": "school",
+    "name": "一教"
+   }
+  },
+  {
+   "osm": "way/325190009",
+   "type": "way",
+   "id": 325190009,
+   "name": "综合楼",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 11274.8,
+   "lat": 31.7758419,
+   "lon": 117.1987739,
+   "x": 87.3,
+   "z": 485.0,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 186.9,
+    "short": 84.9,
+    "angle": -90.8
+   },
+   "tags": {
+    "building": "yes",
+    "name": "综合楼"
+   }
+  },
+  {
+   "osm": "way/325191848",
+   "type": "way",
+   "id": 325191848,
+   "name": "体测中心",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 760.1,
+   "lat": 31.7746519,
+   "lon": 117.2031267,
+   "x": 498.8,
+   "z": 352.7,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 54.7,
+    "short": 13.9,
+    "angle": 179.5
+   },
+   "tags": {
+    "building": "yes",
+    "name": "体测中心"
+   }
+  },
+  {
+   "osm": "way/325191849",
+   "type": "way",
+   "id": 325191849,
+   "name": "合工大新区北门",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 179.5,
+   "lat": 31.7766979,
+   "lon": 117.1996766,
+   "x": 172.7,
+   "z": 580.2,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 51.2,
+    "short": 6.9,
+    "angle": -0.8
+   },
+   "tags": {
+    "building": "yes",
+    "name": "合工大新区北门"
+   }
+  },
+  {
+   "osm": "way/325194785",
+   "type": "way",
+   "id": 325194785,
+   "name": "教育超市",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 1044.5,
+   "lat": 31.7755333,
+   "lon": 117.1986383,
+   "x": 74.5,
+   "z": 450.7,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 48.8,
+    "short": 21.7,
+    "angle": -0.4
+   },
+   "tags": {
+    "building": "yes",
+    "name": "教育超市",
+    "shop": "supermarket"
+   }
+  },
+  {
+   "osm": "way/325194786",
+   "type": "way",
+   "id": 325194786,
+   "name": "工大书店",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 136.6,
+   "lat": 31.7755732,
+   "lon": 117.1989513,
+   "x": 104.1,
+   "z": 455.1,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 12.7,
+    "short": 10.8,
+    "angle": 89.9
+   },
+   "tags": {
+    "building": "yes",
+    "name": "工大书店",
+    "shop": "bookmaker"
+   }
+  },
+  {
+   "osm": "way/325194788",
+   "type": "way",
+   "id": 325194788,
+   "name": "食堂",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 2655.7,
+   "lat": 31.7742701,
+   "lon": 117.1945302,
+   "x": -313.8,
+   "z": 310.2,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 58.7,
+    "short": 45.2,
+    "angle": -0.1
+   },
+   "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "fast_food": "cafeteria",
+    "name": "食堂"
+   }
+  },
+  {
+   "osm": "way/325194789",
+   "type": "way",
+   "id": 325194789,
+   "name": "澡堂",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 1134.8,
+   "lat": 31.7747214,
+   "lon": 117.1945352,
+   "x": -313.4,
+   "z": 360.4,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 51.6,
+    "short": 22.4,
+    "angle": -1.0
+   },
+   "tags": {
+    "building": "yes",
+    "name": "澡堂"
+   }
+  },
+  {
+   "osm": "way/330042403",
+   "type": "way",
+   "id": 330042403,
+   "name": null,
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 549.5,
+   "lat": 31.7738152,
+   "lon": 117.1976694,
+   "x": -17.1,
+   "z": 259.7,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 67.2,
+    "short": 20.9,
+    "angle": 2.4
+   },
+   "tags": {
+    "building": "yes"
+   }
+  },
+  {
+   "osm": "way/330067524",
+   "type": "way",
+   "id": 330067524,
+   "name": "1号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 741.8,
+   "lat": 31.7721047,
+   "lon": 117.2017465,
+   "x": 368.3,
+   "z": 69.5,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 58.4,
+    "short": 12.9,
+    "angle": 0.1
+   },
+   "tags": {
+    "building": "school",
+    "name": "1号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067525",
+   "type": "way",
+   "id": 330067525,
+   "name": "1号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 195.6,
+   "lat": 31.7719642,
+   "lon": 117.2015492,
+   "x": 349.7,
+   "z": 53.8,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 18.4,
+    "short": 10.6,
+    "angle": 90.1
+   },
+   "tags": {
+    "building": "school",
+    "name": "1号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067526",
+   "type": "way",
+   "id": 330067526,
+   "name": "1号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 499.7,
+   "lat": 31.771827,
+   "lon": 117.2016672,
+   "x": 360.9,
+   "z": 38.6,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 41.3,
+    "short": 12.2,
+    "angle": -0.1
+   },
+   "tags": {
+    "building": "school",
+    "name": "1号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067527",
+   "type": "way",
+   "id": 330067527,
+   "name": "1号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 324.0,
+   "lat": 31.771939,
+   "lon": 117.201892,
+   "x": 382.1,
+   "z": 51.0,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 30.7,
+    "short": 20.5,
+    "angle": -90.8
+   },
+   "tags": {
+    "building": "school",
+    "name": "1号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067528",
+   "type": "way",
+   "id": 330067528,
+   "name": "1号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 162.5,
+   "lat": 31.7718474,
+   "lon": 117.2020198,
+   "x": 394.2,
+   "z": 40.8,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 12.9,
+    "short": 12.6,
+    "angle": 89.1
+   },
+   "tags": {
+    "building": "school",
+    "name": "1号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067529",
+   "type": "way",
+   "id": 330067529,
+   "name": "2号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 741.6,
+   "lat": 31.7726659,
+   "lon": 117.2017453,
+   "x": 368.2,
+   "z": 131.9,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 58.4,
+    "short": 12.9,
+    "angle": 0.1
+   },
+   "tags": {
+    "building": "school",
+    "name": "2号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067530",
+   "type": "way",
+   "id": 330067530,
+   "name": "2号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 195.7,
+   "lat": 31.7725255,
+   "lon": 117.201548,
+   "x": 349.6,
+   "z": 116.3,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 18.4,
+    "short": 10.7,
+    "angle": 90.1
+   },
+   "tags": {
+    "building": "school",
+    "name": "2号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067531",
+   "type": "way",
+   "id": 330067531,
+   "name": "2号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 499.9,
+   "lat": 31.7723883,
+   "lon": 117.201666,
+   "x": 360.7,
+   "z": 101.0,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 41.3,
+    "short": 12.2,
+    "angle": -0.1
+   },
+   "tags": {
+    "building": "school",
+    "name": "2号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067532",
+   "type": "way",
+   "id": 330067532,
+   "name": "2号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 323.9,
+   "lat": 31.7725002,
+   "lon": 117.2018908,
+   "x": 382.0,
+   "z": 113.4,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 30.7,
+    "short": 20.4,
+    "angle": 89.2
+   },
+   "tags": {
+    "building": "school",
+    "name": "2号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067533",
+   "type": "way",
+   "id": 330067533,
+   "name": "2号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 162.6,
+   "lat": 31.7724086,
+   "lon": 117.2020187,
+   "x": 394.1,
+   "z": 103.3,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 12.9,
+    "short": 12.6,
+    "angle": 89.1
+   },
+   "tags": {
+    "building": "school",
+    "name": "2号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067534",
+   "type": "way",
+   "id": 330067534,
+   "name": "5号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 1981.6,
+   "lat": 31.7735964,
+   "lon": 117.2028216,
+   "x": 470.0,
+   "z": 235.3,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 83.4,
+    "short": 24.0,
+    "angle": 180.0
+   },
+   "tags": {
+    "building": "school",
+    "name": "5号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067535",
+   "type": "way",
+   "id": 330067535,
+   "name": "工培中心",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 6047.0,
+   "lat": 31.7726775,
+   "lon": 117.2027232,
+   "x": 460.7,
+   "z": 133.2,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 154.9,
+    "short": 82.7,
+    "angle": -90.2
+   },
+   "tags": {
+    "building": "school",
+    "name": "工培中心"
+   }
+  },
+  {
+   "osm": "way/330239627",
+   "type": "way",
+   "id": 330239627,
+   "name": null,
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 2404.6,
+   "lat": 31.7730357,
+   "lon": 117.1996198,
+   "x": 167.3,
+   "z": 173.0,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 113.3,
+    "short": 21.2,
+    "angle": 179.8
+   },
+   "tags": {
+    "building": "yes"
+   }
+  },
+  {
+   "osm": "way/330239628",
+   "type": "way",
+   "id": 330239628,
+   "name": "双子楼西楼",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 1252.9,
+   "lat": 31.773467,
+   "lon": 117.1992665,
+   "x": 133.9,
+   "z": 221.0,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 39.6,
+    "short": 31.7,
+    "angle": -1.0
+   },
+   "tags": {
+    "building": "yes",
+    "name": "双子楼西楼"
+   }
+  },
+  {
+   "osm": "way/330239629",
+   "type": "way",
+   "id": 330239629,
+   "name": null,
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 1083.8,
+   "lat": 31.7734614,
+   "lon": 117.1999932,
+   "x": 202.6,
+   "z": 220.3,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 34.0,
+    "short": 31.9,
+    "angle": -1.4
+   },
+   "tags": {
+    "building": "yes"
+   }
+  },
+  {
+   "osm": "way/931362734",
+   "type": "way",
+   "id": 931362734,
+   "name": null,
+   "name_en": null,
+   "building": "grandstand",
+   "levels": null,
+   "height": null,
+   "area_m2": 1023.9,
+   "lat": 31.7758349,
+   "lon": 117.2001804,
+   "x": 220.3,
+   "z": 484.2,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 43.4,
+    "short": 24.2,
+    "angle": 89.6
+   },
+   "tags": {
+    "building": "grandstand"
+   }
+  },
+  {
+   "osm": "way/931362741",
+   "type": "way",
+   "id": 931362741,
+   "name": null,
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 265.3,
+   "lat": 31.7745099,
+   "lon": 117.2035281,
+   "x": 536.8,
+   "z": 336.9,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 22.4,
+    "short": 14.0,
+    "angle": 88.3
+   },
+   "tags": {
+    "building": "yes"
+   }
+  },
+  {
+   "osm": "way/1487843459",
+   "type": "way",
+   "id": 1487843459,
+   "name": "食品与生物工程学院",
+   "name_en": null,
+   "building": "college",
+   "levels": null,
+   "height": null,
+   "area_m2": 2004.6,
+   "lat": 31.7709657,
+   "lon": 117.2017695,
+   "x": 370.5,
+   "z": -57.2,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 61.0,
+    "short": 34.9,
+    "angle": 179.6
+   },
+   "tags": {
+    "building": "college",
+    "name": "食品与生物工程学院"
+   }
+  },
+  {
+   "osm": "way/1488748974",
+   "type": "way",
+   "id": 1488748974,
+   "name": null,
+   "name_en": null,
+   "building": "college",
+   "levels": null,
+   "height": null,
+   "area_m2": 5104.1,
+   "lat": 31.769655,
+   "lon": 117.2008259,
+   "x": 281.3,
+   "z": -202.9,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 148.7,
+    "short": 51.9,
+    "angle": 58.4
+   },
+   "tags": {
+    "building": "college"
+   }
+  },
+  {
+   "osm": "way/1488748975",
+   "type": "way",
+   "id": 1488748975,
+   "name": null,
+   "name_en": null,
+   "building": "college",
+   "levels": null,
+   "height": null,
+   "area_m2": 1444.5,
+   "lat": 31.770451,
+   "lon": 117.2013425,
+   "x": 330.2,
+   "z": -114.4,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 53.5,
+    "short": 27.7,
+    "angle": 179.0
+   },
+   "tags": {
+    "building": "college"
+   }
+  },
+  {
+   "osm": "way/1545613793",
+   "type": "way",
+   "id": 1545613793,
+   "name": null,
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 3401.9,
+   "lat": 31.7743969,
+   "lon": 117.1927264,
+   "x": -484.3,
+   "z": 324.3,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 69.4,
+    "short": 69.0,
+    "angle": 179.4
+   },
+   "tags": {
+    "building": "dormitory"
+   }
+  },
+  {
+   "osm": "relation/4603845",
+   "type": "relation",
+   "id": 4603845,
+   "name": "学生宿舍2号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.7761626,
+   "lon": 117.1977838,
+   "x": -6.3,
+   "z": 520.7,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍2号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603851",
+   "type": "relation",
+   "id": 4603851,
+   "name": "学生宿舍10号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.774062,
+   "lon": 117.1937413,
+   "x": -388.4,
+   "z": 287.1,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍10号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603852",
+   "type": "relation",
+   "id": 4603852,
+   "name": "学生宿舍11号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.7730666,
+   "lon": 117.1937456,
+   "x": -388.0,
+   "z": 176.4,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍11号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603853",
+   "type": "relation",
+   "id": 4603853,
+   "name": "学生宿舍12号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 3234.1,
+   "lat": 31.7735916,
+   "lon": 117.192741,
+   "x": -483.0,
+   "z": 234.8,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 65.4,
+    "short": 61.8,
+    "angle": 0.2
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍12号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603854",
+   "type": "relation",
+   "id": 4603854,
+   "name": "学生宿舍1号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.7749393,
+   "lon": 117.1977848,
+   "x": -6.2,
+   "z": 384.7,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍1号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603855",
+   "type": "relation",
+   "id": 4603855,
+   "name": "学生宿舍4号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.7758309,
+   "lon": 117.1970056,
+   "x": -79.8,
+   "z": 483.8,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍4号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603856",
+   "type": "relation",
+   "id": 4603856,
+   "name": "学生宿舍3号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.7746421,
+   "lon": 117.1970056,
+   "x": -79.8,
+   "z": 351.6,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍3号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603857",
+   "type": "relation",
+   "id": 4603857,
+   "name": "学生宿舍6号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.7754334,
+   "lon": 117.1962516,
+   "x": -151.1,
+   "z": 439.6,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍6号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603858",
+   "type": "relation",
+   "id": 4603858,
+   "name": "学生宿舍5号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.7740477,
+   "lon": 117.1962601,
+   "x": -150.3,
+   "z": 285.5,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍5号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603859",
+   "type": "relation",
+   "id": 4603859,
+   "name": "学生宿舍8号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 3020.1,
+   "lat": 31.7748886,
+   "lon": 117.1954739,
+   "x": -224.6,
+   "z": 379.0,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 63.1,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍8号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603860",
+   "type": "relation",
+   "id": 4603860,
+   "name": "学生宿舍7号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.7736037,
+   "lon": 117.1954893,
+   "x": -223.2,
+   "z": 236.1,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍7号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603861",
+   "type": "relation",
+   "id": 4603861,
+   "name": "学生宿舍9号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.7733244,
+   "lon": 117.19455,
+   "x": -312.0,
+   "z": 205.1,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍9号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4625668",
+   "type": "relation",
+   "id": 4625668,
+   "name": "4号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 2159.7,
+   "lat": 31.773622,
+   "lon": 117.2016838,
+   "x": 362.4,
+   "z": 238.2,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 68.2,
+    "short": 43.3,
+    "angle": 179.6
+   },
+   "tags": {
+    "building": "school",
+    "name": "4号实验楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4625669",
+   "type": "relation",
+   "id": 4625669,
+   "name": "3号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 1724.8,
+   "lat": 31.7730565,
+   "lon": 117.2017038,
+   "x": 364.3,
+   "z": 175.3,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 58.8,
+    "short": 40.2,
+    "angle": 179.5
+   },
+   "tags": {
+    "building": "school",
+    "name": "3号实验楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/20701545",
+   "type": "relation",
+   "id": 20701545,
+   "name": "合工大新区南门",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 669.9,
+   "lat": 31.7677903,
+   "lon": 117.1992257,
+   "x": 130.0,
+   "z": -410.3,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 51.2,
+    "short": 13.1,
+    "angle": 44.5
+   },
+   "tags": {
+    "building": "yes",
+    "layer": "-1",
+    "name": "合工大新区南门",
+    "type": "multipolygon"
+   }
+  }
+ ],
+ "buildings_named_outside": [
+  {
+   "osm": "way/333024141",
+   "type": "way",
+   "id": 333024141,
+   "name": "天时广场",
+   "name_en": null,
+   "building": "commercial",
+   "levels": null,
+   "height": null,
+   "area_m2": 1483.5,
+   "lat": 31.7782469,
+   "lon": 117.2032508,
+   "x": 510.6,
+   "z": 752.4,
+   "inside_campus": false,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 69.4,
+    "short": 43.3,
+    "angle": -1.9
+   },
+   "tags": {
+    "building": "commercial",
+    "name": "天时广场"
+   },
+   "dist_m": 154.0
+  },
+  {
+   "osm": "way/846659721",
+   "type": "way",
+   "id": 846659721,
+   "name": "合肥华润神鹿药业有限公司",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 74795.4,
+   "lat": 31.7701518,
+   "lon": 117.2124106,
+   "x": 1376.5,
+   "z": -147.7,
+   "inside_campus": false,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 386.3,
+    "short": 198.8,
+    "angle": -37.0
+   },
+   "tags": {
+    "building": "yes",
+    "name": "合肥华润神鹿药业有限公司",
+    "office": "company"
+   },
+   "dist_m": 905.0
+  },
+  {
+   "osm": "way/846659726",
+   "type": "way",
+   "id": 846659726,
+   "name": "合肥泰凌生物制药有限公司",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 20760.9,
+   "lat": 31.7657623,
+   "lon": 117.2078591,
+   "x": 946.2,
+   "z": -635.8,
+   "inside_campus": false,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 241.1,
+    "short": 95.6,
+    "angle": 148.1
+   },
+   "tags": {
+    "building": "yes",
+    "name": "合肥泰凌生物制药有限公司",
+    "office": "company"
+   },
+   "dist_m": 736.0
+  },
+  {
+   "osm": "way/846659746",
+   "type": "way",
+   "id": 846659746,
+   "name": "合肥华昌汽车部件有限公司",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 11838.5,
+   "lat": 31.7646961,
+   "lon": 117.2152102,
+   "x": 1641.1,
+   "z": -754.3,
+   "inside_campus": false,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 196.1,
+    "short": 65.1,
+    "angle": 244.1
+   },
+   "tags": {
+    "building": "yes",
+    "name": "合肥华昌汽车部件有限公司",
+    "office": "company"
+   },
+   "dist_m": 1390.0
+  },
+  {
+   "osm": "way/852463713",
+   "type": "way",
+   "id": 852463713,
+   "name": "翡翠湖迎宾馆3号楼",
+   "name_en": null,
+   "building": "hotel",
+   "levels": null,
+   "height": null,
+   "area_m2": 6797.7,
+   "lat": 31.7755175,
+   "lon": 117.1847967,
+   "x": -1234.0,
+   "z": 448.9,
+   "inside_campus": false,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 129.8,
+    "short": 77.7,
+    "angle": 21.6
+   },
+   "tags": {
+    "building": "hotel",
+    "name": "翡翠湖迎宾馆3号楼"
+   },
+   "dist_m": 662.0
+  },
+  {
+   "osm": "way/852463714",
+   "type": "way",
+   "id": 852463714,
+   "name": "翡翠湖迎宾馆2号楼",
+   "name_en": null,
+   "building": "hotel",
+   "levels": null,
+   "height": null,
+   "area_m2": 3384.9,
+   "lat": 31.7750348,
+   "lon": 117.1866751,
+   "x": -1056.4,
+   "z": 395.3,
+   "inside_campus": false,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 73.5,
+    "short": 69.3,
+    "angle": 269.1
+   },
+   "tags": {
+    "building": "hotel",
+    "name": "翡翠湖迎宾馆2号楼"
+   },
+   "dist_m": 477.0
+  },
+  {
+   "osm": "way/852463715",
+   "type": "way",
+   "id": 852463715,
+   "name": "翡翠湖迎宾馆1号楼",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 2028.0,
+   "lat": 31.7760311,
+   "lon": 117.1877976,
+   "x": -950.3,
+   "z": 506.1,
+   "inside_campus": false,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 54.7,
+    "short": 51.9,
+    "angle": 152.1
+   },
+   "tags": {
+    "building": "yes",
+    "name": "翡翠湖迎宾馆1号楼"
+   },
+   "dist_m": 410.0
+  },
+  {
+   "osm": "way/871382377",
+   "type": "way",
+   "id": 871382377,
+   "name": "中环艺术馆",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 2048.7,
+   "lat": 31.7825643,
+   "lon": 117.1996799,
+   "x": 173.0,
+   "z": 1232.5,
+   "inside_campus": false,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 81.9,
+    "short": 25.0,
+    "angle": 178.8
+   },
+   "tags": {
+    "amenity": "arts_centre",
+    "building": "yes",
+    "name": "中环艺术馆"
+   },
+   "dist_m": 631.0
+  },
+  {
+   "osm": "way/871382380",
+   "type": "way",
+   "id": 871382380,
+   "name": "中环城",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 15024.2,
+   "lat": 31.7831449,
+   "lon": 117.2029515,
+   "x": 482.3,
+   "z": 1297.1,
+   "inside_campus": false,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 166.3,
+    "short": 107.6,
+    "angle": 180.0
+   },
+   "tags": {
+    "building": "yes",
+    "name": "中环城",
+    "shop": "mall"
+   },
+   "dist_m": 698.0
+  },
+  {
+   "osm": "way/1102299341",
+   "type": "way",
+   "id": 1102299341,
+   "name": "江淮汽车合肥瑞风体验中心",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 2761.6,
+   "lat": 31.7729185,
+   "lon": 117.2127645,
+   "x": 1409.9,
+   "z": 160.0,
+   "inside_campus": false,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 60.1,
+    "short": 47.8,
+    "angle": 53.0
+   },
+   "tags": {
+    "brand": "JAC",
+    "building": "yes",
+    "name": "江淮汽车合肥瑞风体验中心",
+    "operator": "安徽瑞森汽车销售有限公司",
+    "phone": "+86 551 6382 7733",
+    "shop": "car"
+   },
+   "dist_m": 863.0
+  },
+  {
+   "osm": "way/1427314098",
+   "type": "way",
+   "id": 1427314098,
+   "name": "大观音庵",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 335.0,
+   "lat": 31.7727411,
+   "lon": 117.2132503,
+   "x": 1455.8,
+   "z": 140.2,
+   "inside_campus": false,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 22.0,
+    "short": 15.2,
+    "angle": -36.5
+   },
+   "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "大观音庵",
+    "religion": "buddhist"
+   },
+   "dist_m": 912.0
+  },
+  {
+   "osm": "way/1428917570",
+   "type": "way",
+   "id": 1428917570,
+   "name": "食堂",
+   "name_en": null,
+   "building": "college",
+   "levels": null,
+   "height": null,
+   "area_m2": 1832.0,
+   "lat": 31.7720399,
+   "lon": 117.2049177,
+   "x": 668.1,
+   "z": 62.3,
+   "inside_campus": false,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 79.2,
+    "short": 36.7,
+    "angle": 164.0
+   },
+   "tags": {
+    "building": "college",
+    "name": "食堂"
+   },
+   "dist_m": 166.0
+  },
+  {
+   "osm": "way/1430570912",
+   "type": "way",
+   "id": 1430570912,
+   "name": "合肥亿帆生物医药有限公司",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 24127.3,
+   "lat": 31.7598657,
+   "lon": 117.2080836,
+   "x": 967.4,
+   "z": -1291.4,
+   "inside_campus": false,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 222.6,
+    "short": 115.9,
+    "angle": 47.5
+   },
+   "tags": {
+    "building": "yes",
+    "name": "合肥亿帆生物医药有限公司",
+    "office": "company"
+   },
+   "dist_m": 1186.0
+  }
+ ],
+ "new_buildings_vs_old": [
+  {
+   "osm": "relation/4603845",
+   "type": "relation",
+   "id": 4603845,
+   "name": "学生宿舍2号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.7761626,
+   "lon": 117.1977838,
+   "x": -6.3,
+   "z": 520.7,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍2号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603851",
+   "type": "relation",
+   "id": 4603851,
+   "name": "学生宿舍10号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.774062,
+   "lon": 117.1937413,
+   "x": -388.4,
+   "z": 287.1,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍10号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603852",
+   "type": "relation",
+   "id": 4603852,
+   "name": "学生宿舍11号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.7730666,
+   "lon": 117.1937456,
+   "x": -388.0,
+   "z": 176.4,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍11号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603853",
+   "type": "relation",
+   "id": 4603853,
+   "name": "学生宿舍12号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 3234.1,
+   "lat": 31.7735916,
+   "lon": 117.192741,
+   "x": -483.0,
+   "z": 234.8,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 65.4,
+    "short": 61.8,
+    "angle": 0.2
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍12号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603854",
+   "type": "relation",
+   "id": 4603854,
+   "name": "学生宿舍1号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.7749393,
+   "lon": 117.1977848,
+   "x": -6.2,
+   "z": 384.7,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍1号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603855",
+   "type": "relation",
+   "id": 4603855,
+   "name": "学生宿舍4号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.7758309,
+   "lon": 117.1970056,
+   "x": -79.8,
+   "z": 483.8,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍4号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603856",
+   "type": "relation",
+   "id": 4603856,
+   "name": "学生宿舍3号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.7746421,
+   "lon": 117.1970056,
+   "x": -79.8,
+   "z": 351.6,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍3号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603857",
+   "type": "relation",
+   "id": 4603857,
+   "name": "学生宿舍6号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.7754334,
+   "lon": 117.1962516,
+   "x": -151.1,
+   "z": 439.6,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍6号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603858",
+   "type": "relation",
+   "id": 4603858,
+   "name": "学生宿舍5号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.7740477,
+   "lon": 117.1962601,
+   "x": -150.3,
+   "z": 285.5,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍5号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603859",
+   "type": "relation",
+   "id": 4603859,
+   "name": "学生宿舍8号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 3020.1,
+   "lat": 31.7748886,
+   "lon": 117.1954739,
+   "x": -224.6,
+   "z": 379.0,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 63.1,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍8号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603860",
+   "type": "relation",
+   "id": 4603860,
+   "name": "学生宿舍7号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.7736037,
+   "lon": 117.1954893,
+   "x": -223.2,
+   "z": 236.1,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍7号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4603861",
+   "type": "relation",
+   "id": 4603861,
+   "name": "学生宿舍9号楼",
+   "name_en": null,
+   "building": "dormitory",
+   "levels": null,
+   "height": null,
+   "area_m2": 2976.0,
+   "lat": 31.7733244,
+   "lon": 117.19455,
+   "x": -312.0,
+   "z": 205.1,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "tags": {
+    "building": "dormitory",
+    "name": "学生宿舍9号楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4625668",
+   "type": "relation",
+   "id": 4625668,
+   "name": "4号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 2159.7,
+   "lat": 31.773622,
+   "lon": 117.2016838,
+   "x": 362.4,
+   "z": 238.2,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 68.2,
+    "short": 43.3,
+    "angle": 179.6
+   },
+   "tags": {
+    "building": "school",
+    "name": "4号实验楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4625669",
+   "type": "relation",
+   "id": 4625669,
+   "name": "3号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 1724.8,
+   "lat": 31.7730565,
+   "lon": 117.2017038,
+   "x": 364.3,
+   "z": 175.3,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 58.8,
+    "short": 40.2,
+    "angle": 179.5
+   },
+   "tags": {
+    "building": "school",
+    "name": "3号实验楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/20701545",
+   "type": "relation",
+   "id": 20701545,
+   "name": "合工大新区南门",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 669.9,
+   "lat": 31.7677903,
+   "lon": 117.1992257,
+   "x": 130.0,
+   "z": -410.3,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 51.2,
+    "short": 13.1,
+    "angle": 44.5
+   },
+   "tags": {
+    "building": "yes",
+    "layer": "-1",
+    "name": "合工大新区南门",
+    "type": "multipolygon"
+   }
+  }
+ ],
+ "old_vs_new": {
+  "old_kind_counts": {
+   "campus": 1,
+   "lake": 1,
+   "island": 1,
+   "path": 162,
+   "building": 44,
+   "plaza": 1,
+   "bridge": 6,
+   "sports": 8,
+   "gate": 3
+  },
+  "old_features": 227,
+  "old_feature_version_changed": [],
+  "old_buildings_missing_now": [],
+  "old_building_geometry_max_shift_m": 0.0,
+  "old_highway_features": 169,
+  "old_highway_missing_now": []
+ },
+ "highways_named": [
+  {
+   "osm": "way/324750784",
+   "name": "东风广场",
+   "highway": "footway",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 237.0,
+   "x": -18.7,
+   "z": 248.2,
+   "in_campus": true,
+   "in_old": true
+  },
+  {
+   "osm": "way/329074606",
+   "name": "一食堂广场",
+   "highway": "footway",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 221.0,
+   "x": 109.5,
+   "z": 485.5,
+   "in_campus": true,
+   "in_old": true
+  },
+  {
+   "osm": "way/324769659",
+   "name": "广玉兰路",
+   "highway": "living_street",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 337.0,
+   "x": -273.6,
+   "z": -14.7,
+   "in_campus": true,
+   "in_old": true
+  },
+  {
+   "osm": "way/325190003",
+   "name": "JAC广场",
+   "highway": "pedestrian",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 126.0,
+   "x": -188.7,
+   "z": -32.3,
+   "in_campus": true,
+   "in_old": true
+  },
+  {
+   "osm": "way/325190004",
+   "name": "图书馆广场",
+   "highway": "pedestrian",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 225.0,
+   "x": -207.2,
+   "z": -103.0,
+   "in_campus": true,
+   "in_old": true
+  },
+  {
+   "osm": "relation/20321034",
+   "name": "图书馆广场",
+   "highway": "pedestrian",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 437.0,
+   "x": -140.2,
+   "z": -211.0,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/87494898",
+   "name": "广玉兰路",
+   "highway": "unclassified",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 283.0,
+   "x": -273.6,
+   "z": 295.1,
+   "in_campus": true,
+   "in_old": true
+  },
+  {
+   "osm": "way/87494899",
+   "name": "香樟东路",
+   "highway": "unclassified",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 97.0,
+   "x": 127.4,
+   "z": -337.8,
+   "in_campus": true,
+   "in_old": true
+  },
+  {
+   "osm": "way/87494900",
+   "name": "出口",
+   "highway": "unclassified",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 81.0,
+   "x": 181.1,
+   "z": 570.3,
+   "in_campus": true,
+   "in_old": true
+  },
+  {
+   "osm": "way/87494905",
+   "name": "入口",
+   "highway": "unclassified",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 81.0,
+   "x": 161.9,
+   "z": 571.3,
+   "in_campus": true,
+   "in_old": true
+  },
+  {
+   "osm": "way/324750793",
+   "name": "合欢路",
+   "highway": "unclassified",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 812.0,
+   "x": 27.5,
+   "z": 84.4,
+   "in_campus": true,
+   "in_old": true
+  },
+  {
+   "osm": "way/324908698",
+   "name": "香樟西路",
+   "highway": "unclassified",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 684.0,
+   "x": -223.5,
+   "z": -275.8,
+   "in_campus": true,
+   "in_old": true
+  },
+  {
+   "osm": "way/324909342",
+   "name": "香樟东路",
+   "highway": "unclassified",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 900.0,
+   "x": 313.4,
+   "z": 106.2,
+   "in_campus": true,
+   "in_old": true
+  },
+  {
+   "osm": "way/324909345",
+   "name": "香樟西路",
+   "highway": "unclassified",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 512.0,
+   "x": 54.0,
+   "z": 327.1,
+   "in_campus": true,
+   "in_old": true
+  },
+  {
+   "osm": "way/1516037088",
+   "name": "香樟西路",
+   "highway": "unclassified",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 395.0,
+   "x": -340.6,
+   "z": 143.0,
+   "in_campus": true,
+   "in_old": true
+  },
+  {
+   "osm": "way/1516037089",
+   "name": "香樟西路",
+   "highway": "unclassified",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 30.0,
+   "x": 87.9,
+   "z": -385.5,
+   "in_campus": true,
+   "in_old": true
+  },
+  {
+   "osm": "way/195695178",
+   "name": "紫云路",
+   "highway": "primary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 9228.0,
+   "x": 2741.7,
+   "z": -3182.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/298609768",
+   "name": "青龙潭路",
+   "highway": "primary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 4959.0,
+   "x": 749.1,
+   "z": -1619.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/303060222",
+   "name": "翡翠路",
+   "highway": "primary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 2568.0,
+   "x": 605.2,
+   "z": 1895.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/319981404",
+   "name": "锦绣大道",
+   "highway": "primary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 4851.0,
+   "x": 3041.6,
+   "z": -1752.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/324769654",
+   "name": "翡翠路",
+   "highway": "primary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 1215.0,
+   "x": 490.8,
+   "z": 20.2,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/324909396",
+   "name": "翡翠路",
+   "highway": "primary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 3691.0,
+   "x": -1417.4,
+   "z": -1427.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/493388198",
+   "name": "翡翠路",
+   "highway": "primary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 7462.0,
+   "x": 195.9,
+   "z": -447.2,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/512283967",
+   "name": "紫云路",
+   "highway": "primary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 9191.0,
+   "x": 2745.1,
+   "z": -3158.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/512460878",
+   "name": "金寨南路",
+   "highway": "primary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 4624.0,
+   "x": 634.5,
+   "z": -815.2,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/845805008",
+   "name": "锦绣大道",
+   "highway": "primary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 4884.0,
+   "x": 3041.1,
+   "z": -1779.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659730",
+   "name": "青龙潭路",
+   "highway": "primary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 4954.0,
+   "x": 742.4,
+   "z": -1613.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1209387188",
+   "name": "锦绣大道",
+   "highway": "primary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 265.0,
+   "x": 262.6,
+   "z": -543.2,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1209387189",
+   "name": "锦绣大道",
+   "highway": "primary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 263.0,
+   "x": 274.5,
+   "z": -529.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1209387190",
+   "name": "锦绣大道",
+   "highway": "primary",
+   "bridge": null,
+   "tunnel": "yes",
+   "length_m": 614.0,
+   "x": 610.9,
+   "z": -810.2,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1209387191",
+   "name": "锦绣大道",
+   "highway": "primary",
+   "bridge": null,
+   "tunnel": "yes",
+   "length_m": 611.0,
+   "x": 605.2,
+   "z": -816.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1429221902",
+   "name": "金寨南路",
+   "highway": "primary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 5035.0,
+   "x": 690.0,
+   "z": -778.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/88800627",
+   "name": "仙女路",
+   "highway": "residential",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 765.0,
+   "x": 1706.8,
+   "z": -680.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/89386486",
+   "name": "海心路",
+   "highway": "residential",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 202.0,
+   "x": -184.1,
+   "z": 1258.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/333024148",
+   "name": "纬二路",
+   "highway": "residential",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 363.0,
+   "x": 423.6,
+   "z": 1229.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/512460880",
+   "name": "光明顶路",
+   "highway": "residential",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 256.0,
+   "x": -301.8,
+   "z": 591.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/512460881",
+   "name": "光明顶路",
+   "highway": "residential",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 268.0,
+   "x": -295.3,
+   "z": 591.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/512460890",
+   "name": "光明顶路",
+   "highway": "residential",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 10.0,
+   "x": -215.1,
+   "z": 491.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/512460885",
+   "name": "丹霞西路",
+   "highway": "secondary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 1237.0,
+   "x": -11.6,
+   "z": 601.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/512460886",
+   "name": "丹霞西路",
+   "highway": "secondary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 858.0,
+   "x": 176.6,
+   "z": 623.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/512460891",
+   "name": "丹霞西路",
+   "highway": "secondary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 67.0,
+   "x": -243.2,
+   "z": 472.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/512460892",
+   "name": "丹霞西路",
+   "highway": "secondary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 313.0,
+   "x": -413.5,
+   "z": 394.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831722",
+   "name": "丹霞路",
+   "highway": "secondary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 4711.0,
+   "x": 2594.4,
+   "z": -464.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831723",
+   "name": "丹霞路",
+   "highway": "secondary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 4712.0,
+   "x": 2593.6,
+   "z": -456.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/87475934",
+   "name": "石门路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 6197.0,
+   "x": 1585.7,
+   "z": 843.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/87494435",
+   "name": "百鸟路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 784.0,
+   "x": 239.2,
+   "z": 1015.2,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/87494445",
+   "name": "引针路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 783.0,
+   "x": 93.4,
+   "z": 1016.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/89380794",
+   "name": "叠嶂路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 1962.0,
+   "x": 1061.8,
+   "z": 1473.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/89386490",
+   "name": "棋枰路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 475.0,
+   "x": -83.8,
+   "z": 1170.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/89386494",
+   "name": "松谷路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 1317.0,
+   "x": 1679.0,
+   "z": 1217.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/89416277",
+   "name": "环翠路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 1411.0,
+   "x": -562.5,
+   "z": -87.2,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/325126415",
+   "name": "金寨南路辅路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 2167.0,
+   "x": 478.1,
+   "z": -1095.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/333024145",
+   "name": "经五路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 193.0,
+   "x": 419.3,
+   "z": 720.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/333024147",
+   "name": "棋枰路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 240.0,
+   "x": -84.9,
+   "z": 697.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/333024150",
+   "name": "莲蕊路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 792.0,
+   "x": 109.3,
+   "z": 931.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/333024152",
+   "name": "石柱路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 795.0,
+   "x": 112.3,
+   "z": 815.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/429825233",
+   "name": "探海路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 615.0,
+   "x": 1309.7,
+   "z": 673.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/512460882",
+   "name": "松林路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 273.0,
+   "x": -479.2,
+   "z": 624.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/512460884",
+   "name": "松林路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 2152.0,
+   "x": -281.9,
+   "z": 1746.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/512460889",
+   "name": "松林路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 263.0,
+   "x": -489.0,
+   "z": 634.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/512460894",
+   "name": "松林路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 2155.0,
+   "x": -272.5,
+   "z": 1746.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/779352888",
+   "name": "照山路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 514.0,
+   "x": 654.9,
+   "z": -273.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/779352889",
+   "name": "松谷路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 224.0,
+   "x": 727.3,
+   "z": -188.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/800677065",
+   "name": "耕耘路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 4268.0,
+   "x": 2798.6,
+   "z": -1065.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1239130752",
+   "name": "环翠路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 2411.0,
+   "x": -1484.4,
+   "z": 16.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1429221906",
+   "name": "金寨南路辅路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 1089.0,
+   "x": 1666.0,
+   "z": 540.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1429879592",
+   "name": "金寨南路辅路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 1011.0,
+   "x": 1594.0,
+   "z": 542.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1429879595",
+   "name": "金寨南路辅路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 2609.0,
+   "x": 246.5,
+   "z": -1285.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1430518700",
+   "name": "名泉路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 559.0,
+   "x": 663.9,
+   "z": -1310.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1515964578",
+   "name": "云外路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 414.0,
+   "x": -731.3,
+   "z": 907.5,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1515964580",
+   "name": "云外路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 294.0,
+   "x": -728.0,
+   "z": 1261.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1515964583",
+   "name": "环翠路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 793.0,
+   "x": -93.9,
+   "z": -1061.2,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1515964586",
+   "name": "环翠路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 47.0,
+   "x": -712.5,
+   "z": 687.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1515967872",
+   "name": "环翠路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 13.0,
+   "x": -898.4,
+   "z": -1000.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1537056365",
+   "name": "龙湾路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 109.0,
+   "x": 550.6,
+   "z": 959.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1537056366",
+   "name": "团结路",
+   "highway": "tertiary",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 105.0,
+   "x": 549.9,
+   "z": 782.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/114279905",
+   "name": "金寨路高架",
+   "highway": "trunk",
+   "bridge": "yes",
+   "tunnel": null,
+   "length_m": 5671.0,
+   "x": 938.5,
+   "z": -378.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/252129342",
+   "name": "金寨路高架",
+   "highway": "trunk",
+   "bridge": "yes",
+   "tunnel": null,
+   "length_m": 5662.0,
+   "x": 926.6,
+   "z": -371.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/89381349",
+   "name": "至诚大道",
+   "highway": "unclassified",
+   "bridge": null,
+   "tunnel": null,
+   "length_m": 3238.0,
+   "x": -1857.3,
+   "z": -603.0,
+   "in_campus": false,
+   "in_old": false
+  }
+ ],
+ "bridge_ways": [
+  {
+   "osm": "way/89416280",
+   "name": null,
+   "highway": "tertiary",
+   "length_m": 116.0,
+   "x": -650.3,
+   "z": 636.0,
+   "in_old": false
+  },
+  {
+   "osm": "way/114279905",
+   "name": "金寨路高架",
+   "highway": "trunk",
+   "length_m": 5671.0,
+   "x": 938.5,
+   "z": -378.9,
+   "in_old": false
+  },
+  {
+   "osm": "way/252129342",
+   "name": "金寨路高架",
+   "highway": "trunk",
+   "length_m": 5662.0,
+   "x": 926.6,
+   "z": -371.4,
+   "in_old": false
+  },
+  {
+   "osm": "way/324750796",
+   "name": null,
+   "highway": "footway",
+   "length_m": 60.0,
+   "x": -42.1,
+   "z": -4.8,
+   "in_old": true
+  },
+  {
+   "osm": "way/324985481",
+   "name": null,
+   "highway": "path",
+   "length_m": 59.0,
+   "x": -50.0,
+   "z": -134.9,
+   "in_old": true
+  },
+  {
+   "osm": "way/324985497",
+   "name": null,
+   "highway": "path",
+   "length_m": 16.0,
+   "x": -41.9,
+   "z": -267.5,
+   "in_old": true
+  },
+  {
+   "osm": "way/325194780",
+   "name": null,
+   "highway": "footway",
+   "length_m": 36.0,
+   "x": 132.9,
+   "z": -8.6,
+   "in_old": true
+  },
+  {
+   "osm": "way/325194781",
+   "name": null,
+   "highway": "footway",
+   "length_m": 32.0,
+   "x": 211.8,
+   "z": -9.2,
+   "in_old": true
+  },
+  {
+   "osm": "way/330070947",
+   "name": null,
+   "highway": "footway",
+   "length_m": 219.0,
+   "x": -851.7,
+   "z": -132.3,
+   "in_old": false
+  },
+  {
+   "osm": "way/835974847",
+   "name": null,
+   "highway": "footway",
+   "length_m": 83.0,
+   "x": -1056.4,
+   "z": -297.3,
+   "in_old": false
+  },
+  {
+   "osm": "way/838486622",
+   "name": null,
+   "highway": "path",
+   "length_m": 8.0,
+   "x": -57.1,
+   "z": 211.7,
+   "in_old": true
+  },
+  {
+   "osm": "way/1196928659",
+   "name": null,
+   "highway": "construction",
+   "length_m": 756.0,
+   "x": 624.6,
+   "z": -754.0,
+   "in_old": false
+  },
+  {
+   "osm": "way/1196928660",
+   "name": null,
+   "highway": "construction",
+   "length_m": 613.0,
+   "x": 749.9,
+   "z": -690.2,
+   "in_old": false
+  },
+  {
+   "osm": "way/1196928661",
+   "name": null,
+   "highway": "construction",
+   "length_m": 414.0,
+   "x": 565.2,
+   "z": -844.1,
+   "in_old": false
+  },
+  {
+   "osm": "way/1209387192",
+   "name": null,
+   "highway": "trunk_link",
+   "length_m": 543.0,
+   "x": 433.9,
+   "z": -1141.2,
+   "in_old": false
+  },
+  {
+   "osm": "way/1209387193",
+   "name": null,
+   "highway": "trunk_link",
+   "length_m": 429.0,
+   "x": 791.1,
+   "z": -540.9,
+   "in_old": false
+  },
+  {
+   "osm": "way/1209387194",
+   "name": null,
+   "highway": "trunk_link",
+   "length_m": 410.0,
+   "x": 839.0,
+   "z": -560.6,
+   "in_old": false
+  },
+  {
+   "osm": "way/1292532686",
+   "name": null,
+   "highway": "trunk_link",
+   "length_m": 476.0,
+   "x": 381.7,
+   "z": -1138.1,
+   "in_old": false
+  },
+  {
+   "osm": "way/1360916210",
+   "name": null,
+   "highway": "service",
+   "length_m": 50.0,
+   "x": -495.8,
+   "z": -750.7,
+   "in_old": false
+  },
+  {
+   "osm": "way/1429221909",
+   "name": null,
+   "highway": "construction",
+   "length_m": 172.0,
+   "x": 633.5,
+   "z": -925.5,
+   "in_old": false
+  },
+  {
+   "osm": "way/1430570916",
+   "name": null,
+   "highway": "footway",
+   "length_m": 78.0,
+   "x": 991.3,
+   "z": -297.1,
+   "in_old": false
+  },
+  {
+   "osm": "way/1540896897",
+   "name": null,
+   "highway": "footway",
+   "length_m": 17.0,
+   "x": 1377.4,
+   "z": 1183.1,
+   "in_old": false
+  },
+  {
+   "osm": "way/1540896899",
+   "name": null,
+   "highway": "footway",
+   "length_m": 29.0,
+   "x": 1438.0,
+   "z": 1216.3,
+   "in_old": false
+  }
+ ],
+ "waters": [
+  {
+   "osm": "relation/1300837",
+   "name": "翡翠湖",
+   "natural": "water",
+   "water": "reservoir",
+   "waterway": null,
+   "leisure": null,
+   "area_m2": 621800.0,
+   "x": -880.8,
+   "z": -127.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/87494667",
+   "name": null,
+   "natural": "water",
+   "water": null,
+   "waterway": null,
+   "leisure": null,
+   "area_m2": 45841.0,
+   "x": -22.0,
+   "z": -86.6,
+   "in_campus": true,
+   "in_old": true
+  },
+  {
+   "osm": "relation/1319910",
+   "name": "丽人湖",
+   "natural": "water",
+   "water": "lake;pond",
+   "waterway": null,
+   "leisure": null,
+   "area_m2": 45658.0,
+   "x": -21.8,
+   "z": -87.5,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/1465787316",
+   "name": null,
+   "natural": "water",
+   "water": "pond",
+   "waterway": null,
+   "leisure": null,
+   "area_m2": 25101.0,
+   "x": -1161.3,
+   "z": -814.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1540896862",
+   "name": null,
+   "natural": "water",
+   "water": null,
+   "waterway": null,
+   "leisure": null,
+   "area_m2": 22498.0,
+   "x": 1408.0,
+   "z": 1270.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1545613907",
+   "name": null,
+   "natural": "water",
+   "water": null,
+   "waterway": null,
+   "leisure": null,
+   "area_m2": 18145.0,
+   "x": 169.2,
+   "z": -875.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1545572253",
+   "name": null,
+   "natural": "water",
+   "water": null,
+   "waterway": null,
+   "leisure": null,
+   "area_m2": 3650.0,
+   "x": -387.1,
+   "z": -1277.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1537097899",
+   "name": null,
+   "natural": "water",
+   "water": null,
+   "waterway": null,
+   "leisure": null,
+   "area_m2": 3568.0,
+   "x": -566.4,
+   "z": 1244.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1545613908",
+   "name": null,
+   "natural": "water",
+   "water": null,
+   "waterway": null,
+   "leisure": null,
+   "area_m2": 2332.0,
+   "x": -42.8,
+   "z": -511.4,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/325191847",
+   "name": null,
+   "natural": null,
+   "water": null,
+   "waterway": null,
+   "leisure": "swimming_pool",
+   "area_m2": 1438.0,
+   "x": 498.1,
+   "z": 313.6,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/1540896884",
+   "name": null,
+   "natural": "water",
+   "water": "basin",
+   "waterway": null,
+   "leisure": null,
+   "area_m2": 1323.0,
+   "x": 1184.7,
+   "z": 1279.2,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1540896871",
+   "name": null,
+   "natural": "water",
+   "water": "basin",
+   "waterway": null,
+   "leisure": null,
+   "area_m2": 1142.0,
+   "x": 1294.0,
+   "z": 1123.5,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1461533292",
+   "name": null,
+   "natural": "water",
+   "water": "pond",
+   "waterway": null,
+   "leisure": null,
+   "area_m2": 1078.0,
+   "x": -670.2,
+   "z": -63.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1525687615",
+   "name": null,
+   "natural": "water",
+   "water": "lake",
+   "waterway": null,
+   "leisure": null,
+   "area_m2": 437.0,
+   "x": -659.3,
+   "z": -770.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1537048112",
+   "name": null,
+   "natural": "water",
+   "water": "basin",
+   "waterway": null,
+   "leisure": null,
+   "area_m2": 429.0,
+   "x": -949.6,
+   "z": 847.5,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/325190005",
+   "name": "喷泉",
+   "natural": "water",
+   "water": "pond",
+   "waterway": null,
+   "leisure": null,
+   "area_m2": 188.0,
+   "x": -215.2,
+   "z": -90.5,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/1302268805",
+   "name": "古埂河",
+   "natural": null,
+   "water": null,
+   "waterway": "river",
+   "leisure": null,
+   "area_m2": 0.0,
+   "x": -538.1,
+   "z": -1262.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1302268808",
+   "name": "古埂河",
+   "natural": null,
+   "water": null,
+   "waterway": "river",
+   "leisure": null,
+   "area_m2": 0.0,
+   "x": -915.0,
+   "z": 48.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1302268809",
+   "name": "古埂河",
+   "natural": null,
+   "water": null,
+   "waterway": "river",
+   "leisure": null,
+   "area_m2": 0.0,
+   "x": -511.7,
+   "z": -841.4,
+   "in_campus": false,
+   "in_old": false
+  }
+ ],
+ "sports": [
+  {
+   "osm": "way/1501690345",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "soccer",
+   "surface": "artificial_turf",
+   "area_m2": 7976.0,
+   "x": 284.3,
+   "z": 488.8,
+   "in_campus": true,
+   "in_old": true,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "soccer",
+    "surface": "artificial_turf"
+   }
+  },
+  {
+   "osm": "way/1501690349",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "soccer",
+   "surface": "artificial_turf",
+   "area_m2": 7975.0,
+   "x": 513.4,
+   "z": 488.1,
+   "in_campus": true,
+   "in_old": true,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "soccer",
+    "surface": "artificial_turf"
+   }
+  },
+  {
+   "osm": "way/325191845",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "basketball",
+   "surface": null,
+   "area_m2": 7258.0,
+   "x": 338.0,
+   "z": 330.8,
+   "in_campus": true,
+   "in_old": true,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "basketball"
+   }
+  },
+  {
+   "osm": "way/324909361",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "volleyball",
+   "surface": null,
+   "area_m2": 6807.0,
+   "x": 404.8,
+   "z": 419.6,
+   "in_campus": true,
+   "in_old": true,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "volleyball"
+   }
+  },
+  {
+   "osm": "way/325191846",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "tennis",
+   "surface": null,
+   "area_m2": 3260.0,
+   "x": 443.1,
+   "z": 319.4,
+   "in_campus": true,
+   "in_old": true,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "tennis"
+   }
+  },
+  {
+   "osm": "way/324908688",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "basketball",
+   "surface": null,
+   "area_m2": 2857.0,
+   "x": -483.4,
+   "z": 171.4,
+   "in_campus": true,
+   "in_old": true,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "basketball"
+   }
+  },
+  {
+   "osm": "way/324909350",
+   "name": "体育馆",
+   "leisure": "pitch",
+   "sport": null,
+   "surface": null,
+   "area_m2": 5465.0,
+   "x": 403.6,
+   "z": 534.2,
+   "in_campus": true,
+   "in_old": true,
+   "tags": {
+    "leisure": "pitch",
+    "name": "体育馆"
+   }
+  },
+  {
+   "osm": "way/324908687",
+   "name": "西操场",
+   "leisure": "pitch",
+   "sport": "soccer",
+   "surface": null,
+   "area_m2": 7383.0,
+   "x": -476.6,
+   "z": 90.3,
+   "in_campus": true,
+   "in_old": true,
+   "tags": {
+    "leisure": "pitch",
+    "name": "西操场",
+    "sport": "soccer"
+   }
+  },
+  {
+   "osm": "relation/12002797",
+   "name": "风雨操场",
+   "leisure": "stadium",
+   "sport": null,
+   "surface": null,
+   "area_m2": 23978.0,
+   "x": 276.4,
+   "z": 489.2,
+   "in_campus": true,
+   "in_old": false,
+   "tags": {
+    "leisure": "stadium",
+    "name": "风雨操场"
+   }
+  },
+  {
+   "osm": "way/325191847",
+   "name": null,
+   "leisure": "swimming_pool",
+   "sport": null,
+   "surface": null,
+   "area_m2": 1438.0,
+   "x": 498.1,
+   "z": 313.6,
+   "in_campus": true,
+   "in_old": false,
+   "tags": {
+    "access": "no",
+    "leisure": "swimming_pool"
+   }
+  },
+  {
+   "osm": "relation/20513846",
+   "name": null,
+   "leisure": "track",
+   "sport": "athletics",
+   "surface": "tartan",
+   "area_m2": 5859.0,
+   "x": 283.2,
+   "z": 486.2,
+   "in_campus": true,
+   "in_old": false,
+   "tags": {
+    "leisure": "track",
+    "sport": "athletics",
+    "surface": "tartan"
+   }
+  },
+  {
+   "osm": "relation/20513848",
+   "name": null,
+   "leisure": "track",
+   "sport": "athletics",
+   "surface": "tartan",
+   "area_m2": 4851.0,
+   "x": 512.7,
+   "z": 486.2,
+   "in_campus": true,
+   "in_old": false,
+   "tags": {
+    "leisure": "track",
+    "sport": "athletics",
+    "surface": "tartan"
+   }
+  },
+  {
+   "osm": "way/1545906088",
+   "name": null,
+   "leisure": "bleachers",
+   "sport": null,
+   "surface": null,
+   "area_m2": 384.0,
+   "x": 518.2,
+   "z": -71.5,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "bleachers"
+   }
+  },
+  {
+   "osm": "way/1430570914",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "soccer",
+   "surface": null,
+   "area_m2": 3776.0,
+   "x": 1114.3,
+   "z": -564.9,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "soccer"
+   }
+  },
+  {
+   "osm": "way/1545930658",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "soccer",
+   "surface": null,
+   "area_m2": 3601.0,
+   "x": 1157.3,
+   "z": 1028.5,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "soccer"
+   }
+  },
+  {
+   "osm": "way/1545906089",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "soccer",
+   "surface": null,
+   "area_m2": 3385.0,
+   "x": 550.9,
+   "z": -86.4,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "soccer"
+   }
+  },
+  {
+   "osm": "way/1545906092",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "soccer",
+   "surface": null,
+   "area_m2": 3385.0,
+   "x": 860.2,
+   "z": -324.0,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "soccer"
+   }
+  },
+  {
+   "osm": "way/1545906144",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "soccer",
+   "surface": null,
+   "area_m2": 3385.0,
+   "x": 745.7,
+   "z": 188.4,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "soccer"
+   }
+  },
+  {
+   "osm": "way/1545930615",
+   "name": null,
+   "leisure": "pitch",
+   "sport": null,
+   "surface": null,
+   "area_m2": 2869.0,
+   "x": 986.5,
+   "z": 695.8,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch"
+   }
+  },
+  {
+   "osm": "way/1537056369",
+   "name": null,
+   "leisure": "pitch",
+   "sport": null,
+   "surface": null,
+   "area_m2": 2369.0,
+   "x": 9.7,
+   "z": 874.2,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch"
+   }
+  },
+  {
+   "osm": "way/1545930659",
+   "name": null,
+   "leisure": "pitch",
+   "sport": null,
+   "surface": null,
+   "area_m2": 1937.0,
+   "x": 1096.4,
+   "z": 1005.7,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch"
+   }
+  },
+  {
+   "osm": "way/1545613821",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "basketball",
+   "surface": null,
+   "area_m2": 1644.0,
+   "x": -66.7,
+   "z": -900.6,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "basketball"
+   }
+  },
+  {
+   "osm": "way/915021916",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "basketball",
+   "surface": null,
+   "area_m2": 1527.0,
+   "x": 715.3,
+   "z": 107.7,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "basketball"
+   }
+  },
+  {
+   "osm": "way/1488750121",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "basketball",
+   "surface": null,
+   "area_m2": 1360.0,
+   "x": 168.5,
+   "z": 897.1,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "basketball"
+   }
+  },
+  {
+   "osm": "way/1537049788",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "soccer",
+   "surface": null,
+   "area_m2": 1193.0,
+   "x": -537.7,
+   "z": 1031.1,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "soccer"
+   }
+  },
+  {
+   "osm": "way/1426342894",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "basketball",
+   "surface": null,
+   "area_m2": 1113.0,
+   "x": 911.7,
+   "z": -260.2,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "basketball"
+   }
+  },
+  {
+   "osm": "way/915021953",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "basketball",
+   "surface": null,
+   "area_m2": 1060.0,
+   "x": 764.5,
+   "z": 128.7,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "basketball"
+   }
+  },
+  {
+   "osm": "way/1537097898",
+   "name": null,
+   "leisure": "pitch",
+   "sport": null,
+   "surface": null,
+   "area_m2": 961.0,
+   "x": -700.2,
+   "z": 1241.1,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch"
+   }
+  },
+  {
+   "osm": "way/1426342896",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "basketball",
+   "surface": null,
+   "area_m2": 759.0,
+   "x": 617.3,
+   "z": -46.2,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "basketball"
+   }
+  },
+  {
+   "osm": "way/1545906103",
+   "name": null,
+   "leisure": "pitch",
+   "sport": null,
+   "surface": null,
+   "area_m2": 701.0,
+   "x": 789.8,
+   "z": -136.1,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch"
+   }
+  },
+  {
+   "osm": "way/1426342898",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "badminton",
+   "surface": null,
+   "area_m2": 602.0,
+   "x": 648.5,
+   "z": -46.4,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "badminton"
+   }
+  },
+  {
+   "osm": "way/1537049790",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "basketball",
+   "surface": null,
+   "area_m2": 577.0,
+   "x": -408.1,
+   "z": 934.9,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "basketball"
+   }
+  },
+  {
+   "osm": "way/1537049791",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "basketball",
+   "surface": null,
+   "area_m2": 577.0,
+   "x": -445.6,
+   "z": 818.1,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "basketball"
+   }
+  },
+  {
+   "osm": "way/1428917568",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "badminton",
+   "surface": null,
+   "area_m2": 215.0,
+   "x": 774.6,
+   "z": 162.9,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "badminton"
+   }
+  },
+  {
+   "osm": "way/1428917569",
+   "name": null,
+   "leisure": "pitch",
+   "sport": "badminton",
+   "surface": null,
+   "area_m2": 213.0,
+   "x": 801.0,
+   "z": 196.7,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "pitch",
+    "sport": "badminton"
+   }
+  },
+  {
+   "osm": "relation/21164151",
+   "name": null,
+   "leisure": "track",
+   "sport": "athletics",
+   "surface": "tartan",
+   "area_m2": 3081.0,
+   "x": 1016.4,
+   "z": 660.4,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "track",
+    "sport": "athletics",
+    "surface": "tartan"
+   }
+  },
+  {
+   "osm": "relation/21163910",
+   "name": null,
+   "leisure": "track",
+   "sport": "athletics",
+   "surface": "tartan",
+   "area_m2": 2742.0,
+   "x": 861.0,
+   "z": -326.5,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "track",
+    "sport": "athletics",
+    "surface": "tartan"
+   }
+  },
+  {
+   "osm": "relation/21163909",
+   "name": null,
+   "leisure": "track",
+   "sport": "athletics",
+   "surface": "tartan",
+   "area_m2": 2738.0,
+   "x": 548.1,
+   "z": -86.1,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "track",
+    "sport": "athletics",
+    "surface": "tartan"
+   }
+  },
+  {
+   "osm": "relation/21163911",
+   "name": null,
+   "leisure": "track",
+   "sport": "athletics",
+   "surface": "tartan",
+   "area_m2": 2738.0,
+   "x": 743.0,
+   "z": 189.2,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "track",
+    "sport": "athletics",
+    "surface": "tartan"
+   }
+  },
+  {
+   "osm": "relation/21164152",
+   "name": null,
+   "leisure": "track",
+   "sport": "athletics",
+   "surface": "tartan",
+   "area_m2": 2582.0,
+   "x": 1157.1,
+   "z": 1030.6,
+   "in_campus": false,
+   "in_old": false,
+   "tags": {
+    "leisure": "track",
+    "sport": "athletics",
+    "surface": "tartan"
+   }
+  }
+ ],
+ "pois": [
+  {
+   "osm": "node/3473112198",
+   "kind": "node",
+   "x": 171.2,
+   "z": -453.8,
+   "scope": "near50",
+   "in_old": false,
+   "tags": {
+    "name": "工大翡翠湖校区",
+    "public_transport": "station",
+    "railway": "station",
+    "station": "subway",
+    "subway": "yes"
+   }
+  },
+  {
+   "osm": "node/3473112199",
+   "kind": "node",
+   "x": 608.4,
+   "z": 615.1,
+   "scope": "near60",
+   "in_old": false,
+   "tags": {
+    "name": "大学城北",
+    "public_transport": "station",
+    "railway": "station",
+    "station": "subway",
+    "subway": "yes"
+   }
+  },
+  {
+   "osm": "node/8480125216",
+   "kind": "node",
+   "x": 176.1,
+   "z": -459.6,
+   "scope": "near60",
+   "in_old": false,
+   "tags": {
+    "name": "工大翡翠湖校区",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+   }
+  },
+  {
+   "osm": "node/8480148629",
+   "kind": "node",
+   "x": 616.0,
+   "z": 614.9,
+   "scope": "near70",
+   "in_old": false,
+   "tags": {
+    "name": "大学城北",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+   }
+  },
+  {
+   "osm": "node/8480148853",
+   "kind": "node",
+   "x": 166.1,
+   "z": -447.9,
+   "scope": "near50",
+   "in_old": false,
+   "tags": {
+    "name": "工大翡翠湖校区",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+   }
+  },
+  {
+   "osm": "node/8480148866",
+   "kind": "node",
+   "x": 600.6,
+   "z": 615.3,
+   "scope": "near60",
+   "in_old": false,
+   "tags": {
+    "name": "大学城北",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+   }
+  },
+  {
+   "osm": "node/8570567784",
+   "kind": "node",
+   "x": 240.3,
+   "z": -455.6,
+   "scope": "near80",
+   "in_old": false,
+   "tags": {
+    "railway": "subway_entrance",
+    "ref": "1"
+   }
+  },
+  {
+   "osm": "node/8570567785",
+   "kind": "node",
+   "x": 139.4,
+   "z": -544.9,
+   "scope": "near70",
+   "in_old": false,
+   "tags": {
+    "railway": "subway_entrance",
+    "ref": "2"
+   }
+  },
+  {
+   "osm": "node/8570567786",
+   "kind": "node",
+   "x": 184.0,
+   "z": -397.6,
+   "scope": "near10",
+   "in_old": false,
+   "tags": {
+    "railway": "subway_entrance",
+    "ref": "3"
+   }
+  },
+  {
+   "osm": "node/8570567796",
+   "kind": "node",
+   "x": 571.7,
+   "z": 590.0,
+   "scope": "near20",
+   "in_old": false,
+   "tags": {
+    "railway": "subway_entrance",
+    "ref": "3"
+   }
+  },
+  {
+   "osm": "node/8570567797",
+   "kind": "node",
+   "x": 538.5,
+   "z": 637.9,
+   "scope": "near40",
+   "in_old": false,
+   "tags": {
+    "railway": "subway_entrance",
+    "ref": "4"
+   }
+  },
+  {
+   "osm": "node/8570567798",
+   "kind": "node",
+   "x": 644.9,
+   "z": 544.4,
+   "scope": "near80",
+   "in_old": false,
+   "tags": {
+    "railway": "subway_entrance",
+    "ref": "2"
+   }
+  },
+  {
+   "osm": "node/8570567799",
+   "kind": "node",
+   "x": 643.4,
+   "z": 669.4,
+   "scope": "near120",
+   "in_old": false,
+   "tags": {
+    "railway": "subway_entrance",
+    "ref": "1"
+   }
+  },
+  {
+   "osm": "node/3170066966",
+   "kind": "node",
+   "x": 98.2,
+   "z": 534.7,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "amenity": "restaurant",
+    "fast_food": "cafeteria",
+    "name": "一食堂"
+   }
+  },
+  {
+   "osm": "node/3315838512",
+   "kind": "node",
+   "x": 80.8,
+   "z": 551.4,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "amenity": "restaurant",
+    "fast_food": "cafeteria",
+    "name": "二食堂"
+   }
+  },
+  {
+   "osm": "node/3315838513",
+   "kind": "node",
+   "x": 60.1,
+   "z": 542.7,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "学一美食"
+   }
+  },
+  {
+   "osm": "node/3315838514",
+   "kind": "node",
+   "x": 55.4,
+   "z": 566.1,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "清真餐厅"
+   }
+  },
+  {
+   "osm": "node/3315838548",
+   "kind": "node",
+   "x": -326.6,
+   "z": 293.1,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "amenity": "restaurant",
+    "fast_food": "cafeteria",
+    "name": "三食堂"
+   }
+  },
+  {
+   "osm": "node/3315838549",
+   "kind": "node",
+   "x": -306.8,
+   "z": 305.8,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "四食堂"
+   }
+  },
+  {
+   "osm": "node/3315838550",
+   "kind": "node",
+   "x": -326.6,
+   "z": 320.5,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "五食堂"
+   }
+  },
+  {
+   "osm": "node/3315846975",
+   "kind": "node",
+   "x": 180.7,
+   "z": 580.6,
+   "scope": "inside",
+   "in_old": true,
+   "tags": {
+    "barrier": "gate"
+   }
+  },
+  {
+   "osm": "node/3315846976",
+   "kind": "node",
+   "x": 162.2,
+   "z": 580.7,
+   "scope": "inside",
+   "in_old": true,
+   "tags": {
+    "barrier": "gate"
+   }
+  },
+  {
+   "osm": "node/3315847362",
+   "kind": "node",
+   "x": 138.0,
+   "z": -415.7,
+   "scope": "near0",
+   "in_old": false,
+   "tags": {
+    "barrier": "gate",
+    "name": "南门"
+   }
+  },
+  {
+   "osm": "node/3318501503",
+   "kind": "node",
+   "x": 37.6,
+   "z": -323.1,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "amenity": "fountain"
+   }
+  },
+  {
+   "osm": "node/3318501545",
+   "kind": "node",
+   "x": -254.9,
+   "z": 243.4,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "name": "南苑超市",
+    "shop": "supermarket"
+   }
+  },
+  {
+   "osm": "node/3358975564",
+   "kind": "node",
+   "x": -570.1,
+   "z": -2.8,
+   "scope": "inside",
+   "in_old": true,
+   "tags": {
+    "barrier": "gate",
+    "name": "西门"
+   }
+  },
+  {
+   "osm": "node/3358997888",
+   "kind": "node",
+   "x": -252.6,
+   "z": 357.1,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "amenity": "atm",
+    "brand": "中国邮政储蓄银行",
+    "name": "中国邮政储蓄银行",
+    "operator": "中国邮政储蓄银行"
+   }
+  },
+  {
+   "osm": "node/3358997889",
+   "kind": "node",
+   "x": -253.1,
+   "z": 368.5,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "amenity": "atm",
+    "brand": "中国农业银行",
+    "name": "中国农业银行",
+    "operator": "中国农业银行"
+   }
+  },
+  {
+   "osm": "node/3358997890",
+   "kind": "node",
+   "x": 70.2,
+   "z": 456.5,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "amenity": "bank",
+    "brand": "中国邮政储蓄银行",
+    "name": "中国邮政储蓄银行"
+   }
+  },
+  {
+   "osm": "node/3358997891",
+   "kind": "node",
+   "x": 64.3,
+   "z": 451.2,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "amenity": "post_office",
+    "brand": "中国邮政",
+    "name": "中国邮政"
+   }
+  },
+  {
+   "osm": "node/3358997892",
+   "kind": "node",
+   "x": 192.6,
+   "z": 581.8,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "amenity": "atm",
+    "brand": "中国银行",
+    "name": "中国银行",
+    "operator": "中国银行"
+   }
+  },
+  {
+   "osm": "node/3359004223",
+   "kind": "node",
+   "x": 171.6,
+   "z": 400.9,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "natural": "tree"
+   }
+  },
+  {
+   "osm": "node/3401377114",
+   "kind": "node",
+   "x": 518.9,
+   "z": 733.4,
+   "scope": "near130",
+   "in_old": false,
+   "tags": {
+    "name": "天宫酒店",
+    "tourism": "hotel"
+   }
+  },
+  {
+   "osm": "node/5810350329",
+   "kind": "node",
+   "x": 804.6,
+   "z": 639.2,
+   "scope": "near260",
+   "in_old": false,
+   "tags": {
+    "amenity": "fast_food",
+    "brand": "麦当劳",
+    "cuisine": "burger",
+    "name": "麦当劳",
+    "takeaway": "yes"
+   }
+  },
+  {
+   "osm": "node/9987331642",
+   "kind": "node",
+   "x": 464.7,
+   "z": -151.2,
+   "scope": "near70",
+   "in_old": false,
+   "tags": {
+    "amenity": "police",
+    "name": "肥西公安综合警务站"
+   }
+  },
+  {
+   "osm": "node/11283643213",
+   "kind": "node",
+   "x": 772.0,
+   "z": 647.7,
+   "scope": "near230",
+   "in_old": false,
+   "tags": {
+    "amenity": "restaurant",
+    "brand": "老乡鸡",
+    "cuisine": "chinese",
+    "name": "老乡鸡"
+   }
+  },
+  {
+   "osm": "node/11283643214",
+   "kind": "node",
+   "x": 790.8,
+   "z": 644.1,
+   "scope": "near240",
+   "in_old": false,
+   "tags": {
+    "amenity": "restaurant",
+    "brand": "海底捞火锅",
+    "cuisine": "chinese;hotpot",
+    "name": "海底捞火锅"
+   }
+  },
+  {
+   "osm": "node/12059316870",
+   "kind": "node",
+   "x": 62.9,
+   "z": 456.4,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "brand": "中国联通",
+    "name": "中国联通",
+    "shop": "telecommunication"
+   }
+  },
+  {
+   "osm": "node/12059457185",
+   "kind": "node",
+   "x": 62.8,
+   "z": 458.9,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "brand": "中国电信",
+    "name": "中国电信",
+    "shop": "telecommunication"
+   }
+  },
+  {
+   "osm": "node/12059457186",
+   "kind": "node",
+   "x": 62.9,
+   "z": 453.2,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "brand": "中国移动",
+    "name": "中国移动",
+    "shop": "telecommunication"
+   }
+  },
+  {
+   "osm": "node/12059457187",
+   "kind": "node",
+   "x": 91.0,
+   "z": 449.5,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "amenity": "cafe",
+    "brand": "瑞幸咖啡",
+    "cuisine": "coffee_shop",
+    "name": "瑞幸咖啡",
+    "takeaway": "yes"
+   }
+  },
+  {
+   "osm": "node/13639965400",
+   "kind": "node",
+   "x": -109.2,
+   "z": 351.0,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "name": "校园e站",
+    "shop": "supermarket"
+   }
+  },
+  {
+   "osm": "node/13969923327",
+   "kind": "node",
+   "x": 286.3,
+   "z": -478.2,
+   "scope": "near120",
+   "in_old": false,
+   "tags": {
+    "amenity": "bank",
+    "brand": "中国工商银行",
+    "name": "中国工商银行"
+   }
+  },
+  {
+   "osm": "way/324909359",
+   "kind": "way",
+   "x": 402.8,
+   "z": 480.6,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "amenity": "parking"
+   }
+  },
+  {
+   "osm": "way/325194787",
+   "kind": "way",
+   "x": 70.8,
+   "z": 396.4,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "校医院"
+   }
+  },
+  {
+   "osm": "way/330042439",
+   "kind": "way",
+   "x": -228.1,
+   "z": 141.2,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "amenity": "parking"
+   }
+  },
+  {
+   "osm": "way/868831724",
+   "kind": "way",
+   "x": 625.7,
+   "z": -120.9,
+   "scope": "near200",
+   "in_old": false,
+   "tags": {
+    "amenity": "school",
+    "name": "合肥八中教育集团翡翠湖初级中学"
+   }
+  },
+  {
+   "osm": "way/1461533285",
+   "kind": "way",
+   "x": -661.1,
+   "z": 77.2,
+   "scope": "near50",
+   "in_old": false,
+   "tags": {
+    "amenity": "parking"
+   }
+  },
+  {
+   "osm": "way/1488748972",
+   "kind": "way",
+   "x": 404.2,
+   "z": -9.7,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "amenity": "parking"
+   }
+  },
+  {
+   "osm": "way/1488748973",
+   "kind": "way",
+   "x": 454.3,
+   "z": -1.9,
+   "scope": "inside",
+   "in_old": false,
+   "tags": {
+    "amenity": "parking"
+   }
+  },
+  {
+   "osm": "way/1537102622",
+   "kind": "way",
+   "x": 449.9,
+   "z": 670.8,
+   "scope": "near70",
+   "in_old": false,
+   "tags": {
+    "amenity": "parking"
+   }
+  },
+  {
+   "osm": "relation/20701543",
+   "kind": "relation",
+   "x": -12.8,
+   "z": 65.6,
+   "scope": "inside",
+   "in_old": true,
+   "tags": {
+    "amenity": "university",
+    "name": "合肥工业大学(翡翠湖校区)"
+   }
+  }
+ ],
+ "areas": [
+  {
+   "osm": "relation/20701543",
+   "name": "合肥工业大学(翡翠湖校区)",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "university",
+   "tourism": null,
+   "area_m2": 996830.0,
+   "x": -12.8,
+   "z": 65.6,
+   "in_campus": true,
+   "in_old": true
+  },
+  {
+   "osm": "way/87494665",
+   "name": null,
+   "landuse": null,
+   "leisure": "park",
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 264087.0,
+   "x": -108.7,
+   "z": -50.6,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "relation/1319909",
+   "name": null,
+   "landuse": "grass",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 218246.0,
+   "x": -126.9,
+   "z": -43.0,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "relation/20701544",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": "wood",
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 152132.0,
+   "x": -221.5,
+   "z": -376.5,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/324750792",
+   "name": "实验区",
+   "landuse": "grass",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 79278.0,
+   "x": 410.0,
+   "z": 218.8,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/324750791",
+   "name": "教学区",
+   "landuse": "grass",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 62740.0,
+   "x": 166.8,
+   "z": -5.0,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/325189998",
+   "name": null,
+   "landuse": "meadow",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 45687.0,
+   "x": 289.8,
+   "z": -193.6,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/931362749",
+   "name": null,
+   "landuse": "meadow",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 17999.0,
+   "x": -343.6,
+   "z": -72.0,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/931362748",
+   "name": null,
+   "landuse": "meadow",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 16875.0,
+   "x": -341.5,
+   "z": 69.9,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/1545613796",
+   "name": null,
+   "landuse": "grass",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 10429.0,
+   "x": -574.5,
+   "z": 103.5,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/324985480",
+   "name": null,
+   "landuse": "meadow",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 8307.0,
+   "x": 394.8,
+   "z": -3.0,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/324909359",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 6894.0,
+   "x": 402.8,
+   "z": 480.6,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/324908712",
+   "name": null,
+   "landuse": "grass",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 5622.0,
+   "x": -231.7,
+   "z": 314.0,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/324908711",
+   "name": null,
+   "landuse": "grass",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 5220.0,
+   "x": -152.6,
+   "z": 362.6,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/324908679",
+   "name": null,
+   "landuse": "grass",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 4925.0,
+   "x": -5.4,
+   "z": 460.3,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/329074607",
+   "name": null,
+   "landuse": "grass",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 4504.0,
+   "x": 170.8,
+   "z": 427.6,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/324908705",
+   "name": null,
+   "landuse": "grass",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 3587.0,
+   "x": -81.0,
+   "z": 422.7,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/324985494",
+   "name": null,
+   "landuse": "grass",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 2435.0,
+   "x": -18.0,
+   "z": -230.5,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/330042439",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 2253.0,
+   "x": -228.1,
+   "z": 141.2,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/329071400",
+   "name": null,
+   "landuse": "grass",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 1959.0,
+   "x": -489.0,
+   "z": -1.9,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/1488748972",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 1626.0,
+   "x": 404.2,
+   "z": -9.7,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/325191847",
+   "name": null,
+   "landuse": null,
+   "leisure": "swimming_pool",
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 1438.0,
+   "x": 498.1,
+   "z": 313.6,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/1488748973",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 927.0,
+   "x": 454.3,
+   "z": -1.9,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/325194787",
+   "name": "校医院",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "hospital",
+   "tourism": null,
+   "area_m2": 640.0,
+   "x": 70.8,
+   "z": 396.4,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/329071404",
+   "name": null,
+   "landuse": "meadow",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 607.0,
+   "x": -11.9,
+   "z": 521.9,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/329073051",
+   "name": null,
+   "landuse": "meadow",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 607.0,
+   "x": -393.7,
+   "z": 177.7,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/329073052",
+   "name": null,
+   "landuse": "meadow",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 607.0,
+   "x": -11.8,
+   "z": 385.9,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/329073054",
+   "name": null,
+   "landuse": "meadow",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 607.0,
+   "x": -394.1,
+   "z": 288.4,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/329073055",
+   "name": null,
+   "landuse": "meadow",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 607.0,
+   "x": -85.5,
+   "z": 485.0,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/329073056",
+   "name": null,
+   "landuse": "meadow",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 607.0,
+   "x": -230.4,
+   "z": 380.7,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/329073057",
+   "name": null,
+   "landuse": "meadow",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 607.0,
+   "x": -85.5,
+   "z": 352.9,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/329073058",
+   "name": null,
+   "landuse": "meadow",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 607.0,
+   "x": -156.8,
+   "z": 440.8,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/329073060",
+   "name": null,
+   "landuse": "meadow",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 607.0,
+   "x": -487.8,
+   "z": 236.0,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/329073061",
+   "name": null,
+   "landuse": "meadow",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 607.0,
+   "x": -228.8,
+   "z": 237.4,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/329073062",
+   "name": null,
+   "landuse": "meadow",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 607.0,
+   "x": -156.0,
+   "z": 286.8,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/329073063",
+   "name": null,
+   "landuse": "meadow",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 607.0,
+   "x": -317.6,
+   "z": 206.3,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/325190010",
+   "name": null,
+   "landuse": "grass",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 303.0,
+   "x": 45.0,
+   "z": 463.5,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "way/325190011",
+   "name": null,
+   "landuse": "grass",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 176.0,
+   "x": 44.7,
+   "z": 504.4,
+   "in_campus": true,
+   "in_old": false
+  },
+  {
+   "osm": "relation/20701346",
+   "name": "安徽大学(磬苑校区)",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "university",
+   "tourism": null,
+   "area_m2": 1543509.0,
+   "x": -1679.0,
+   "z": -407.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "relation/20701240",
+   "name": "翡翠湖风景区",
+   "landuse": null,
+   "leisure": "park",
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 1530738.0,
+   "x": -878.0,
+   "z": -10.5,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "relation/11761837",
+   "name": "安徽三联学院",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "college",
+   "tourism": null,
+   "area_m2": 326633.0,
+   "x": -526.0,
+   "z": -1624.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846675840",
+   "name": null,
+   "landuse": "industrial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 250013.0,
+   "x": 1036.5,
+   "z": -1610.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1516079416",
+   "name": "翡翠湖迎宾馆",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": "hotel",
+   "area_m2": 230844.0,
+   "x": -1224.8,
+   "z": 289.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1431154473",
+   "name": "翡翠花园",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 230156.0,
+   "x": 76.0,
+   "z": -867.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659752",
+   "name": "国家电网安徽宏源铁塔有限公司",
+   "landuse": "industrial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 192976.0,
+   "x": 1610.0,
+   "z": -1313.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/859828688",
+   "name": "世茂翡翠首府",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 172963.0,
+   "x": -1015.6,
+   "z": -1464.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/859830385",
+   "name": "翡翠公园",
+   "landuse": null,
+   "leisure": "park",
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 165444.0,
+   "x": -525.0,
+   "z": 883.5,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831716",
+   "name": "照山新苑",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 152937.0,
+   "x": 559.9,
+   "z": -436.5,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1184005367",
+   "name": "绿城翡翠湖玫瑰园(南区)",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 142780.0,
+   "x": -944.2,
+   "z": 921.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1184005366",
+   "name": "绿城翡翠湖玫瑰园(北区)",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 140570.0,
+   "x": -1028.5,
+   "z": 1253.2,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/859828705",
+   "name": "学林雅苑",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 133431.0,
+   "x": -380.9,
+   "z": -1189.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "relation/20601212",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": "wood",
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 114223.0,
+   "x": -1204.2,
+   "z": -813.2,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846498004",
+   "name": "保利和悦云锦",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 109817.0,
+   "x": 1655.2,
+   "z": 180.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868839004",
+   "name": "丹霞新村",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 109440.0,
+   "x": 1292.4,
+   "z": 449.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868838993",
+   "name": "合肥欢乐岛",
+   "landuse": null,
+   "leisure": "park",
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 108452.0,
+   "x": 1359.5,
+   "z": 1232.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831715",
+   "name": "花园·锦绣大地城",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 104619.0,
+   "x": 369.8,
+   "z": -851.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382371",
+   "name": "金星家园",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 101703.0,
+   "x": -507.8,
+   "z": 1254.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382370",
+   "name": "磬苑小区",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 98476.0,
+   "x": -1285.3,
+   "z": 877.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659725",
+   "name": "送变电工业园",
+   "landuse": "industrial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 96765.0,
+   "x": 1115.6,
+   "z": -551.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/859828706",
+   "name": "禹洲·翡翠湖郡",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 95469.0,
+   "x": -739.0,
+   "z": -1094.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659722",
+   "name": "和安家园",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 89459.0,
+   "x": 1242.4,
+   "z": -360.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831728",
+   "name": "合肥经济学院（南校区）",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "college",
+   "tourism": null,
+   "area_m2": 83229.0,
+   "x": 814.7,
+   "z": 79.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1431154472",
+   "name": "翡翠花园·翠湖苑",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 79658.0,
+   "x": -278.1,
+   "z": -1012.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1430570911",
+   "name": "龙湖·翠湖壹号",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 79388.0,
+   "x": 818.9,
+   "z": -1232.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/859828702",
+   "name": "通和伟星·翡翠印",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 75784.0,
+   "x": -13.2,
+   "z": -1329.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868838981",
+   "name": "铜冠花园",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 73535.0,
+   "x": 934.1,
+   "z": 932.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382390",
+   "name": "翰林雅居",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 69957.0,
+   "x": -420.1,
+   "z": 517.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659749",
+   "name": null,
+   "landuse": "industrial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 69505.0,
+   "x": 1706.2,
+   "z": -995.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1430481263",
+   "name": "龙湖·砚熙台",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 65980.0,
+   "x": 458.8,
+   "z": -1336.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659731",
+   "name": "多伦多花园",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 65028.0,
+   "x": 912.3,
+   "z": -912.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1540927175",
+   "name": "安徽艺术职业学院(丹霞校区)",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "school",
+   "tourism": null,
+   "area_m2": 62214.0,
+   "x": 1037.8,
+   "z": 654.5,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659737",
+   "name": "汇峰苹果小镇",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 60423.0,
+   "x": 1590.2,
+   "z": -370.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659741",
+   "name": null,
+   "landuse": "industrial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 59605.0,
+   "x": 1830.6,
+   "z": -672.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659747",
+   "name": null,
+   "landuse": "industrial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 58672.0,
+   "x": 1432.5,
+   "z": -792.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831734",
+   "name": "金水童话名苑",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 56956.0,
+   "x": 899.9,
+   "z": 362.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868838999",
+   "name": "合肥一六八玫瑰园学校（东校区）",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "school",
+   "tourism": null,
+   "area_m2": 53633.0,
+   "x": 1207.2,
+   "z": 974.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382381",
+   "name": "合肥经济技术开发区管理委员会",
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 49349.0,
+   "x": 410.8,
+   "z": 1025.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831730",
+   "name": "水安盛世桃源",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 48460.0,
+   "x": 1016.7,
+   "z": -51.5,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868839009",
+   "name": null,
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 46662.0,
+   "x": 1498.4,
+   "z": 833.5,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831724",
+   "name": "合肥八中教育集团翡翠湖初级中学",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "school",
+   "tourism": null,
+   "area_m2": 44374.0,
+   "x": 625.7,
+   "z": -120.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831732",
+   "name": "华宇·未来城",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 43650.0,
+   "x": 685.2,
+   "z": 278.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831725",
+   "name": "肥西经济开发区中心学校",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "school",
+   "tourism": null,
+   "area_m2": 40905.0,
+   "x": 819.3,
+   "z": -270.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/337402313",
+   "name": null,
+   "landuse": "grass",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 40022.0,
+   "x": -447.0,
+   "z": 513.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382374",
+   "name": "中环·云邸",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 38003.0,
+   "x": 4.4,
+   "z": 1257.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1117848555",
+   "name": "置地·松谷鸣翠",
+   "landuse": "construction",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 36232.0,
+   "x": 1616.5,
+   "z": 967.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659755",
+   "name": null,
+   "landuse": "industrial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 36122.0,
+   "x": 1360.8,
+   "z": -1205.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1537056367",
+   "name": null,
+   "landuse": null,
+   "leisure": "park",
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 34171.0,
+   "x": 429.8,
+   "z": 872.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868838982",
+   "name": "铜冠广场",
+   "landuse": "construction",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 33354.0,
+   "x": 736.4,
+   "z": 841.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1537056362",
+   "name": null,
+   "landuse": null,
+   "leisure": "park",
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 33154.0,
+   "x": -96.4,
+   "z": 872.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868838987",
+   "name": "紫御府",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 32323.0,
+   "x": 952.0,
+   "z": 1302.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1536758183",
+   "name": null,
+   "landuse": null,
+   "leisure": "park",
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 31027.0,
+   "x": 167.0,
+   "z": 1252.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831733",
+   "name": "蓝色湖畔",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 30986.0,
+   "x": 733.6,
+   "z": 499.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382379",
+   "name": "中环·紫荆公馆",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 29980.0,
+   "x": 415.9,
+   "z": 1176.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1536782373",
+   "name": null,
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 29226.0,
+   "x": 484.1,
+   "z": 1312.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382383",
+   "name": "七日潮街",
+   "landuse": "retail",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 27874.0,
+   "x": 328.5,
+   "z": 719.5,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868838995",
+   "name": "石门路小区",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 27221.0,
+   "x": 1428.4,
+   "z": 702.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382376",
+   "name": "国耀·一方城",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 26980.0,
+   "x": -181.2,
+   "z": 1024.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382384",
+   "name": "金星商业城",
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 26508.0,
+   "x": -0.2,
+   "z": 712.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382382",
+   "name": "天时广场",
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 25699.0,
+   "x": 501.3,
+   "z": 712.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659756",
+   "name": null,
+   "landuse": "industrial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 25212.0,
+   "x": 1227.3,
+   "z": -1147.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659727",
+   "name": null,
+   "landuse": "industrial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 24631.0,
+   "x": 1157.9,
+   "z": -746.5,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659733",
+   "name": "水利工业园",
+   "landuse": "industrial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 24401.0,
+   "x": 1127.6,
+   "z": -968.2,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382375",
+   "name": "国耀·花半里",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 23384.0,
+   "x": 4.0,
+   "z": 1023.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659738",
+   "name": "桃花社区",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 22851.0,
+   "x": 1530.1,
+   "z": -531.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868838980",
+   "name": "国耀星达城",
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 22603.0,
+   "x": 827.0,
+   "z": 687.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868838989",
+   "name": "银都香水郡",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 22296.0,
+   "x": 774.3,
+   "z": 1175.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868838991",
+   "name": "凤凰国际广场",
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 22296.0,
+   "x": 1588.2,
+   "z": 1215.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846498000",
+   "name": "华凤国际",
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 22064.0,
+   "x": 1667.0,
+   "z": 386.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659728",
+   "name": "安徽省机电排灌总站防汛抗旱设备库",
+   "landuse": "industrial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 21742.0,
+   "x": 959.4,
+   "z": -731.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831736",
+   "name": "照山新村",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 21711.0,
+   "x": 1120.5,
+   "z": 154.5,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868838985",
+   "name": "经典华城",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 21639.0,
+   "x": 751.4,
+   "z": 1270.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868838990",
+   "name": "合肥汉海极地海洋世界",
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 21462.0,
+   "x": 1125.2,
+   "z": 1255.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831717",
+   "name": "肥西经开区科创中心",
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 21004.0,
+   "x": 325.5,
+   "z": -416.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382372",
+   "name": "碧湖蓝庭",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 20980.0,
+   "x": -181.8,
+   "z": 1325.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868839008",
+   "name": null,
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 20542.0,
+   "x": 1531.4,
+   "z": 642.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382373",
+   "name": "翰林府邸",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 20002.0,
+   "x": -183.6,
+   "z": 1184.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1537056368",
+   "name": "青年广场",
+   "landuse": null,
+   "leisure": "park",
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 19898.0,
+   "x": 167.2,
+   "z": 718.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/859828703",
+   "name": "翡翠商城",
+   "landuse": "retail",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 19324.0,
+   "x": -51.5,
+   "z": -1106.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659720",
+   "name": "九鼎物流货运有限公司",
+   "landuse": "industrial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 19288.0,
+   "x": 1535.6,
+   "z": -81.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1537056364",
+   "name": null,
+   "landuse": null,
+   "leisure": "park",
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 19088.0,
+   "x": 166.3,
+   "z": 1024.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868838983",
+   "name": "合肥海关",
+   "landuse": null,
+   "leisure": "common",
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 18671.0,
+   "x": 703.2,
+   "z": 1014.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659719",
+   "name": "新文采会展酒店",
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 18361.0,
+   "x": 1387.4,
+   "z": 31.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382378",
+   "name": "中环CBD",
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 17545.0,
+   "x": 321.5,
+   "z": 1314.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659748",
+   "name": "合肥电力安装有限公司",
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 17519.0,
+   "x": 1330.4,
+   "z": -878.2,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382388",
+   "name": "大学城·博雅居",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 17116.0,
+   "x": -274.0,
+   "z": 709.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659754",
+   "name": null,
+   "landuse": "industrial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 15166.0,
+   "x": 1416.4,
+   "z": -1035.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831731",
+   "name": "安徽水电学院教师公寓",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 14764.0,
+   "x": 618.1,
+   "z": 10.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831714",
+   "name": "建海建设大厦",
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 13728.0,
+   "x": 242.3,
+   "z": -1208.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1540927176",
+   "name": "安徽艺术职业学院(丹霞校区)",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "school",
+   "tourism": null,
+   "area_m2": 13362.0,
+   "x": 1144.1,
+   "z": 870.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1545926201",
+   "name": null,
+   "landuse": "meadow",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 13321.0,
+   "x": 1067.1,
+   "z": 231.2,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382387",
+   "name": "翠湖苑商业街",
+   "landuse": "retail",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 13311.0,
+   "x": -156.7,
+   "z": 611.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831729",
+   "name": "水安小区",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 13270.0,
+   "x": 894.6,
+   "z": -173.2,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868838988",
+   "name": "雍景台",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 12954.0,
+   "x": 973.8,
+   "z": 1174.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1537056363",
+   "name": null,
+   "landuse": null,
+   "leisure": "park",
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 11363.0,
+   "x": 164.9,
+   "z": 873.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868838984",
+   "name": "海馨苑",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 11311.0,
+   "x": 794.3,
+   "z": 1015.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831737",
+   "name": "安徽省电力工程行业协会",
+   "landuse": "industrial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 11153.0,
+   "x": 1115.4,
+   "z": 296.5,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382385",
+   "name": "天洲商业街",
+   "landuse": "retail",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 11148.0,
+   "x": -208.3,
+   "z": 670.2,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1545930629",
+   "name": null,
+   "landuse": "meadow",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 11116.0,
+   "x": 1147.4,
+   "z": 568.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1545342842",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "driver_training",
+   "tourism": null,
+   "area_m2": 10898.0,
+   "x": -660.9,
+   "z": -1261.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659751",
+   "name": "肥西工业园供电营业厅",
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 10530.0,
+   "x": 1264.9,
+   "z": -1005.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1545572258",
+   "name": "翡翠商城",
+   "landuse": "retail",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 10409.0,
+   "x": -86.7,
+   "z": -1011.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1540896875",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "kindergarten",
+   "tourism": null,
+   "area_m2": 10355.0,
+   "x": 1455.1,
+   "z": 1036.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868838979",
+   "name": "中国大唐集团公司安徽分公司",
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 10254.0,
+   "x": 694.7,
+   "z": 692.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659753",
+   "name": "八一驾校锦绣大道训练基地",
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 10142.0,
+   "x": 1285.2,
+   "z": -1310.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659734",
+   "name": "安徽水利合肥租赁站",
+   "landuse": "industrial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 10085.0,
+   "x": 1074.3,
+   "z": -1127.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659736",
+   "name": "桃花工业园公租房",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 9344.0,
+   "x": 1680.6,
+   "z": -185.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1537048050",
+   "name": "合肥海恒教育翡翠湖幼儿园",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "kindergarten",
+   "tourism": null,
+   "area_m2": 9178.0,
+   "x": -1249.2,
+   "z": 656.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382368",
+   "name": "合肥一六八玫瑰园学校 (小学部)",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "school",
+   "tourism": null,
+   "area_m2": 9081.0,
+   "x": -1205.6,
+   "z": 1054.5,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382386",
+   "name": "翠湖苑商业中心",
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 9030.0,
+   "x": -137.7,
+   "z": 746.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868838998",
+   "name": "二十埠菜市场",
+   "landuse": "retail",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 8352.0,
+   "x": 1316.5,
+   "z": 824.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846675855",
+   "name": "南空花园",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 8223.0,
+   "x": 578.6,
+   "z": -1127.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659729",
+   "name": "安徽宝美汽车维修服务有限公司",
+   "landuse": "industrial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 7947.0,
+   "x": 1182.5,
+   "z": -841.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831721",
+   "name": "合肥供水集团有限公司经开区供水分公司",
+   "landuse": "industrial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 7696.0,
+   "x": 643.9,
+   "z": -656.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846498005",
+   "name": null,
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 7460.0,
+   "x": 1469.7,
+   "z": 200.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831718",
+   "name": "安徽肥西经济开发区管理委员会",
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 7306.0,
+   "x": 355.3,
+   "z": -527.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659732",
+   "name": "水建花园",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 6818.0,
+   "x": 1100.7,
+   "z": -1073.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1102752978",
+   "name": "安徽麦堡食品工业有限公司",
+   "landuse": "industrial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 6783.0,
+   "x": 1179.0,
+   "z": 77.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868839000",
+   "name": "桃花幼儿园",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "school",
+   "tourism": null,
+   "area_m2": 6758.0,
+   "x": 1185.9,
+   "z": 714.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868839005",
+   "name": "四方花苑",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 6660.0,
+   "x": 1486.7,
+   "z": 488.2,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659744",
+   "name": "通顺驾校经开区分校",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "driving_school",
+   "tourism": null,
+   "area_m2": 6267.0,
+   "x": 1457.4,
+   "z": -596.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1430570913",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 5926.0,
+   "x": 1036.7,
+   "z": -506.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659750",
+   "name": "合肥市桃花工业园用电管理所",
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 5840.0,
+   "x": 1314.0,
+   "z": -978.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868838996",
+   "name": "探海路农贸市场",
+   "landuse": "retail",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 5357.0,
+   "x": 1439.6,
+   "z": 632.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1461533285",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 5106.0,
+   "x": -661.1,
+   "z": 77.2,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659724",
+   "name": "巴厘阳光",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 5100.0,
+   "x": 1202.0,
+   "z": -161.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659723",
+   "name": "Gulf",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "fuel",
+   "tourism": null,
+   "area_m2": 4811.0,
+   "x": 1149.6,
+   "z": -191.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846659745",
+   "name": null,
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 4384.0,
+   "x": 1390.3,
+   "z": -562.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1145049665",
+   "name": "Gulf",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "fuel",
+   "tourism": null,
+   "area_m2": 3815.0,
+   "x": 613.7,
+   "z": -724.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1102323000",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 3546.0,
+   "x": 1368.0,
+   "z": -273.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1545906138",
+   "name": null,
+   "landuse": "retail",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 3200.0,
+   "x": 988.7,
+   "z": 135.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868839007",
+   "name": "桃花新苑",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 3173.0,
+   "x": 1504.9,
+   "z": 606.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1545930630",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 3170.0,
+   "x": 1240.1,
+   "z": 673.4,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1545930679",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 3169.0,
+   "x": 1260.3,
+   "z": 758.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846498002",
+   "name": "大观音庵",
+   "landuse": "religious",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 3058.0,
+   "x": 1448.3,
+   "z": 130.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/846498003",
+   "name": "中国石化",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "fuel",
+   "tourism": null,
+   "area_m2": 2979.0,
+   "x": 1492.0,
+   "z": 264.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/871382389",
+   "name": "翡翠公寓",
+   "landuse": "residential",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 2773.0,
+   "x": -256.2,
+   "z": 635.9,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1537102586",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 2773.0,
+   "x": 542.9,
+   "z": 1069.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831720",
+   "name": "维也纳酒店",
+   "landuse": "commercial",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 2772.0,
+   "x": 558.2,
+   "z": -707.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1537102622",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 2687.0,
+   "x": 449.9,
+   "z": 670.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1545930748",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 2353.0,
+   "x": 1536.9,
+   "z": 541.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1537059311",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 2286.0,
+   "x": 132.7,
+   "z": 1183.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1537102584",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 2205.0,
+   "x": 290.7,
+   "z": 1074.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1537102585",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 2204.0,
+   "x": 288.4,
+   "z": 973.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1545926224",
+   "name": null,
+   "landuse": "meadow",
+   "leisure": null,
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 2007.0,
+   "x": 1248.2,
+   "z": 176.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1545930749",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 1802.0,
+   "x": 1612.8,
+   "z": 607.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/868831735",
+   "name": "童话名苑幼儿园",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "kindergarten",
+   "tourism": null,
+   "area_m2": 1796.0,
+   "x": 1024.9,
+   "z": 301.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1537059312",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 1787.0,
+   "x": 117.9,
+   "z": 1332.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1537049804",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 1558.0,
+   "x": -333.3,
+   "z": 796.6,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1102314343",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 1120.0,
+   "x": 960.0,
+   "z": -419.7,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1537049794",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 1083.0,
+   "x": -310.9,
+   "z": 935.3,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1545896287",
+   "name": null,
+   "landuse": null,
+   "leisure": "common",
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 771.0,
+   "x": 463.4,
+   "z": -154.1,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1090361881",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 540.0,
+   "x": 1165.3,
+   "z": -134.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1537059314",
+   "name": null,
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "parking",
+   "tourism": null,
+   "area_m2": 537.0,
+   "x": 221.9,
+   "z": 1193.8,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1090368170",
+   "name": "国家电网",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "charging_station",
+   "tourism": null,
+   "area_m2": 441.0,
+   "x": 999.9,
+   "z": -363.0,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1545906088",
+   "name": null,
+   "landuse": null,
+   "leisure": "bleachers",
+   "natural": null,
+   "amenity": null,
+   "tourism": null,
+   "area_m2": 384.0,
+   "x": 518.2,
+   "z": -71.5,
+   "in_campus": false,
+   "in_old": false
+  },
+  {
+   "osm": "way/1090368481",
+   "name": "国家电网",
+   "landuse": null,
+   "leisure": null,
+   "natural": null,
+   "amenity": "charging_station",
+   "tourism": null,
+   "area_m2": 228.0,
+   "x": 1221.9,
+   "z": -1017.0,
+   "in_campus": false,
+   "in_old": false
+  }
+ ],
+ "layout_comparison": [
+  {
+   "id": "welcome",
+   "name": "游客服务中心",
+   "eng": "VISITOR CENTRE",
+   "x": 119.0,
+   "z": 467.0,
+   "w": 27.0,
+   "d": 18.0,
+   "h": 9.0,
+   "yaw": -90.0,
+   "kind": "Reception",
+   "mapped_osm": null,
+   "mapped_name": null,
+   "nearest": [
+    {
+     "osm": "way/325194786",
+     "name": "工大书店",
+     "dist_m": 19.1,
+     "x": 104.1,
+     "z": 455.1
+    },
+    {
+     "osm": "way/325190009",
+     "name": "综合楼",
+     "dist_m": 36.5,
+     "x": 87.3,
+     "z": 485.0
+    },
+    {
+     "osm": "way/325194785",
+     "name": "教育超市",
+     "dist_m": 47.4,
+     "x": 74.5,
+     "z": 450.7
+    }
+   ]
+  },
+  {
+   "id": "hall",
+   "name": "校园展厅",
+   "eng": "CAMPUS GALLERY",
+   "x": -232.0,
+   "z": 210.0,
+   "w": 42.0,
+   "d": 24.0,
+   "h": 11.0,
+   "yaw": 0.0,
+   "kind": "Arts",
+   "mapped_osm": null,
+   "mapped_name": null,
+   "nearest": [
+    {
+     "osm": "relation/4603860",
+     "name": "学生宿舍7号楼",
+     "dist_m": 27.5,
+     "x": -223.2,
+     "z": 236.1
+    },
+    {
+     "osm": "relation/4603861",
+     "name": "学生宿舍9号楼",
+     "dist_m": 80.1,
+     "x": -312.0,
+     "z": 205.1
+    },
+    {
+     "osm": "relation/4603858",
+     "name": "学生宿舍5号楼",
+     "dist_m": 111.2,
+     "x": -150.3,
+     "z": 285.5
+    }
+   ]
+  },
+  {
+   "id": "library",
+   "name": "翡翠湖图书馆",
+   "eng": "FEICUI LIBRARY",
+   "x": -164.0,
+   "z": -139.0,
+   "w": 128.0,
+   "d": 126.0,
+   "h": 24.0,
+   "yaw": -90.0,
+   "kind": "Library",
+   "mapped_osm": "way/324750777",
+   "mapped_name": "合肥工业大学图书馆",
+   "osm_x": -164.1,
+   "osm_z": -145.4,
+   "dx": -0.1,
+   "dz": -6.4,
+   "dist_m": 6.4,
+   "osm_area_m2": 11336.0,
+   "osm_rect_m": {
+    "long": 152.6,
+    "short": 124.9,
+    "angle": -126.7
+   },
+   "game_area_m2": 16128.0,
+   "nearest": [
+    {
+     "osm": "way/324750777",
+     "name": "合肥工业大学图书馆",
+     "dist_m": 6.4,
+     "x": -164.1,
+     "z": -145.4
+    },
+    {
+     "osm": "way/324908686",
+     "name": "建艺馆",
+     "dist_m": 213.6,
+     "x": -215.4,
+     "z": 68.3
+    },
+    {
+     "osm": "way/324985470",
+     "name": "二教",
+     "dist_m": 280.4,
+     "x": 115.7,
+     "z": -119.2
+    }
+   ]
+  },
+  {
+   "id": "science",
+   "name": "翡翠科教楼",
+   "eng": "SCIENCE CENTRE",
+   "x": 168.0,
+   "z": 210.0,
+   "w": 192.0,
+   "d": 55.0,
+   "h": 55.0,
+   "yaw": 0.0,
+   "kind": "Science",
+   "mapped_osm": "way/324750786",
+   "mapped_name": "翡翠科教楼",
+   "osm_x": 168.4,
+   "osm_z": 210.0,
+   "dx": 0.4,
+   "dz": 0.0,
+   "dist_m": 0.4,
+   "osm_area_m2": 10187.6,
+   "osm_rect_m": {
+    "long": 192.5,
+    "short": 53.5,
+    "angle": -0.5
+   },
+   "game_area_m2": 10560.0,
+   "nearest": [
+    {
+     "osm": "way/324750786",
+     "name": "翡翠科教楼",
+     "dist_m": 0.4,
+     "x": 168.4,
+     "z": 210.0
+    },
+    {
+     "osm": "way/330239628",
+     "name": "双子楼西楼",
+     "dist_m": 35.8,
+     "x": 133.9,
+     "z": 221.0
+    },
+    {
+     "osm": "way/330239629",
+     "name": null,
+     "dist_m": 36.1,
+     "x": 202.6,
+     "z": 220.3
+    }
+   ]
+  },
+  {
+   "id": "teach-a",
+   "name": "1号教学楼",
+   "eng": "TEACHING BUILDING 01",
+   "x": 226.0,
+   "z": -121.0,
+   "w": 61.0,
+   "d": 18.0,
+   "h": 17.7,
+   "yaw": 180.0,
+   "kind": "Lecture",
+   "mapped_osm": "way/324985471",
+   "mapped_name": "一教",
+   "osm_x": 226.2,
+   "osm_z": -121.6,
+   "dx": 0.2,
+   "dz": -0.6,
+   "dist_m": 0.6,
+   "osm_area_m2": 1090.9,
+   "osm_rect_m": {
+    "long": 60.5,
+    "short": 18.0,
+    "angle": 179.6
+   },
+   "game_area_m2": 1098.0,
+   "nearest": [
+    {
+     "osm": "way/324985471",
+     "name": "一教",
+     "dist_m": 0.6,
+     "x": 226.2,
+     "z": -121.6
+    },
+    {
+     "osm": "way/324985469",
+     "name": "三教",
+     "dist_m": 35.1,
+     "x": 245.4,
+     "z": -91.8
+    },
+    {
+     "osm": "way/324985467",
+     "name": "五教",
+     "dist_m": 83.9,
+     "x": 236.1,
+     "z": -37.7
+    }
+   ]
+  },
+  {
+   "id": "teach-b",
+   "name": "2号教学楼",
+   "eng": "TEACHING BUILDING 02",
+   "x": 115.0,
+   "z": -119.0,
+   "w": 59.0,
+   "d": 18.0,
+   "h": 17.7,
+   "yaw": 180.0,
+   "kind": "Lecture",
+   "mapped_osm": "way/324985470",
+   "mapped_name": "二教",
+   "osm_x": 115.7,
+   "osm_z": -119.2,
+   "dx": 0.7,
+   "dz": -0.2,
+   "dist_m": 0.7,
+   "osm_area_m2": 868.3,
+   "osm_rect_m": {
+    "long": 58.5,
+    "short": 14.8,
+    "angle": -179.8
+   },
+   "game_area_m2": 1062.0,
+   "nearest": [
+    {
+     "osm": "way/324985470",
+     "name": "二教",
+     "dist_m": 0.7,
+     "x": 115.7,
+     "z": -119.2
+    },
+    {
+     "osm": "way/324985468",
+     "name": "四教",
+     "dist_m": 35.1,
+     "x": 111.6,
+     "z": -84.1
+    },
+    {
+     "osm": "way/324985466",
+     "name": "六教",
+     "dist_m": 82.7,
+     "x": 107.4,
+     "z": -36.7
+    }
+   ]
+  },
+  {
+   "id": "innovation",
+   "name": "工程培训中心",
+   "eng": "ENGINEERING TRAINING",
+   "x": 453.0,
+   "z": 140.0,
+   "w": 143.0,
+   "d": 68.0,
+   "h": 18.0,
+   "yaw": 90.0,
+   "kind": "Science",
+   "mapped_osm": "way/330067535",
+   "mapped_name": "工培中心",
+   "osm_x": 460.7,
+   "osm_z": 133.2,
+   "dx": 7.7,
+   "dz": -6.8,
+   "dist_m": 10.3,
+   "osm_area_m2": 6047.0,
+   "osm_rect_m": {
+    "long": 154.9,
+    "short": 82.7,
+    "angle": -90.2
+   },
+   "game_area_m2": 9724.0,
+   "nearest": [
+    {
+     "osm": "way/330067535",
+     "name": "工培中心",
+     "dist_m": 10.3,
+     "x": 460.7,
+     "z": 133.2
+    },
+    {
+     "osm": "way/330067533",
+     "name": "2号实验楼",
+     "dist_m": 69.4,
+     "x": 394.1,
+     "z": 103.3
+    },
+    {
+     "osm": "way/330067532",
+     "name": "2号实验楼",
+     "dist_m": 75.8,
+     "x": 382.0,
+     "z": 113.4
+    }
+   ]
+  },
+  {
+   "id": "music",
+   "name": "学生活动中心",
+   "eng": "STUDENT UNION",
+   "x": 370.0,
+   "z": 247.0,
+   "w": 48.0,
+   "d": 28.0,
+   "h": 14.0,
+   "yaw": 180.0,
+   "kind": "Arts",
+   "mapped_osm": null,
+   "mapped_name": null,
+   "nearest": [
+    {
+     "osm": "relation/4625668",
+     "name": "4号实验楼",
+     "dist_m": 11.6,
+     "x": 362.4,
+     "z": 238.2
+    },
+    {
+     "osm": "relation/4625669",
+     "name": "3号实验楼",
+     "dist_m": 71.9,
+     "x": 364.3,
+     "z": 175.3
+    },
+    {
+     "osm": "way/330067534",
+     "name": "5号实验楼",
+     "dist_m": 100.7,
+     "x": 470.0,
+     "z": 235.3
+    }
+   ]
+  },
+  {
+   "id": "east-cafe",
+   "name": "第四食堂",
+   "eng": "CANTEEN 04",
+   "x": -313.0,
+   "z": 310.0,
+   "w": 57.0,
+   "d": 38.0,
+   "h": 12.0,
+   "yaw": 0.0,
+   "kind": "Dining",
+   "mapped_osm": "way/325194788",
+   "mapped_name": "食堂",
+   "osm_x": -313.8,
+   "osm_z": 310.2,
+   "dx": -0.8,
+   "dz": 0.2,
+   "dist_m": 0.8,
+   "osm_area_m2": 2655.7,
+   "osm_rect_m": {
+    "long": 58.7,
+    "short": 45.2,
+    "angle": -0.1
+   },
+   "game_area_m2": 2166.0,
+   "nearest": [
+    {
+     "osm": "way/325194788",
+     "name": "食堂",
+     "dist_m": 0.8,
+     "x": -313.8,
+     "z": 310.2
+    },
+    {
+     "osm": "way/325194789",
+     "name": "澡堂",
+     "dist_m": 50.4,
+     "x": -313.4,
+     "z": 360.4
+    },
+    {
+     "osm": "relation/4603851",
+     "name": "学生宿舍10号楼",
+     "dist_m": 78.8,
+     "x": -388.4,
+     "z": 287.1
+    }
+   ]
+  },
+  {
+   "id": "sport",
+   "name": "风雨操场馆",
+   "eng": "ATHLETIC HALL",
+   "x": 403.0,
+   "z": 534.0,
+   "w": 110.0,
+   "d": 48.0,
+   "h": 14.0,
+   "yaw": 0.0,
+   "kind": "Sport",
+   "mapped_osm": "way/324909350",
+   "mapped_name": null,
+   "nearest": [
+    {
+     "osm": "way/931362734",
+     "name": null,
+     "dist_m": 189.4,
+     "x": 220.3,
+     "z": 484.2
+    },
+    {
+     "osm": "way/325191848",
+     "name": "体测中心",
+     "dist_m": 205.1,
+     "x": 498.8,
+     "z": 352.7
+    },
+    {
+     "osm": "way/325191849",
+     "name": "合工大新区北门",
+     "dist_m": 234.9,
+     "x": 172.7,
+     "z": 580.2
+    }
+   ]
+  },
+  {
+   "id": "west-cafe",
+   "name": "综合服务北楼 · 第一、第二食堂",
+   "eng": "NORTH SERVICES · CANTEENS 01–02",
+   "x": 91.0,
+   "z": 535.0,
+   "w": 81.0,
+   "d": 70.0,
+   "h": 13.0,
+   "yaw": 0.0,
+   "kind": "Dining",
+   "mapped_osm": null,
+   "mapped_name": null,
+   "nearest": [
+    {
+     "osm": "way/325190009",
+     "name": "综合楼",
+     "dist_m": 50.1,
+     "x": 87.3,
+     "z": 485.0
+    },
+    {
+     "osm": "way/325194786",
+     "name": "工大书店",
+     "dist_m": 81.0,
+     "x": 104.1,
+     "z": 455.1
+    },
+    {
+     "osm": "way/325194785",
+     "name": "教育超市",
+     "dist_m": 85.9,
+     "x": 74.5,
+     "z": 450.7
+    }
+   ]
+  },
+  {
+   "id": "lakeside",
+   "name": "湖畔书屋",
+   "eng": "LAKESIDE BOOKSHOP",
+   "x": -144.0,
+   "z": 90.0,
+   "w": 25.0,
+   "d": 17.0,
+   "h": 8.0,
+   "yaw": -90.0,
+   "kind": "Library",
+   "mapped_osm": null,
+   "mapped_name": null,
+   "nearest": [
+    {
+     "osm": "way/324908686",
+     "name": "建艺馆",
+     "dist_m": 74.6,
+     "x": -215.4,
+     "z": 68.3
+    },
+    {
+     "osm": "relation/4603860",
+     "name": "学生宿舍7号楼",
+     "dist_m": 166.2,
+     "x": -223.2,
+     "z": 236.1
+    },
+    {
+     "osm": "relation/4603858",
+     "name": "学生宿舍5号楼",
+     "dist_m": 195.6,
+     "x": -150.3,
+     "z": 285.5
+    }
+   ]
+  },
+  {
+   "id": "studio",
+   "name": "设计工作室",
+   "eng": "DESIGN STUDIO",
+   "x": -187.0,
+   "z": 140.0,
+   "w": 38.0,
+   "d": 23.0,
+   "h": 12.0,
+   "yaw": -90.0,
+   "kind": "Arts",
+   "mapped_osm": null,
+   "mapped_name": null,
+   "nearest": [
+    {
+     "osm": "way/324908686",
+     "name": "建艺馆",
+     "dist_m": 77.1,
+     "x": -215.4,
+     "z": 68.3
+    },
+    {
+     "osm": "relation/4603860",
+     "name": "学生宿舍7号楼",
+     "dist_m": 102.7,
+     "x": -223.2,
+     "z": 236.1
+    },
+    {
+     "osm": "relation/4603861",
+     "name": "学生宿舍9号楼",
+     "dist_m": 140.9,
+     "x": -312.0,
+     "z": 205.1
+    }
+   ]
+  },
+  {
+   "id": "teach-c",
+   "name": "3号教学楼",
+   "eng": "TEACHING BUILDING 03",
+   "x": 238.0,
+   "z": -84.0,
+   "w": 81.0,
+   "d": 21.0,
+   "h": 17.7,
+   "yaw": 0.0,
+   "kind": "Lecture",
+   "mapped_osm": "way/324985469",
+   "mapped_name": "三教",
+   "osm_x": 245.4,
+   "osm_z": -91.8,
+   "dx": 7.4,
+   "dz": -7.8,
+   "dist_m": 10.8,
+   "osm_area_m2": 1456.7,
+   "osm_rect_m": {
+    "long": 83.8,
+    "short": 40.9,
+    "angle": -0.4
+   },
+   "game_area_m2": 1701.0,
+   "nearest": [
+    {
+     "osm": "way/324985469",
+     "name": "三教",
+     "dist_m": 10.8,
+     "x": 245.4,
+     "z": -91.8
+    },
+    {
+     "osm": "way/324985471",
+     "name": "一教",
+     "dist_m": 39.4,
+     "x": 226.2,
+     "z": -121.6
+    },
+    {
+     "osm": "way/324985467",
+     "name": "五教",
+     "dist_m": 46.3,
+     "x": 236.1,
+     "z": -37.7
+    }
+   ]
+  },
+  {
+   "id": "dorm-a",
+   "name": "1号学生公寓",
+   "eng": "RESIDENCE 01",
+   "x": -6.0,
+   "z": 359.0,
+   "w": 57.0,
+   "d": 15.0,
+   "h": 21.0,
+   "yaw": 0.0,
+   "kind": "Residence",
+   "mapped_osm": "relation/4603854",
+   "mapped_name": "学生宿舍1号楼",
+   "osm_x": -6.2,
+   "osm_z": 384.7,
+   "dx": -0.2,
+   "dz": 25.7,
+   "dist_m": 25.7,
+   "osm_area_m2": 2976.0,
+   "osm_rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "game_area_m2": 855.0,
+   "nearest": [
+    {
+     "osm": "relation/4603854",
+     "name": "学生宿舍1号楼",
+     "dist_m": 25.7,
+     "x": -6.2,
+     "z": 384.7
+    },
+    {
+     "osm": "relation/4603856",
+     "name": "学生宿舍3号楼",
+     "dist_m": 74.2,
+     "x": -79.8,
+     "z": 351.6
+    },
+    {
+     "osm": "way/330042403",
+     "name": null,
+     "dist_m": 99.9,
+     "x": -17.1,
+     "z": 259.7
+    }
+   ]
+  },
+  {
+   "id": "dorm-b",
+   "name": "2号学生公寓",
+   "eng": "RESIDENCE 02",
+   "x": -6.0,
+   "z": 507.0,
+   "w": 58.0,
+   "d": 15.0,
+   "h": 21.0,
+   "yaw": 0.0,
+   "kind": "Residence",
+   "mapped_osm": "relation/4603845",
+   "mapped_name": "学生宿舍2号楼",
+   "osm_x": -6.3,
+   "osm_z": 520.7,
+   "dx": -0.3,
+   "dz": 13.7,
+   "dist_m": 13.7,
+   "osm_area_m2": 2976.0,
+   "osm_rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "game_area_m2": 870.0,
+   "nearest": [
+    {
+     "osm": "relation/4603845",
+     "name": "学生宿舍2号楼",
+     "dist_m": 13.7,
+     "x": -6.3,
+     "z": 520.7
+    },
+    {
+     "osm": "relation/4603855",
+     "name": "学生宿舍4号楼",
+     "dist_m": 77.4,
+     "x": -79.8,
+     "z": 483.8
+    },
+    {
+     "osm": "way/325190009",
+     "name": "综合楼",
+     "dist_m": 95.9,
+     "x": 87.3,
+     "z": 485.0
+    }
+   ]
+  },
+  {
+   "id": "dorm-c",
+   "name": "3号学生公寓",
+   "eng": "RESIDENCE 03",
+   "x": -81.0,
+   "z": 338.0,
+   "w": 55.0,
+   "d": 15.0,
+   "h": 21.0,
+   "yaw": 0.0,
+   "kind": "Residence",
+   "mapped_osm": "relation/4603856",
+   "mapped_name": "学生宿舍3号楼",
+   "osm_x": -79.8,
+   "osm_z": 351.6,
+   "dx": 1.2,
+   "dz": 13.6,
+   "dist_m": 13.7,
+   "osm_area_m2": 2976.0,
+   "osm_rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "game_area_m2": 825.0,
+   "nearest": [
+    {
+     "osm": "relation/4603856",
+     "name": "学生宿舍3号楼",
+     "dist_m": 13.7,
+     "x": -79.8,
+     "z": 351.6
+    },
+    {
+     "osm": "relation/4603858",
+     "name": "学生宿舍5号楼",
+     "dist_m": 86.9,
+     "x": -150.3,
+     "z": 285.5
+    },
+    {
+     "osm": "relation/4603854",
+     "name": "学生宿舍1号楼",
+     "dist_m": 88.2,
+     "x": -6.2,
+     "z": 384.7
+    }
+   ]
+  },
+  {
+   "id": "dorm-d",
+   "name": "4号学生公寓",
+   "eng": "RESIDENCE 04",
+   "x": -81.0,
+   "z": 464.0,
+   "w": 55.0,
+   "d": 15.0,
+   "h": 21.0,
+   "yaw": 0.0,
+   "kind": "Residence",
+   "mapped_osm": "relation/4603855",
+   "mapped_name": "学生宿舍4号楼",
+   "osm_x": -79.8,
+   "osm_z": 483.8,
+   "dx": 1.2,
+   "dz": 19.8,
+   "dist_m": 19.8,
+   "osm_area_m2": 2976.0,
+   "osm_rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "game_area_m2": 825.0,
+   "nearest": [
+    {
+     "osm": "relation/4603855",
+     "name": "学生宿舍4号楼",
+     "dist_m": 19.8,
+     "x": -79.8,
+     "z": 483.8
+    },
+    {
+     "osm": "relation/4603857",
+     "name": "学生宿舍6号楼",
+     "dist_m": 74.2,
+     "x": -151.1,
+     "z": 439.6
+    },
+    {
+     "osm": "relation/4603845",
+     "name": "学生宿舍2号楼",
+     "dist_m": 93.8,
+     "x": -6.3,
+     "z": 520.7
+    }
+   ]
+  },
+  {
+   "id": "dorm-e",
+   "name": "5号学生公寓",
+   "eng": "RESIDENCE 05",
+   "x": -153.0,
+   "z": 274.0,
+   "w": 56.0,
+   "d": 15.0,
+   "h": 21.0,
+   "yaw": 0.0,
+   "kind": "Residence",
+   "mapped_osm": "relation/4603858",
+   "mapped_name": "学生宿舍5号楼",
+   "osm_x": -150.3,
+   "osm_z": 285.5,
+   "dx": 2.7,
+   "dz": 11.5,
+   "dist_m": 11.8,
+   "osm_area_m2": 2976.0,
+   "osm_rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "game_area_m2": 840.0,
+   "nearest": [
+    {
+     "osm": "relation/4603858",
+     "name": "学生宿舍5号楼",
+     "dist_m": 11.8,
+     "x": -150.3,
+     "z": 285.5
+    },
+    {
+     "osm": "relation/4603860",
+     "name": "学生宿舍7号楼",
+     "dist_m": 79.8,
+     "x": -223.2,
+     "z": 236.1
+    },
+    {
+     "osm": "relation/4603856",
+     "name": "学生宿舍3号楼",
+     "dist_m": 106.7,
+     "x": -79.8,
+     "z": 351.6
+    }
+   ]
+  },
+  {
+   "id": "north",
+   "name": "综合服务北楼 · 教工餐厅",
+   "eng": "FACULTY DINING",
+   "x": 74.0,
+   "z": 451.0,
+   "w": 48.0,
+   "d": 24.0,
+   "h": 12.0,
+   "yaw": 180.0,
+   "kind": "Dining",
+   "mapped_osm": null,
+   "mapped_name": null,
+   "nearest": [
+    {
+     "osm": "way/325194785",
+     "name": "教育超市",
+     "dist_m": 0.6,
+     "x": 74.5,
+     "z": 450.7
+    },
+    {
+     "osm": "way/325194786",
+     "name": "工大书店",
+     "dist_m": 30.4,
+     "x": 104.1,
+     "z": 455.1
+    },
+    {
+     "osm": "way/325190009",
+     "name": "综合楼",
+     "dist_m": 36.5,
+     "x": 87.3,
+     "z": 485.0
+    }
+   ]
+  },
+  {
+   "id": "cafe-five",
+   "name": "第五食堂",
+   "eng": "CANTEEN 05",
+   "x": -312.0,
+   "z": 361.0,
+   "w": 49.0,
+   "d": 22.0,
+   "h": 11.0,
+   "yaw": 180.0,
+   "kind": "Dining",
+   "mapped_osm": "way/325194789",
+   "mapped_name": "澡堂",
+   "osm_x": -313.4,
+   "osm_z": 360.4,
+   "dx": -1.4,
+   "dz": -0.6,
+   "dist_m": 1.5,
+   "osm_area_m2": 1134.8,
+   "osm_rect_m": {
+    "long": 51.6,
+    "short": 22.4,
+    "angle": -1.0
+   },
+   "game_area_m2": 1078.0,
+   "nearest": [
+    {
+     "osm": "way/325194789",
+     "name": "澡堂",
+     "dist_m": 1.5,
+     "x": -313.4,
+     "z": 360.4
+    },
+    {
+     "osm": "way/325194788",
+     "name": "食堂",
+     "dist_m": 50.8,
+     "x": -313.8,
+     "z": 310.2
+    },
+    {
+     "osm": "relation/4603859",
+     "name": "学生宿舍8号楼",
+     "dist_m": 89.2,
+     "x": -224.6,
+     "z": 379.0
+    }
+   ]
+  },
+  {
+   "id": "teach-4",
+   "name": "4号教学楼",
+   "eng": "TEACHING BUILDING 04",
+   "x": 111.0,
+   "z": -84.0,
+   "w": 80.0,
+   "d": 21.0,
+   "h": 17.7,
+   "yaw": 0.0,
+   "kind": "Lecture",
+   "mapped_osm": "way/324985468",
+   "mapped_name": "四教",
+   "osm_x": 111.6,
+   "osm_z": -84.1,
+   "dx": 0.6,
+   "dz": -0.1,
+   "dist_m": 0.6,
+   "osm_area_m2": 1606.0,
+   "osm_rect_m": {
+    "long": 79.5,
+    "short": 23.6,
+    "angle": -0.8
+   },
+   "game_area_m2": 1680.0,
+   "nearest": [
+    {
+     "osm": "way/324985468",
+     "name": "四教",
+     "dist_m": 0.6,
+     "x": 111.6,
+     "z": -84.1
+    },
+    {
+     "osm": "way/324985470",
+     "name": "二教",
+     "dist_m": 35.5,
+     "x": 115.7,
+     "z": -119.2
+    },
+    {
+     "osm": "way/324985466",
+     "name": "六教",
+     "dist_m": 47.4,
+     "x": 107.4,
+     "z": -36.7
+    }
+   ]
+  },
+  {
+   "id": "teach-5",
+   "name": "5号教学楼",
+   "eng": "TEACHING BUILDING 05",
+   "x": 240.0,
+   "z": -37.0,
+   "w": 84.0,
+   "d": 20.0,
+   "h": 17.7,
+   "yaw": 180.0,
+   "kind": "Lecture",
+   "mapped_osm": "way/324985467",
+   "mapped_name": "五教",
+   "osm_x": 236.1,
+   "osm_z": -37.7,
+   "dx": -3.9,
+   "dz": -0.7,
+   "dist_m": 4.0,
+   "osm_area_m2": 1460.8,
+   "osm_rect_m": {
+    "long": 85.9,
+    "short": 24.3,
+    "angle": 179.0
+   },
+   "game_area_m2": 1680.0,
+   "nearest": [
+    {
+     "osm": "way/324985467",
+     "name": "五教",
+     "dist_m": 4.0,
+     "x": 236.1,
+     "z": -37.7
+    },
+    {
+     "osm": "way/324985465",
+     "name": "七教",
+     "dist_m": 55.0,
+     "x": 239.8,
+     "z": 18.0
+    },
+    {
+     "osm": "way/324985469",
+     "name": "三教",
+     "dist_m": 55.1,
+     "x": 245.4,
+     "z": -91.8
+    }
+   ]
+  },
+  {
+   "id": "teach-6",
+   "name": "6号教学楼",
+   "eng": "TEACHING BUILDING 06",
+   "x": 105.0,
+   "z": -37.0,
+   "w": 88.0,
+   "d": 20.0,
+   "h": 17.7,
+   "yaw": 180.0,
+   "kind": "Lecture",
+   "mapped_osm": "way/324985466",
+   "mapped_name": "六教",
+   "osm_x": 107.4,
+   "osm_z": -36.7,
+   "dx": 2.4,
+   "dz": 0.3,
+   "dist_m": 2.4,
+   "osm_area_m2": 1174.4,
+   "osm_rect_m": {
+    "long": 87.5,
+    "short": 23.2,
+    "angle": 178.6
+   },
+   "game_area_m2": 1760.0,
+   "nearest": [
+    {
+     "osm": "way/324985466",
+     "name": "六教",
+     "dist_m": 2.4,
+     "x": 107.4,
+     "z": -36.7
+    },
+    {
+     "osm": "way/324985468",
+     "name": "四教",
+     "dist_m": 47.6,
+     "x": 111.6,
+     "z": -84.1
+    },
+    {
+     "osm": "way/324985464",
+     "name": "八教",
+     "dist_m": 57.0,
+     "x": 104.7,
+     "z": 20.0
+    }
+   ]
+  },
+  {
+   "id": "teach-7",
+   "name": "7号教学楼",
+   "eng": "TEACHING BUILDING 07",
+   "x": 240.0,
+   "z": 18.0,
+   "w": 84.0,
+   "d": 21.0,
+   "h": 17.7,
+   "yaw": 0.0,
+   "kind": "Lecture",
+   "mapped_osm": "way/324985465",
+   "mapped_name": "七教",
+   "osm_x": 239.8,
+   "osm_z": 18.0,
+   "dx": -0.2,
+   "dz": 0.0,
+   "dist_m": 0.2,
+   "osm_area_m2": 1930.0,
+   "osm_rect_m": {
+    "long": 87.0,
+    "short": 28.1,
+    "angle": -1.1
+   },
+   "game_area_m2": 1764.0,
+   "nearest": [
+    {
+     "osm": "way/324985465",
+     "name": "七教",
+     "dist_m": 0.2,
+     "x": 239.8,
+     "z": 18.0
+    },
+    {
+     "osm": "way/324750790",
+     "name": "九教",
+     "dist_m": 45.7,
+     "x": 232.2,
+     "z": 63.0
+    },
+    {
+     "osm": "way/324985467",
+     "name": "五教",
+     "dist_m": 55.8,
+     "x": 236.1,
+     "z": -37.7
+    }
+   ]
+  },
+  {
+   "id": "teach-8",
+   "name": "8号教学楼",
+   "eng": "TEACHING BUILDING 08",
+   "x": 104.0,
+   "z": 20.0,
+   "w": 88.0,
+   "d": 21.0,
+   "h": 17.7,
+   "yaw": 0.0,
+   "kind": "Lecture",
+   "mapped_osm": "way/324985464",
+   "mapped_name": "八教",
+   "osm_x": 104.7,
+   "osm_z": 20.0,
+   "dx": 0.7,
+   "dz": 0.0,
+   "dist_m": 0.7,
+   "osm_area_m2": 1841.0,
+   "osm_rect_m": {
+    "long": 89.2,
+    "short": 28.4,
+    "angle": 180.0
+   },
+   "game_area_m2": 1848.0,
+   "nearest": [
+    {
+     "osm": "way/324985464",
+     "name": "八教",
+     "dist_m": 0.7,
+     "x": 104.7,
+     "z": 20.0
+    },
+    {
+     "osm": "way/324750789",
+     "name": "十教",
+     "dist_m": 44.1,
+     "x": 118.7,
+     "z": 61.6
+    },
+    {
+     "osm": "way/324985466",
+     "name": "六教",
+     "dist_m": 56.8,
+     "x": 107.4,
+     "z": -36.7
+    }
+   ]
+  },
+  {
+   "id": "teach-9",
+   "name": "9号教学楼",
+   "eng": "TEACHING BUILDING 09",
+   "x": 232.0,
+   "z": 61.0,
+   "w": 84.0,
+   "d": 15.0,
+   "h": 17.7,
+   "yaw": 180.0,
+   "kind": "Lecture",
+   "mapped_osm": "way/324750790",
+   "mapped_name": "九教",
+   "osm_x": 232.2,
+   "osm_z": 63.0,
+   "dx": 0.2,
+   "dz": 2.0,
+   "dist_m": 2.0,
+   "osm_area_m2": 1342.3,
+   "osm_rect_m": {
+    "long": 85.6,
+    "short": 15.7,
+    "angle": -0.9
+   },
+   "game_area_m2": 1260.0,
+   "nearest": [
+    {
+     "osm": "way/324750790",
+     "name": "九教",
+     "dist_m": 2.0,
+     "x": 232.2,
+     "z": 63.0
+    },
+    {
+     "osm": "way/324750788",
+     "name": "十一教",
+     "dist_m": 38.4,
+     "x": 240.3,
+     "z": 98.5
+    },
+    {
+     "osm": "way/324985465",
+     "name": "七教",
+     "dist_m": 43.7,
+     "x": 239.8,
+     "z": 18.0
+    }
+   ]
+  },
+  {
+   "id": "teach-10",
+   "name": "10号教学楼",
+   "eng": "TEACHING BUILDING 10",
+   "x": 118.0,
+   "z": 61.0,
+   "w": 74.0,
+   "d": 15.0,
+   "h": 17.7,
+   "yaw": 180.0,
+   "kind": "Lecture",
+   "mapped_osm": "way/324750789",
+   "mapped_name": "十教",
+   "osm_x": 118.7,
+   "osm_z": 61.6,
+   "dx": 0.7,
+   "dz": 0.6,
+   "dist_m": 0.9,
+   "osm_area_m2": 1159.6,
+   "osm_rect_m": {
+    "long": 74.4,
+    "short": 15.8,
+    "angle": 179.9
+   },
+   "game_area_m2": 1110.0,
+   "nearest": [
+    {
+     "osm": "way/324750789",
+     "name": "十教",
+     "dist_m": 0.9,
+     "x": 118.7,
+     "z": 61.6
+    },
+    {
+     "osm": "way/324750787",
+     "name": "十二教",
+     "dist_m": 42.0,
+     "x": 94.8,
+     "z": 96.0
+    },
+    {
+     "osm": "way/324985464",
+     "name": "八教",
+     "dist_m": 43.1,
+     "x": 104.7,
+     "z": 20.0
+    }
+   ]
+  },
+  {
+   "id": "teach-11",
+   "name": "11号教学楼",
+   "eng": "TEACHING BUILDING 11",
+   "x": 235.0,
+   "z": 96.0,
+   "w": 90.0,
+   "d": 21.0,
+   "h": 17.7,
+   "yaw": 0.0,
+   "kind": "Lecture",
+   "mapped_osm": "way/324750788",
+   "mapped_name": "十一教",
+   "osm_x": 240.3,
+   "osm_z": 98.5,
+   "dx": 5.3,
+   "dz": 2.5,
+   "dist_m": 5.9,
+   "osm_area_m2": 1735.7,
+   "osm_rect_m": {
+    "long": 92.3,
+    "short": 39.3,
+    "angle": 179.1
+   },
+   "game_area_m2": 1890.0,
+   "nearest": [
+    {
+     "osm": "way/324750788",
+     "name": "十一教",
+     "dist_m": 5.9,
+     "x": 240.3,
+     "z": 98.5
+    },
+    {
+     "osm": "way/324750790",
+     "name": "九教",
+     "dist_m": 33.1,
+     "x": 232.2,
+     "z": 63.0
+    },
+    {
+     "osm": "way/324985465",
+     "name": "七教",
+     "dist_m": 78.1,
+     "x": 239.8,
+     "z": 18.0
+    }
+   ]
+  },
+  {
+   "id": "teach-12",
+   "name": "12号教学楼",
+   "eng": "TEACHING BUILDING 12",
+   "x": 101.0,
+   "z": 96.0,
+   "w": 99.0,
+   "d": 21.0,
+   "h": 17.7,
+   "yaw": 0.0,
+   "kind": "Lecture",
+   "mapped_osm": "way/324750787",
+   "mapped_name": "十二教",
+   "osm_x": 94.8,
+   "osm_z": 96.0,
+   "dx": -6.2,
+   "dz": 0.0,
+   "dist_m": 6.2,
+   "osm_area_m2": 1906.0,
+   "osm_rect_m": {
+    "long": 102.6,
+    "short": 39.8,
+    "angle": 179.8
+   },
+   "game_area_m2": 2079.0,
+   "nearest": [
+    {
+     "osm": "way/324750787",
+     "name": "十二教",
+     "dist_m": 6.2,
+     "x": 94.8,
+     "z": 96.0
+    },
+    {
+     "osm": "way/324750789",
+     "name": "十教",
+     "dist_m": 38.7,
+     "x": 118.7,
+     "z": 61.6
+    },
+    {
+     "osm": "way/324985464",
+     "name": "八教",
+     "dist_m": 76.1,
+     "x": 104.7,
+     "z": 20.0
+    }
+   ]
+  },
+  {
+   "id": "dorm-f",
+   "name": "6号学生公寓",
+   "eng": "RESIDENCE 06",
+   "x": -153.0,
+   "z": 415.0,
+   "w": 57.0,
+   "d": 15.0,
+   "h": 21.0,
+   "yaw": 0.0,
+   "kind": "Residence",
+   "mapped_osm": "relation/4603857",
+   "mapped_name": "学生宿舍6号楼",
+   "osm_x": -151.1,
+   "osm_z": 439.6,
+   "dx": 1.9,
+   "dz": 24.6,
+   "dist_m": 24.7,
+   "osm_area_m2": 2976.0,
+   "osm_rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "game_area_m2": 855.0,
+   "nearest": [
+    {
+     "osm": "relation/4603857",
+     "name": "学生宿舍6号楼",
+     "dist_m": 24.7,
+     "x": -151.1,
+     "z": 439.6
+    },
+    {
+     "osm": "relation/4603859",
+     "name": "学生宿舍8号楼",
+     "dist_m": 80.1,
+     "x": -224.6,
+     "z": 379.0
+    },
+    {
+     "osm": "relation/4603856",
+     "name": "学生宿舍3号楼",
+     "dist_m": 96.8,
+     "x": -79.8,
+     "z": 351.6
+    }
+   ]
+  },
+  {
+   "id": "dorm-g",
+   "name": "7号学生公寓",
+   "eng": "RESIDENCE 07",
+   "x": -226.0,
+   "z": 267.0,
+   "w": 55.0,
+   "d": 15.0,
+   "h": 21.0,
+   "yaw": 0.0,
+   "kind": "Residence",
+   "mapped_osm": "relation/4603860",
+   "mapped_name": "学生宿舍7号楼",
+   "osm_x": -223.2,
+   "osm_z": 236.1,
+   "dx": 2.8,
+   "dz": -30.9,
+   "dist_m": 31.0,
+   "osm_area_m2": 2976.0,
+   "osm_rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "game_area_m2": 825.0,
+   "nearest": [
+    {
+     "osm": "relation/4603860",
+     "name": "学生宿舍7号楼",
+     "dist_m": 31.0,
+     "x": -223.2,
+     "z": 236.1
+    },
+    {
+     "osm": "relation/4603858",
+     "name": "学生宿舍5号楼",
+     "dist_m": 77.9,
+     "x": -150.3,
+     "z": 285.5
+    },
+    {
+     "osm": "way/325194788",
+     "name": "食堂",
+     "dist_m": 97.9,
+     "x": -313.8,
+     "z": 310.2
+    }
+   ]
+  },
+  {
+   "id": "dorm-h",
+   "name": "8号学生公寓",
+   "eng": "RESIDENCE 08",
+   "x": -226.0,
+   "z": 365.0,
+   "w": 56.0,
+   "d": 15.0,
+   "h": 21.0,
+   "yaw": 0.0,
+   "kind": "Residence",
+   "mapped_osm": "relation/4603859",
+   "mapped_name": "学生宿舍8号楼",
+   "osm_x": -224.6,
+   "osm_z": 379.0,
+   "dx": 1.4,
+   "dz": 14.0,
+   "dist_m": 14.1,
+   "osm_area_m2": 3020.1,
+   "osm_rect_m": {
+    "long": 63.1,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "game_area_m2": 840.0,
+   "nearest": [
+    {
+     "osm": "relation/4603859",
+     "name": "学生宿舍8号楼",
+     "dist_m": 14.1,
+     "x": -224.6,
+     "z": 379.0
+    },
+    {
+     "osm": "way/325194789",
+     "name": "澡堂",
+     "dist_m": 87.5,
+     "x": -313.4,
+     "z": 360.4
+    },
+    {
+     "osm": "way/325194788",
+     "name": "食堂",
+     "dist_m": 103.5,
+     "x": -313.8,
+     "z": 310.2
+    }
+   ]
+  },
+  {
+   "id": "dorm-i",
+   "name": "9号学生公寓",
+   "eng": "RESIDENCE 09",
+   "x": -313.0,
+   "z": 222.0,
+   "w": 56.0,
+   "d": 15.0,
+   "h": 21.0,
+   "yaw": 0.0,
+   "kind": "Residence",
+   "mapped_osm": "relation/4603861",
+   "mapped_name": "学生宿舍9号楼",
+   "osm_x": -312.0,
+   "osm_z": 205.1,
+   "dx": 1.0,
+   "dz": -16.9,
+   "dist_m": 16.9,
+   "osm_area_m2": 2976.0,
+   "osm_rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "game_area_m2": 840.0,
+   "nearest": [
+    {
+     "osm": "relation/4603861",
+     "name": "学生宿舍9号楼",
+     "dist_m": 16.9,
+     "x": -312.0,
+     "z": 205.1
+    },
+    {
+     "osm": "relation/4603852",
+     "name": "学生宿舍11号楼",
+     "dist_m": 87.8,
+     "x": -388.0,
+     "z": 176.4
+    },
+    {
+     "osm": "way/325194788",
+     "name": "食堂",
+     "dist_m": 88.2,
+     "x": -313.8,
+     "z": 310.2
+    }
+   ]
+  },
+  {
+   "id": "dorm-j",
+   "name": "10号学生公寓",
+   "eng": "RESIDENCE 10",
+   "x": -390.0,
+   "z": 289.0,
+   "w": 55.0,
+   "d": 15.0,
+   "h": 21.0,
+   "yaw": 0.0,
+   "kind": "Residence",
+   "mapped_osm": "relation/4603851",
+   "mapped_name": "学生宿舍10号楼",
+   "osm_x": -388.4,
+   "osm_z": 287.1,
+   "dx": 1.6,
+   "dz": -1.9,
+   "dist_m": 2.5,
+   "osm_area_m2": 2976.0,
+   "osm_rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "game_area_m2": 825.0,
+   "nearest": [
+    {
+     "osm": "relation/4603851",
+     "name": "学生宿舍10号楼",
+     "dist_m": 2.5,
+     "x": -388.4,
+     "z": 287.1
+    },
+    {
+     "osm": "way/325194788",
+     "name": "食堂",
+     "dist_m": 79.1,
+     "x": -313.8,
+     "z": 310.2
+    },
+    {
+     "osm": "way/1545613793",
+     "name": null,
+     "dist_m": 100.7,
+     "x": -484.3,
+     "z": 324.3
+    }
+   ]
+  },
+  {
+   "id": "dorm-k",
+   "name": "11号学生公寓",
+   "eng": "RESIDENCE 11",
+   "x": -390.0,
+   "z": 208.0,
+   "w": 55.0,
+   "d": 15.0,
+   "h": 21.0,
+   "yaw": 0.0,
+   "kind": "Residence",
+   "mapped_osm": "relation/4603852",
+   "mapped_name": "学生宿舍11号楼",
+   "osm_x": -388.0,
+   "osm_z": 176.4,
+   "dx": 2.0,
+   "dz": -31.6,
+   "dist_m": 31.7,
+   "osm_area_m2": 2976.0,
+   "osm_rect_m": {
+    "long": 61.6,
+    "short": 60.2,
+    "angle": -89.7
+   },
+   "game_area_m2": 825.0,
+   "nearest": [
+    {
+     "osm": "relation/4603852",
+     "name": "学生宿舍11号楼",
+     "dist_m": 31.7,
+     "x": -388.0,
+     "z": 176.4
+    },
+    {
+     "osm": "relation/4603861",
+     "name": "学生宿舍9号楼",
+     "dist_m": 78.1,
+     "x": -312.0,
+     "z": 205.1
+    },
+    {
+     "osm": "relation/4603851",
+     "name": "学生宿舍10号楼",
+     "dist_m": 79.1,
+     "x": -388.4,
+     "z": 287.1
+    }
+   ]
+  },
+  {
+   "id": "dorm-l",
+   "name": "12号学生公寓",
+   "eng": "RESIDENCE 12",
+   "x": -486.0,
+   "z": 208.0,
+   "w": 62.0,
+   "d": 15.0,
+   "h": 21.0,
+   "yaw": 0.0,
+   "kind": "Residence",
+   "mapped_osm": "relation/4603853",
+   "mapped_name": "学生宿舍12号楼",
+   "osm_x": -483.0,
+   "osm_z": 234.8,
+   "dx": 3.0,
+   "dz": 26.8,
+   "dist_m": 27.0,
+   "osm_area_m2": 3234.1,
+   "osm_rect_m": {
+    "long": 65.4,
+    "short": 61.8,
+    "angle": 0.2
+   },
+   "game_area_m2": 930.0,
+   "nearest": [
+    {
+     "osm": "relation/4603853",
+     "name": "学生宿舍12号楼",
+     "dist_m": 27.0,
+     "x": -483.0,
+     "z": 234.8
+    },
+    {
+     "osm": "relation/4603852",
+     "name": "学生宿舍11号楼",
+     "dist_m": 103.0,
+     "x": -388.0,
+     "z": 176.4
+    },
+    {
+     "osm": "way/1545613793",
+     "name": null,
+     "dist_m": 116.3,
+     "x": -484.3,
+     "z": 324.3
+    }
+   ]
+  },
+  {
+   "id": "dorm-m",
+   "name": "13号学生公寓",
+   "eng": "RESIDENCE 13",
+   "x": -486.0,
+   "z": 301.0,
+   "w": 69.0,
+   "d": 23.0,
+   "h": 21.0,
+   "yaw": 0.0,
+   "kind": "Residence",
+   "mapped_osm": "way/1545613793",
+   "mapped_name": null,
+   "osm_x": -484.3,
+   "osm_z": 324.3,
+   "dx": 1.7,
+   "dz": 23.3,
+   "dist_m": 23.4,
+   "osm_area_m2": 3401.9,
+   "osm_rect_m": {
+    "long": 69.4,
+    "short": 69.0,
+    "angle": 179.4
+   },
+   "game_area_m2": 1587.0,
+   "nearest": [
+    {
+     "osm": "way/1545613793",
+     "name": null,
+     "dist_m": 23.4,
+     "x": -484.3,
+     "z": 324.3
+    },
+    {
+     "osm": "relation/4603853",
+     "name": "学生宿舍12号楼",
+     "dist_m": 66.3,
+     "x": -483.0,
+     "z": 234.8
+    },
+    {
+     "osm": "relation/4603851",
+     "name": "学生宿舍10号楼",
+     "dist_m": 98.6,
+     "x": -388.4,
+     "z": 287.1
+    }
+   ]
+  },
+  {
+   "id": "training",
+   "name": "综合服务南楼",
+   "eng": "SOUTH SERVICES",
+   "x": 93.0,
+   "z": 414.0,
+   "w": 75.0,
+   "d": 40.0,
+   "h": 14.0,
+   "yaw": 0.0,
+   "kind": "Reception",
+   "mapped_osm": null,
+   "mapped_name": null,
+   "nearest": [
+    {
+     "osm": "way/325194785",
+     "name": "教育超市",
+     "dist_m": 41.1,
+     "x": 74.5,
+     "z": 450.7
+    },
+    {
+     "osm": "way/325194786",
+     "name": "工大书店",
+     "dist_m": 42.6,
+     "x": 104.1,
+     "z": 455.1
+    },
+    {
+     "osm": "way/325190009",
+     "name": "综合楼",
+     "dist_m": 71.2,
+     "x": 87.3,
+     "z": 485.0
+    }
+   ]
+  }
+ ],
+ "layout_unmapped_named_osm": [
+  {
+   "osm": "way/324908686",
+   "type": "way",
+   "id": 324908686,
+   "name": "建艺馆",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 5222.7,
+   "lat": 31.7720944,
+   "lon": 117.1955716,
+   "x": -215.4,
+   "z": 68.3,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 85.4,
+    "short": 61.1,
+    "angle": 89.7
+   },
+   "tags": {
+    "building": "school",
+    "name": "建艺馆"
+   }
+  },
+  {
+   "osm": "way/325190009",
+   "type": "way",
+   "id": 325190009,
+   "name": "综合楼",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 11274.8,
+   "lat": 31.7758419,
+   "lon": 117.1987739,
+   "x": 87.3,
+   "z": 485.0,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 186.9,
+    "short": 84.9,
+    "angle": -90.8
+   },
+   "tags": {
+    "building": "yes",
+    "name": "综合楼"
+   }
+  },
+  {
+   "osm": "way/325191848",
+   "type": "way",
+   "id": 325191848,
+   "name": "体测中心",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 760.1,
+   "lat": 31.7746519,
+   "lon": 117.2031267,
+   "x": 498.8,
+   "z": 352.7,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 54.7,
+    "short": 13.9,
+    "angle": 179.5
+   },
+   "tags": {
+    "building": "yes",
+    "name": "体测中心"
+   }
+  },
+  {
+   "osm": "way/325191849",
+   "type": "way",
+   "id": 325191849,
+   "name": "合工大新区北门",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 179.5,
+   "lat": 31.7766979,
+   "lon": 117.1996766,
+   "x": 172.7,
+   "z": 580.2,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 51.2,
+    "short": 6.9,
+    "angle": -0.8
+   },
+   "tags": {
+    "building": "yes",
+    "name": "合工大新区北门"
+   }
+  },
+  {
+   "osm": "way/325194785",
+   "type": "way",
+   "id": 325194785,
+   "name": "教育超市",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 1044.5,
+   "lat": 31.7755333,
+   "lon": 117.1986383,
+   "x": 74.5,
+   "z": 450.7,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 48.8,
+    "short": 21.7,
+    "angle": -0.4
+   },
+   "tags": {
+    "building": "yes",
+    "name": "教育超市",
+    "shop": "supermarket"
+   }
+  },
+  {
+   "osm": "way/325194786",
+   "type": "way",
+   "id": 325194786,
+   "name": "工大书店",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 136.6,
+   "lat": 31.7755732,
+   "lon": 117.1989513,
+   "x": 104.1,
+   "z": 455.1,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 12.7,
+    "short": 10.8,
+    "angle": 89.9
+   },
+   "tags": {
+    "building": "yes",
+    "name": "工大书店",
+    "shop": "bookmaker"
+   }
+  },
+  {
+   "osm": "way/330042403",
+   "type": "way",
+   "id": 330042403,
+   "name": null,
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 549.5,
+   "lat": 31.7738152,
+   "lon": 117.1976694,
+   "x": -17.1,
+   "z": 259.7,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 67.2,
+    "short": 20.9,
+    "angle": 2.4
+   },
+   "tags": {
+    "building": "yes"
+   }
+  },
+  {
+   "osm": "way/330067524",
+   "type": "way",
+   "id": 330067524,
+   "name": "1号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 741.8,
+   "lat": 31.7721047,
+   "lon": 117.2017465,
+   "x": 368.3,
+   "z": 69.5,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 58.4,
+    "short": 12.9,
+    "angle": 0.1
+   },
+   "tags": {
+    "building": "school",
+    "name": "1号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067525",
+   "type": "way",
+   "id": 330067525,
+   "name": "1号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 195.6,
+   "lat": 31.7719642,
+   "lon": 117.2015492,
+   "x": 349.7,
+   "z": 53.8,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 18.4,
+    "short": 10.6,
+    "angle": 90.1
+   },
+   "tags": {
+    "building": "school",
+    "name": "1号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067526",
+   "type": "way",
+   "id": 330067526,
+   "name": "1号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 499.7,
+   "lat": 31.771827,
+   "lon": 117.2016672,
+   "x": 360.9,
+   "z": 38.6,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 41.3,
+    "short": 12.2,
+    "angle": -0.1
+   },
+   "tags": {
+    "building": "school",
+    "name": "1号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067527",
+   "type": "way",
+   "id": 330067527,
+   "name": "1号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 324.0,
+   "lat": 31.771939,
+   "lon": 117.201892,
+   "x": 382.1,
+   "z": 51.0,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 30.7,
+    "short": 20.5,
+    "angle": -90.8
+   },
+   "tags": {
+    "building": "school",
+    "name": "1号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067528",
+   "type": "way",
+   "id": 330067528,
+   "name": "1号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 162.5,
+   "lat": 31.7718474,
+   "lon": 117.2020198,
+   "x": 394.2,
+   "z": 40.8,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 12.9,
+    "short": 12.6,
+    "angle": 89.1
+   },
+   "tags": {
+    "building": "school",
+    "name": "1号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067529",
+   "type": "way",
+   "id": 330067529,
+   "name": "2号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 741.6,
+   "lat": 31.7726659,
+   "lon": 117.2017453,
+   "x": 368.2,
+   "z": 131.9,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 58.4,
+    "short": 12.9,
+    "angle": 0.1
+   },
+   "tags": {
+    "building": "school",
+    "name": "2号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067530",
+   "type": "way",
+   "id": 330067530,
+   "name": "2号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 195.7,
+   "lat": 31.7725255,
+   "lon": 117.201548,
+   "x": 349.6,
+   "z": 116.3,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 18.4,
+    "short": 10.7,
+    "angle": 90.1
+   },
+   "tags": {
+    "building": "school",
+    "name": "2号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067531",
+   "type": "way",
+   "id": 330067531,
+   "name": "2号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 499.9,
+   "lat": 31.7723883,
+   "lon": 117.201666,
+   "x": 360.7,
+   "z": 101.0,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 41.3,
+    "short": 12.2,
+    "angle": -0.1
+   },
+   "tags": {
+    "building": "school",
+    "name": "2号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067532",
+   "type": "way",
+   "id": 330067532,
+   "name": "2号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 323.9,
+   "lat": 31.7725002,
+   "lon": 117.2018908,
+   "x": 382.0,
+   "z": 113.4,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 30.7,
+    "short": 20.4,
+    "angle": 89.2
+   },
+   "tags": {
+    "building": "school",
+    "name": "2号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067533",
+   "type": "way",
+   "id": 330067533,
+   "name": "2号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 162.6,
+   "lat": 31.7724086,
+   "lon": 117.2020187,
+   "x": 394.1,
+   "z": 103.3,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 12.9,
+    "short": 12.6,
+    "angle": 89.1
+   },
+   "tags": {
+    "building": "school",
+    "name": "2号实验楼"
+   }
+  },
+  {
+   "osm": "way/330067534",
+   "type": "way",
+   "id": 330067534,
+   "name": "5号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 1981.6,
+   "lat": 31.7735964,
+   "lon": 117.2028216,
+   "x": 470.0,
+   "z": 235.3,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 83.4,
+    "short": 24.0,
+    "angle": 180.0
+   },
+   "tags": {
+    "building": "school",
+    "name": "5号实验楼"
+   }
+  },
+  {
+   "osm": "way/330239627",
+   "type": "way",
+   "id": 330239627,
+   "name": null,
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 2404.6,
+   "lat": 31.7730357,
+   "lon": 117.1996198,
+   "x": 167.3,
+   "z": 173.0,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 113.3,
+    "short": 21.2,
+    "angle": 179.8
+   },
+   "tags": {
+    "building": "yes"
+   }
+  },
+  {
+   "osm": "way/330239628",
+   "type": "way",
+   "id": 330239628,
+   "name": "双子楼西楼",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 1252.9,
+   "lat": 31.773467,
+   "lon": 117.1992665,
+   "x": 133.9,
+   "z": 221.0,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 39.6,
+    "short": 31.7,
+    "angle": -1.0
+   },
+   "tags": {
+    "building": "yes",
+    "name": "双子楼西楼"
+   }
+  },
+  {
+   "osm": "way/330239629",
+   "type": "way",
+   "id": 330239629,
+   "name": null,
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 1083.8,
+   "lat": 31.7734614,
+   "lon": 117.1999932,
+   "x": 202.6,
+   "z": 220.3,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 34.0,
+    "short": 31.9,
+    "angle": -1.4
+   },
+   "tags": {
+    "building": "yes"
+   }
+  },
+  {
+   "osm": "way/931362734",
+   "type": "way",
+   "id": 931362734,
+   "name": null,
+   "name_en": null,
+   "building": "grandstand",
+   "levels": null,
+   "height": null,
+   "area_m2": 1023.9,
+   "lat": 31.7758349,
+   "lon": 117.2001804,
+   "x": 220.3,
+   "z": 484.2,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 43.4,
+    "short": 24.2,
+    "angle": 89.6
+   },
+   "tags": {
+    "building": "grandstand"
+   }
+  },
+  {
+   "osm": "way/931362741",
+   "type": "way",
+   "id": 931362741,
+   "name": null,
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 265.3,
+   "lat": 31.7745099,
+   "lon": 117.2035281,
+   "x": 536.8,
+   "z": 336.9,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 22.4,
+    "short": 14.0,
+    "angle": 88.3
+   },
+   "tags": {
+    "building": "yes"
+   }
+  },
+  {
+   "osm": "way/1487843459",
+   "type": "way",
+   "id": 1487843459,
+   "name": "食品与生物工程学院",
+   "name_en": null,
+   "building": "college",
+   "levels": null,
+   "height": null,
+   "area_m2": 2004.6,
+   "lat": 31.7709657,
+   "lon": 117.2017695,
+   "x": 370.5,
+   "z": -57.2,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 61.0,
+    "short": 34.9,
+    "angle": 179.6
+   },
+   "tags": {
+    "building": "college",
+    "name": "食品与生物工程学院"
+   }
+  },
+  {
+   "osm": "way/1488748974",
+   "type": "way",
+   "id": 1488748974,
+   "name": null,
+   "name_en": null,
+   "building": "college",
+   "levels": null,
+   "height": null,
+   "area_m2": 5104.1,
+   "lat": 31.769655,
+   "lon": 117.2008259,
+   "x": 281.3,
+   "z": -202.9,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 148.7,
+    "short": 51.9,
+    "angle": 58.4
+   },
+   "tags": {
+    "building": "college"
+   }
+  },
+  {
+   "osm": "way/1488748975",
+   "type": "way",
+   "id": 1488748975,
+   "name": null,
+   "name_en": null,
+   "building": "college",
+   "levels": null,
+   "height": null,
+   "area_m2": 1444.5,
+   "lat": 31.770451,
+   "lon": 117.2013425,
+   "x": 330.2,
+   "z": -114.4,
+   "inside_campus": true,
+   "in_old_extract": true,
+   "rect_m": {
+    "long": 53.5,
+    "short": 27.7,
+    "angle": 179.0
+   },
+   "tags": {
+    "building": "college"
+   }
+  },
+  {
+   "osm": "relation/4625668",
+   "type": "relation",
+   "id": 4625668,
+   "name": "4号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 2159.7,
+   "lat": 31.773622,
+   "lon": 117.2016838,
+   "x": 362.4,
+   "z": 238.2,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 68.2,
+    "short": 43.3,
+    "angle": 179.6
+   },
+   "tags": {
+    "building": "school",
+    "name": "4号实验楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/4625669",
+   "type": "relation",
+   "id": 4625669,
+   "name": "3号实验楼",
+   "name_en": null,
+   "building": "school",
+   "levels": null,
+   "height": null,
+   "area_m2": 1724.8,
+   "lat": 31.7730565,
+   "lon": 117.2017038,
+   "x": 364.3,
+   "z": 175.3,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 58.8,
+    "short": 40.2,
+    "angle": 179.5
+   },
+   "tags": {
+    "building": "school",
+    "name": "3号实验楼",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "osm": "relation/20701545",
+   "type": "relation",
+   "id": 20701545,
+   "name": "合工大新区南门",
+   "name_en": null,
+   "building": "yes",
+   "levels": null,
+   "height": null,
+   "area_m2": 669.9,
+   "lat": 31.7677903,
+   "lon": 117.1992257,
+   "x": 130.0,
+   "z": -410.3,
+   "inside_campus": true,
+   "in_old_extract": false,
+   "rect_m": {
+    "long": 51.2,
+    "short": 13.1,
+    "angle": 44.5
+   },
+   "tags": {
+    "building": "yes",
+    "layer": "-1",
+    "name": "合工大新区南门",
+    "type": "multipolygon"
+   }
+  }
+ ],
+ "gates": [
+  {
+   "osm": "node/3315846975",
+   "x": 180.7,
+   "z": 580.6,
+   "in_old": true,
+   "tags": {
+    "barrier": "gate"
+   }
+  },
+  {
+   "osm": "node/3315846976",
+   "x": 162.2,
+   "z": 580.7,
+   "in_old": true,
+   "tags": {
+    "barrier": "gate"
+   }
+  },
+  {
+   "osm": "node/3358975564",
+   "x": -570.1,
+   "z": -2.8,
+   "in_old": true,
+   "tags": {
+    "barrier": "gate",
+    "name": "西门"
+   }
+  },
+  {
+   "osm": "way/329071401",
+   "x": -568.7,
+   "z": -2.1,
+   "in_old": false,
+   "tags": {
+    "barrier": "gate"
+   }
+  }
+ ]
+}

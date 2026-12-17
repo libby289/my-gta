@@ -7,7 +7,9 @@
 | [Wikimedia Commons 合肥工业大学照片](https://commons.wikimedia.org/wiki/Category:Hefei_University_of_Technology) | 历史校园外观参考，包括校门、湖畔建筑和风雨操场。使用照片中的形体、比例和配色信息，模型的贴图在项目中制作。 |
 | [OpenStreetMap 校区边界](https://www.openstreetmap.org/relation/20701543)、[励人湖](https://www.openstreetmap.org/relation/1319910) | 边界、湖岸、湖心岛、建筑轮廓、步道、桥和运动场位置 |
 
-## OSM 数据与复现
+## OSM 数据与早期场地复现
+
+**0.10.0 的地表和路网请使用 [Survey 生成流程](../Survey/README.md)。** 下方旧脚本会覆盖新版 `CampusOsmShoreline.cs`。
 
 `osm_feicui_reference.geojson` 保留经纬度和 OSM 要素 ID、版本号。`FeicuiTerrain.blend` 中的地理参考集合以 `117.19785°E, 31.77148°N` 为局部原点。原始查询范围按西、南、东、北排列为 `117.1915,31.7610,117.2115,31.7795`。湖外环为 way `87494667`，岛为 way `89416274`。图书馆、科教楼和东风广场分别可查 way `324750777`、`324750786` 和 `324750784`。
 
@@ -19,6 +21,6 @@
 python Art/Rebuild/Site/fit_site.py <OSM_XML_PATH>
 ```
 
-## 游戏中的取舍
+## 早期版本的取舍
 
 `game_site.json` 和 `CampusOsmShoreline.cs` 将湖岸拟合到本作的桥、步道、地标和任务点。建筑沿用可进入的游戏坐标与尺寸。地标采用照片可见的特征，照片覆盖较少的立面、屋顶、室内平面和装饰按校园风格补绘。游戏内可用的布局具有游玩所需的比例调整。

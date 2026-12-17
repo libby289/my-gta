@@ -38,6 +38,7 @@ namespace FeicuiCampus
             if (!waterParent || materials == null || waterParent.GetComponentInChildren<CampusWater>(true)) return;
 
             var lake = CampusGeometry.Child(waterParent, "Liren Lake · surface effects").AddComponent<CampusWater>();
+            lake.gameObject.layer = 4;
             if (materials.Water && materials.Water.HasProperty(RippleCount))
             {
                 lake._surface = materials.Water;
@@ -150,6 +151,7 @@ namespace FeicuiCampus
             _sprayMaterial.SetFloat("_LakeZWrite", 0);
 
             var emitter = CampusGeometry.Child(transform, "Pooled lake droplets");
+            emitter.layer = gameObject.layer;
             _spray = emitter.AddComponent<ParticleSystem>();
             _spray.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
 

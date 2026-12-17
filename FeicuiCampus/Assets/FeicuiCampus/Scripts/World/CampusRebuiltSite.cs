@@ -39,6 +39,7 @@ namespace FeicuiCampus
             land.AddComponent<MeshCollider>().sharedMesh = terrainFilter.sharedMesh;
 
             GameObject lake = Spawn(water, parent, Vector3.zero, 0f, false);
+            lake.layer = 4; // Water layer, excluded from the reflection camera.
             var lakeRenderer = lake.GetComponent<MeshRenderer>();
             lakeRenderer.sharedMaterial = materials.Water;
             lakeRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;

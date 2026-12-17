@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 
 namespace FeicuiCampus
 {
@@ -16,24 +15,24 @@ namespace FeicuiCampus
 
         public CampusMaterials()
         {
-            Grass = Solid("Grass · reed green", "697858");
-            GrassShade = Solid("Grass · deep moss", "596D4D");
+            Grass = Solid("Grass · reed green", "697858", .13f);
+            GrassShade = Solid("Grass · deep moss", "596D4D", .12f);
             Shore = Solid("Lake edge · reed silt", "7C8264");
             Path = Solid("Walkway · warm blue limestone", "9D9F96", .18f);
-            Paving = Solid("Paving · shell stone", "BCC2B3", .26f);
+            Paving = Solid("Paving · shell stone", "BCC2B3", .31f);
             Asphalt = Solid("Drive surface · blue graphite", "36474E", .16f);
-            Curbs = Solid("Curb · granite", "8F9B99", .21f);
+            Curbs = Solid("Curb · granite", "8F9B99", .30f);
             White = Solid("Stripe · ivory", "E4E2CE", .26f);
             Amber = Solid("Stripe · golden ochre", "D3A755");
             Ink = Solid("Signage · ink", "1F3542", .28f);
-            Metal = Solid("Anodized steel", "315262", .52f, .33f);
-            Glass = Solid("Glazing · petrol", "284A5E", .71f, .24f);
-            BrightGlass = Solid("Glazing · pale jade", "6F9FA5", .7f, .13f);
-            Wood = Solid("Cedar", "8A613E", .30f);
+            Metal = Solid("Anodized steel", "385869", .56f, .56f);
+            Glass = Solid("Glazing · petrol", "284A5E", .78f, .18f);
+            BrightGlass = Solid("Glazing · pale jade", "6F9FA5", .75f, .09f);
+            Wood = Solid("Cedar", "8A613E", .26f);
             WoodDark = Solid("Walnut", "634B38", .33f);
             Brick = Solid("Warm brick", "A57863", .26f);
             Limestone = Solid("Cream limestone", "D1C6AE", .30f);
-            Plaster = Solid("Ivory plaster", "D5CEBA", .29f);
+            Plaster = Solid("Ivory plaster", "D5CEBA", .17f);
             Jade = Solid("Campus jade", "28685D", .34f);
             Orange = Solid("Terracotta", "AE6956", .28f);
             DarkTrim = Solid("Window frame · blue charcoal", "34464E", .43f, .20f);
@@ -41,7 +40,7 @@ namespace FeicuiCampus
             LeafLight = Solid("Camphor leaves · sun", "82934F", .24f);
             LeafDark = Solid("Camphor leaves · shadow", "395447", .20f);
             Trunk = Solid("Camphor bark", "675845", .15f);
-            Floorwood = Solid("Oiled oak", "AD8662", .32f);
+            Floorwood = Solid("Oiled oak", "AD8662", .4f);
             Carpet = Solid("Woven carpet · blue green", "4F7374", .12f);
             Sport = Solid("Indoor sports floor", "4E867A", .43f);
             CourtRed = Solid("Track · terracotta", "A76D62", .16f);
@@ -55,22 +54,23 @@ namespace FeicuiCampus
 
             Shader lakeShader = Resources.Load<Shader>("LakeWater");
             if (!lakeShader) lakeShader = Shader.Find("FeicuiCampus/LakeWater");
+            if (!lakeShader) Debug.LogError("LakeWater shader missing. Liren Lake will use a flat Lit surface.");
             Water = lakeShader ? new Material(lakeShader) { name = "Liren Lake · current and reflection" } : Solid("Lake · teal", "397D80", .83f, .28f);
 
             Map(Asphalt, "Asphalt", 3.8f, "C0C5CB", .72f);
-            Map(Grass, "Grass", 5.3f, "87C285", .43f);
-            Map(GrassShade, "Grass", 4.4f, "6FAD78", .43f);
-            Map(Brick, "Brick", 2.7f, "D1C0B4", 1.0f);
+            Map(Grass, "Grass", 4.6f, "92BD83", .52f);
+            Map(GrassShade, "Grass", 3.9f, "769E72", .46f);
+            Map(Brick, "Brick", 2.7f, "D1C0B4", .79f);
             Map(Orange, "Brick", 2.7f, "CEAD9F", .75f);
             Map(Path, "Paving", 3.0f, "B5B9B2", .78f);
             Map(Paving, "Paving", 3.0f, "D9DCD4", .71f);
             Map(Curbs, "Paving", 2.6f, "A0A8AA", .64f);
             Map(Wood, "Wood", 3.1f, "B2A39A", .78f);
             Map(WoodDark, "Wood", 3.1f, "78716A", .62f);
-            Map(Floorwood, "Wood", 3.4f, "DBCBBA", .61f);
+            Map(Floorwood, "Wood", 2.8f, "DBCBBA", .55f);
             Map(Trunk, "Bark", 1.75f, "A09A83", .90f);
-            Map(Limestone, "Plaster", 1.75f, "E4D3BE", .64f);
-            Map(Plaster, "Plaster", 1.5f, "DFD6C3", .72f);
+            Map(Limestone, "Plaster", 1.75f, "E4D3BE", .59f);
+            Map(Plaster, "Plaster", 1.5f, "DFD6C3", .37f);
         }
 
         private static void Map(Material material, string asset, float tileMeters, string tint, float bump)
@@ -89,6 +89,7 @@ namespace FeicuiCampus
                 material.EnableKeyword("_NORMALMAP");
             }
         }
+
         public Material Solid(string name, string hex, float smoothness = .22f, float metallic = 0)
         {
             if (_palettes.TryGetValue(name, out var existing)) return existing;
@@ -126,8 +127,8 @@ namespace FeicuiCampus
         private readonly Light _sun;
         private readonly Material _sky, _water, _lamp;
         private readonly bool _panoramic;
-        private readonly ColorAdjustments _grade;
-        private readonly Bloom _bloom;
+        private readonly CampusRuntimeVisualQuality _quality;
+
         public int Period { get; private set; }
         public string TimeLabel => Period == 0 ? "17:26" : Period == 1 ? "18:54" : "20:15";
 
@@ -135,67 +136,46 @@ namespace FeicuiCampus
         {
             _water = water;
             _lamp = lamp;
-            var sun = CampusGeometry.Child(parent, "Campus sunlight");
-            _sun = sun.AddComponent<Light>();
+            var rig = CampusGeometry.Child(parent, "Campus sunlight and color grading");
+            _sun = rig.AddComponent<Light>();
             _sun.type = LightType.Directional;
             _sun.shadows = LightShadows.Soft;
-            _sun.shadowStrength = .78f;
-            _sun.shadowNormalBias = .26f;
-            _sun.shadowBias = .09f;
+            _sun.shadowNormalBias = .36f;
+            _sun.shadowBias = .12f;
             RenderSettings.sun = _sun;
 
             var panorama = Resources.Load<Texture2D>("Surfaces/CampusClouds");
-            var panoramicMaterial = Resources.Load<Material>("FeicuiSkyPanorama");
-            var panoramicShader = panoramicMaterial ? panoramicMaterial.shader : Shader.Find("Skybox/Panoramic");
-            if (panorama && panoramicShader)
+            var skyShader = Resources.Load<Shader>("CampusSky");
+            _panoramic = panorama && skyShader && skyShader.isSupported;
+            if (_panoramic)
             {
-                _panoramic = true;
-                _sky = new Material(panoramicShader) { name = "Feicui Campus · sky panorama" };
-                _sky.SetTexture("_MainTex", panorama);
-                _sky.SetFloat("_Rotation", 138f);
+                _sky = new Material(skyShader) { name = "Campus · clouds and aerial perspective" };
+                _sky.SetTexture("_Clouds", panorama);
             }
             else
             {
-                var skyTemplate = Resources.Load<Material>("FeicuiSky");
-                var skyShader = skyTemplate ? skyTemplate.shader : Shader.Find("Skybox/Procedural");
-                if (skyShader)
+                Debug.LogError("CampusSky shader or CampusClouds panorama missing or unsupported. Using procedural sky.");
+                var template = Resources.Load<Material>("FeicuiSky");
+                var procedural = template ? template.shader : Shader.Find("Skybox/Procedural");
+                if (procedural)
                 {
-                    _sky = new Material(skyShader) { name = "Feicui Campus · procedural sky" };
-                    _sky.SetFloat("_SunSize", .039f);
-                    _sky.SetFloat("_SunSizeConvergence", 8);
+                    _sky = new Material(procedural) { name = "Campus · procedural sky" };
+                    _sky.SetFloat("_SunSize", .036f);
+                    _sky.SetFloat("_SunSizeConvergence", 8f);
                     _sky.SetFloat("_AtmosphereThickness", .95f);
                     _sky.SetColor("_GroundColor", CampusMaterials.Paint("77868D"));
                 }
             }
-            if (_sky) RenderSettings.skybox = _sky;
+
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogStartDistance = 72f;
-            RenderSettings.fogEndDistance = 740f;
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
-            RenderSettings.reflectionIntensity = .86f;
             camera.clearFlags = CameraClearFlags.Skybox;
-            camera.farClipPlane = 1450;
+            camera.farClipPlane = 1450f;
             camera.nearClipPlane = .09f;
-            var data = camera.GetUniversalAdditionalCameraData();
-            data.renderPostProcessing = true;
-            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
-            data.antialiasingQuality = AntialiasingQuality.High;
-            var volume = CampusGeometry.Child(parent, "Campus color grading").AddComponent<Volume>();
-            volume.isGlobal = true;
-            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
-            profile.name = "Feicui Campus · warm highlights, neutral surfaces";
-            profile.Add<Tonemapping>(true).mode.value = TonemappingMode.ACES;
-            _grade = profile.Add<ColorAdjustments>(true);
-            _grade.contrast.value = 6;
-            _grade.saturation.value = -4;
-            _bloom = profile.Add<Bloom>(true);
-            _bloom.threshold.value = 1.18f;
-            var vignette = profile.Add<Vignette>(true);
-            vignette.intensity.value = .11f;
-            vignette.smoothness.value = .29f;
-            volume.sharedProfile = profile;
+            _quality = rig.AddComponent<CampusRuntimeVisualQuality>();
+            _quality.Initialize(camera, _sun, _sky);
             SetPeriod(0);
         }
 
@@ -204,29 +184,51 @@ namespace FeicuiCampus
         private void SetPeriod(int period)
         {
             Period = period;
-            bool evening = period == 1;
-            bool night = period == 2;
-            _sun.transform.rotation = Quaternion.Euler(night ? 36 : evening ? 12 : 25, -48, 0);
-            _sun.color = CampusMaterials.Paint(night ? "A1C7EE" : evening ? "F9B78C" : "FFDABD");
-            _sun.intensity = night ? .25f : evening ? .94f : 1.85f;
-            RenderSettings.ambientSkyColor = CampusMaterials.Paint(night ? "6F8AA9" : evening ? "8D9FBB" : "B3C7E3");
-            RenderSettings.ambientEquatorColor = CampusMaterials.Paint(night ? "42617A" : evening ? "70829B" : "819FAF");
-            RenderSettings.ambientGroundColor = CampusMaterials.Paint(night ? "333F50" : evening ? "526276" : "75867B");
-            RenderSettings.fogColor = CampusMaterials.Paint(night ? "223650" : evening ? "697C9B" : "A3B8C3");
-            if (_sky)
+            // Each row follows the same order as the clock: afternoon, blue hour, night.
+            float Value(float day, float dusk, float night) => period == 0 ? day : period == 1 ? dusk : night;
+            Color Tint(string day, string dusk, string night) =>
+                CampusMaterials.Paint(period == 0 ? day : period == 1 ? dusk : night);
+
+            _sun.transform.rotation = Quaternion.Euler(Value(29f, 10f, 35f), Value(64f, 83f, -112f), 0);
+            _sun.color = Tint("FFF0D9", "FFBB88", "B5D0FF");
+            _sun.intensity = Value(1.68f, .98f, .21f);
+            _sun.shadowStrength = Value(.87f, .81f, .56f);
+            RenderSettings.ambientSkyColor = Tint("ADC5E2", "91A4CB", "6985A9");
+            RenderSettings.ambientEquatorColor = Tint("859BA9", "797F98", "445B77");
+            RenderSettings.ambientGroundColor = Tint("707C6C", "5D595D", "303B49");
+            RenderSettings.reflectionIntensity = Value(.84f, .72f, .59f);
+
+            // Keep the foreground clear. Bring successive shorelines into the horizon sooner at dusk.
+            Color horizon = Tint("A6BCC9", "968D9D", "273B56");
+            RenderSettings.fogColor = horizon;
+            RenderSettings.fogStartDistance = Value(58f, 39f, 28f);
+            RenderSettings.fogEndDistance = Value(1060f, 825f, 660f);
+            if (_panoramic)
             {
-                _sky.SetFloat("_Exposure", _panoramic ? (night ? .17f : evening ? .32f : .78f) : (night ? .20f : evening ? .49f : 1.04f));
-                _sky.SetColor(_panoramic ? "_Tint" : "_SkyTint", CampusMaterials.Paint(_panoramic
-                    ? (night ? "5A7DAC" : evening ? "8C92AD" : "858585")
-                    : (night ? "526A8F" : evening ? "8C9FBF" : "B6CCD9")));
+                _sky.SetColor("_Horizon", horizon);
+                _sky.SetColor("_CloudTint", Tint("FFF9F5", "A4C2EE", "809EDD"));
+                _sky.SetFloat("_Exposure", Value(1.04f, .46f, .087f));
+                _sky.SetVector("_LightDirection", -_sun.transform.forward);
+                _sky.SetColor("_LightTint", Tint("FFF1D6", "FFBD7A", "CBDEFF"));
+                _sky.SetFloat("_Halo", Value(.54f, .86f, .046f));
+                _sky.SetFloat("_Disc", Value(8f, 4.6f, 1.85f));
             }
-            if (_water.HasProperty("_ReflectedSky")) _water.SetColor("_ReflectedSky", CampusMaterials.Paint(night ? "344D70" : evening ? "6C8CA9" : "879E9D"));
-            if (_water.HasProperty("_DeepColor")) _water.SetColor("_DeepColor", CampusMaterials.Paint(night ? "14303F" : evening ? "2A5261" : "365950"));
-            _lamp.SetColor("_EmissionColor", CampusMaterials.Paint("FFDAA4") * (night ? 2.8f : evening ? 1.65f : .68f));
-            _grade.postExposure.value = night ? .17f : .00f;
-            _bloom.intensity.value = night ? .43f : evening ? .36f : .18f;
+            else if (_sky)
+            {
+                _sky.SetFloat("_Exposure", Value(1.04f, .49f, .20f));
+                _sky.SetColor("_SkyTint", Tint("B6CCD9", "8C9FBF", "526A8F"));
+            }
+
+            if (_water.HasProperty("_LakeReflectionAmount"))
+            {
+                _water.SetColor("_ReflectedSky", Tint("8FAFB9", "818BA8", "304869"));
+                _water.SetColor("_DeepColor", Tint("315951", "254453", "102636"));
+                _water.SetColor("_ShallowColor", Tint("597956", "3F5D50", "203E43"));
+                _water.SetColor("_SunTint", Tint("FFF1CB", "FFD296", "CDE6FF"));
+            }
+            _lamp.SetColor("_EmissionColor", Tint("FFE6BE", "FFDBAD", "FFD598").linear * Value(.22f, 1.68f, 3.05f));
+            _quality.SetPeriod(period);
             DynamicGI.UpdateEnvironment();
         }
     }
 }
-

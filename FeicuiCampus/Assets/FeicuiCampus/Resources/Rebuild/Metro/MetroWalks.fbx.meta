@@ -1,0 +1,56 @@
+fileFormatVersion: 2
+guid: 9f28d746b2035f468fbef8e383d44d44
+ModelImporter:
+  serializedVersion: 24600
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MetroAlloy
+    second: {fileID: 2100000, guid: 4cfdf4d4c0ab5aa2aaa23e69abc00b7d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MetroStone
+    second: {fileID: 2100000, guid: bbb376bd159a5aee91821f0b093f89a0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RoadSetts
+    second: {fileID: 2100000, guid: 746140e66cd45e9294645207bdf561d2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RoadWalkSlabs
+    second: {fileID: 2100000, guid: fae97c3e30c45701bf9d890d47512bbf, type: 2}
+  materials:
+    materialImportMode: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    isReadable: 0
+  meshes:
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    importBlendShapes: 0
+    importCameras: 0
+    importLights: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 1
+    preserveHierarchy: 0
+    generateMeshLods: 0
+    importVertexColors: 0
+    generateSecondaryUV: 0
+    useFileScale: 1
+  tangentSpace:
+    normalImportMode: 0
+    tangentImportMode: 3
+  importAnimation: 0
+  animationType: 0
+  avatarSetup: 0

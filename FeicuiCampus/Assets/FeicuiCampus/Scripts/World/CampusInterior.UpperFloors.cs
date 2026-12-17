@@ -7,9 +7,24 @@ namespace FeicuiCampus
         private static void BuildUpperFloor(Transform root, CampusBuilding building, CampusMaterials m, int floor)
         {
             var b = new CampusMeshBatch(root);
-            RoomEnvelope(root, b, m, building.Kind);
-            CeilingFinish(root, building.Kind, workshop: floor > 2);
+            bool libraryAnnex = building.Id == "library" && floor >= 4;
+            bool noWindows = libraryAnnex || building.Id == "training" && floor == 3;
+            RoomEnvelope(root, b, m, building.Kind, sideWindows: !noWindows);
             StairEntry(root, b, m, floor);
+            if (libraryAnnex || building.Id == "dorm-m")
+            {
+                if (libraryAnnex) LibraryAnnex(root, b, m, floor);
+                else ResidenceThirteen(root, b, m, floor);
+                b.Flush($"F{floor} · {building.Name}");
+                return;
+            }
+            if (IsServiceBuilding(building.Id))
+            {
+                ServiceFloor(root, b, building, m, floor);
+                b.Flush($"F{floor} · {building.Name}");
+                return;
+            }
+            CeilingFinish(root, building.Kind, workshop: floor > 2);
 
             // The front cross-aisle (at the stair door's Z) and the central aisle link all the room layouts.
             Material deck = m.Floorwood;
@@ -45,7 +60,7 @@ namespace FeicuiCampus
                     break;
                 case CampusBuildingKind.Dining:
                     accent = m.Orange;
-                    title = building.Id == "west-cafe" ? "第二食堂 · 二楼" : building.Name;
+                    title = building.Name;
                     DiningUpper(root, b, m);
                     break;
                 case CampusBuildingKind.Sport:
@@ -76,7 +91,7 @@ namespace FeicuiCampus
                     float z = row * 5.25f;
                     CeilingFixture(root, b, m, new Vector3(x, 4.475f, z), 3.12f, .33f);
                 }
-                PointLight(root, new Vector3(x, 3.62f, .35f), 9.8f, 12.5f, "FFF1DD");
+                PointLight(root, new Vector3(x, 3.62f, .35f), 9.8f, 12.5f, "FFF1DD", spotShadow: side < 0);
             }
             b.Flush($"F{floor} · {title}");
         }

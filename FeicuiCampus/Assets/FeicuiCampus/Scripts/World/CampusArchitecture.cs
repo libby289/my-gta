@@ -101,7 +101,7 @@ namespace FeicuiCampus
 
             float entryWidth = data.Kind == CampusBuildingKind.Library ? 11.5f : Mathf.Min(7.8f, floorWidth * .36f);
             float vestibule = data.Kind == CampusBuildingKind.Library ? 4.0f : 3.05f;
-            BuildFacadeApproach(root, batch, m, frontZ, vestibuleBack, entryWidth + 5.6f);
+            BuildFacadeApproach(root, batch, m, frontZ, vestibuleBack, entryWidth + 5.6f, data.Id == "dorm-m" ? 3.8f : 7.3f);
             for (int i = -2; i <= 2; ++i)
                 batch.Box(m.Curbs, new Vector3(i * (entryWidth + 5.4f) / 5f, .126f, frontZ - 3.45f), new Vector3(.025f, .012f, 7.55f));
 
@@ -175,14 +175,57 @@ namespace FeicuiCampus
             float masonryBack = vestibuleBack + VestibuleLiningThickness;
             float openingHalf = DoorHalfWidth + VestibuleLiningThickness;
             float openingTop = data.DoorFloor + DoorClearHeight + VestibuleLiningThickness;
-            BuildEntryWall(root, null, null, "Building collision", halfWidth,
-                0, data.Height, front, masonryBack, openingHalf, openingTop);
-            EntryBox(root, null, null, "Building collision · rear",
-                new Vector3(-halfWidth, 0, masonryBack), new Vector3(halfWidth, data.Height, -front));
+            if (data.Id != "innovation")
+                BuildEntryWall(root, null, null, "Building collision", halfWidth,
+                    0, data.Height, front, masonryBack, openingHalf, openingTop);
+            if (data.Id == "science")
+            {
+                // Preserve the recessed rear court between the two towers and the overhead link.
+                foreach (int side in new[] { -1, 1 })
+                    CampusGeometry.Collider(root, "Science wing", new Vector3(side * 54.25f, 27.5f, 0),
+                        new Vector3(83.5f, 55, 54.7f));
+                CampusGeometry.Collider(root, "Glazed hall", new Vector3(0, 5, -20.5f), new Vector3(25, 10, 7.9f));
+                CampusGeometry.Collider(root, "North skywalk", new Vector3(0, 11.5f, 20), new Vector3(26.6f, 7, 13.1f));
+            }
+            else if (data.Id == "innovation")
+            {
+                CampusWorkshop.BuildColliders(root, data);
+            }
+            else
+            {
+                EntryBox(root, null, null, "Building collision · rear",
+                    new Vector3(-halfWidth, 0, masonryBack), new Vector3(halfWidth, data.Height, -front));
+            }
+
+            if (data.Kind == CampusBuildingKind.Residence)
+            {
+                CampusGeometry.Collider(root, "Residence north wing", new Vector3(0, data.Height * .5f, data.CourtSpan),
+                    new Vector3(data.Width, data.Height, data.Depth));
+                CampusGeometry.Collider(root, "Residence stair link", new Vector3(data.CourtLinkX, data.Height * .5f, data.CourtSpan * .5f),
+                    new Vector3(data.CourtLinkWidth, data.Height, data.CourtGap));
+                if (data.HasEastCourtWing)
+                {
+                    float mid = data.CourtSpan * .5f;
+                    const float gap = 3.2f, soffit = 3.45f;
+                    CourtSide(data.CourtInnerX, data.CourtOuterX, data.CourtGap * .5f);
+                    CourtSide(data.CourtCoreX, data.CourtInnerX, 7.6f);
+                    void CourtSide(float west, float east, float half)
+                    {
+                        float x = (west + east) * .5f;
+                        CampusGeometry.Collider(root, "Residence covered passage",
+                            new Vector3(x, (soffit + data.Height) * .5f, mid),
+                            new Vector3(east - west, data.Height - soffit, gap * 2f));
+                        for (int sign = -1; sign <= 1; sign += 2)
+                            CampusGeometry.Collider(root, "Residence east stair",
+                                new Vector3(x, data.Height * .5f, mid + sign * (half + gap) * .5f),
+                                new Vector3(east - west, data.Height, half - gap));
+                    }
+                }
+            }
 
             float entryWidth = Mathf.Min(7.8f, data.Width * .36f);
             float canopyHeight = data.Kind == CampusBuildingKind.Library ? 4f : 3.05f;
-            BuildFacadeApproach(root, batch, m, front, vestibuleBack, entryWidth + 5.6f);
+            BuildFacadeApproach(root, batch, m, front, vestibuleBack, entryWidth + 5.6f, data.Id == "dorm-m" ? 3.8f : 7.3f);
             BuildOpenGlassDoors(root, batch, m, m.Metal, data.DoorLocalZ, data.DoorFloor);
             BuildVestibule(root, batch, m, data.DoorFloor, data.DoorLocalZ, vestibuleBack);
             CampusGeometry.Collider(root, "Vestibule canopy collision",
@@ -195,11 +238,12 @@ namespace FeicuiCampus
         }
 
         private static void BuildFacadeApproach(Transform root, CampusMeshBatch batch, CampusMaterials m,
-            float front, float vestibuleBack, float apronWidth)
+            float front, float vestibuleBack, float apronWidth, float apronDepth)
         {
             const float pavingTop = .125f, halfRampWidth = 1.60f;
-            float rampStart = front - 7.25f, landingStart = front - 2.00f;
-            EntryBox(root, batch, m.Paving, "Entry paving", new Vector3(-apronWidth * .5f, 0, front - 7.30f),
+            // The new west residence has only 3.8 m between its wall and the service lane.
+            float rampStart = front - apronDepth + .05f, landingStart = front - Mathf.Min(2f, apronDepth * .40f);
+            EntryBox(root, batch, m.Paving, "Entry paving", new Vector3(-apronWidth * .5f, 0, front - apronDepth),
                 new Vector3(apronWidth * .5f, pavingTop, front + .40f));
             // Lift the center landing over the existing curb and continuous limestone plinth.
             EntryBox(root, batch, m.Paving, "Entry landing and floor", new Vector3(-halfRampWidth, 0, landingStart),

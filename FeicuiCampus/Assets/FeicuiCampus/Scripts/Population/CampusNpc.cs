@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using FeicuiCampus.Combat;
 
 namespace FeicuiCampus
 {
     [DefaultExecutionOrder(110)]
-    public sealed class CampusNpc : MonoBehaviour
+    public sealed class CampusNpc : MonoBehaviour, ICampusVehicleImpactTarget
     {
         private const float ArrivalRadius = .16f;
         private const float ConversationSeconds = 3.1f;
@@ -20,11 +21,13 @@ namespace FeicuiCampus
         private static bool _hasPedestrian;
         private static Vector3 _pedestrianPosition, _pedestrianVelocity;
 
-        private Transform _visual, _head, _leftArm, _rightArm, _leftLeg, _rightLeg;
-        private Transform _leftElbow, _rightElbow, _leftKnee, _rightKnee, _leftFoot, _rightFoot;
+        private Transform _visual;
+        private CampusFrogActor _frog;
         private GameObject _phone, _book;
         private CampusModel _model;
         private CharacterController _body;
+        private CampusImpactReaction _impact;
+        private CampusCombatHealth _combatHealth;
         private Vector3[] _route;
         private Vector3 _initial, _entry, _segmentStart;
         private Quaternion _initialRotation;
@@ -34,8 +37,8 @@ namespace FeicuiCampus
         private int _variant, _period = -1;
         private int _reached = -1, _next, _destination, _preferred, _excursions;
         private bool _travelling, _joiningRoute, _interlude, _indoors;
-        private float _phase, _paceVariation, _dwellVariation, _restRemaining;
-        private float _stride, _speed, _desiredSpeed, _gait;
+        private float _paceVariation, _dwellVariation, _restRemaining;
+        private float _speed, _desiredSpeed;
         private float _talkRemaining, _yieldRemaining;
         private Vector3 _talkPoint, _yieldPoint;
         private int _talkPeriod = -1, _talkProgress = -1, _talkTurn;
@@ -43,6 +46,10 @@ namespace FeicuiCampus
         public string DisplayName { get; private set; }
         public string Greeting { get; private set; }
         public bool Moving => _speed > .1f;
+        public CampusCombatHealth CombatHealth => _combatHealth;
+        internal CampusFrogActor FrogActor => _frog;
+        internal bool CanInteract => isActiveAndEnabled && _impact?.Active != true && _combatHealth &&
+            !_combatHealth.IsDown && Time.time - _combatHealth.LastHit > .96f;
         public string ActivityLabel => CurrentActivity switch
         {
             Activity.Walk => "散步",
@@ -82,7 +89,6 @@ namespace FeicuiCampus
             actor._indoors = position.y < -2f;
             if (actor.CanRoam && !actor._indoors) actor._route = WithFacadeClearance(route);
             actor._variant = variant;
-            actor._phase = variant * 1.617f;
             actor._paceVariation = Mathf.Lerp(.88f, 1.17f, Mathf.Repeat(variant * .618f, 1f));
             actor._dwellVariation = Mathf.Lerp(.83f, 1.24f, Mathf.Repeat(variant * .382f, 1f));
             actor.ApplyPeriod();
@@ -141,15 +147,41 @@ namespace FeicuiCampus
 
         private void OnDisable()
         {
+            _impact?.Cancel();
+            if (_combatHealth) _combatHealth.InImpact = false;
             _speed = _desiredSpeed = _talkRemaining = _yieldRemaining = 0f;
         }
 
         private void OnDestroy() => _model?.Release();
 
+        bool ICampusVehicleImpactTarget.TryVehicleImpact(Collider vehicle, Vector3 point, Vector3 heading, float closingSpeed)
+        {
+            if (_indoors || !isActiveAndEnabled || _impact == null || !_impact.Begin(vehicle, point, heading, closingSpeed)) return false;
+            _combatHealth.InImpact = true;
+            _talkRemaining = _yieldRemaining = _speed = _desiredSpeed = 0f;
+            if (_phone) _phone.SetActive(false);
+            if (_book) _book.SetActive(false);
+            return true;
+        }
+
+        private void LateUpdate()
+        {
+            if (_impact == null || !_impact.Active) return;
+            _impact.Tick();
+            if (!_impact.Active) _combatHealth.InImpact = false;
+        }
+
         private void Update()
         {
             float dt = Time.deltaTime;
-            if (!_visual || dt <= 0f) return;
+            if (!_visual || dt <= 0f || _impact?.Active == true) return;
+            if (_combatHealth.ReactToTag(_player, _frog, dt))
+            {
+                _speed = _desiredSpeed = _talkRemaining = _yieldRemaining = 0f;
+                ShowProp(_phone, false);
+                ShowProp(_book, false);
+                return;
+            }
             ApplyPeriod();
             SampleNearbyActors();
             _talkRemaining = Mathf.Max(0f, _talkRemaining - dt);
@@ -382,7 +414,6 @@ namespace FeicuiCampus
             _body.Move(target - position);
             float travelled = Flat(transform.position - position).magnitude;
             _speed = travelled / dt;
-            _stride += travelled * 6.10f;
         }
 
         private void Turn(Vector3 direction, float dt, float degreesPerSecond)
@@ -511,7 +542,7 @@ namespace FeicuiCampus
         }
 
         private enum Role { Student, Guide, Host, Librarian, Volunteer, Photographer, Athlete, Reader, EventCrew, Desk }
-        private enum Activity { Rest, Walk, Jog, Phone, Read, Stretch, Look, CheckList, Festival, Talk, Yield }
+        internal enum Activity { Rest, Walk, Jog, Phone, Read, Stretch, Look, CheckList, Festival, Talk, Yield }
         private enum Stop { Start, Middle, End, CampusEvent }
 
         private readonly struct Routine
@@ -646,95 +677,18 @@ namespace FeicuiCampus
 
         private void Animate(float dt, Vector3 gaze)
         {
-            float now = Time.time;
-            _gait = Mathf.MoveTowards(_gait, Mathf.Clamp01(_speed / 1.25f), dt * 4.8f);
-            float step = Mathf.Sin(_stride);
-            float swing = step * 31f * _gait;
-            float breathing = Mathf.Sin(now * 1.65f + _phase);
-            float gesture = Mathf.Sin(now * 2.4f + _phase);
-            float idle = 1f - _gait;
-            float lookYaw = Mathf.Sin(now * .58f + _phase) * 14f;
-            if (Flat(gaze).sqrMagnitude > .12f)
-            {
-                Vector3 local = transform.InverseTransformDirection(gaze);
-                lookYaw = Mathf.Clamp(Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg, -40f, 40f);
-            }
-
-            var head = new Vector3(2f * breathing, lookYaw * Mathf.Lerp(1f, .68f, _gait), 0);
-            var left = new Vector3(-4f, 0, -7f + 2.7f * breathing);
-            var right = new Vector3(-4f, 0, 7f - 2.7f * breathing);
-            Activity pose = CurrentActivity;
-            switch (pose)
-            {
-                case Activity.Phone:
-                    right = new Vector3(-65f + gesture * 4f, 0, -15f);
-                    head.x += 21f;
-                    break;
-                case Activity.Read:
-                case Activity.CheckList:
-                    left = new Vector3(-58f + breathing * 3f, 0, 18f);
-                    right = new Vector3(-65f + breathing * 2f, 0, -17f);
-                    head.x += 25f + gesture * 2f;
-                    break;
-                case Activity.Stretch:
-                    float reach = .5f + .5f * Mathf.Sin(now * 1.7f + _phase);
-                    left = new Vector3(-63f - 88f * reach, 0, -22f);
-                    right = new Vector3(-62f - 87f * reach, 0, 22f);
-                    head.z += breathing * 8f;
-                    break;
-                case Activity.Look:
-                    head.x -= 7f;
-                    if (Flat(gaze).sqrMagnitude < .12f) head.y *= 1.7f;
-                    break;
-                case Activity.Festival:
-                    right = new Vector3(-28f - 19f * Mathf.Max(0f, gesture), -8f, 10f);
-                    head.y *= 1.3f;
-                    break;
-                case Activity.Talk:
-                    right = new Vector3(-15f - 19f * Mathf.Max(0f, gesture), 0, 11f);
-                    head.x += Mathf.Max(0f, gesture) * 9f;
-                    break;
-                case Activity.Yield:
-                    head.x -= 5f;
-                    left.z = -4f;
-                    right.z = 4f;
-                    break;
-            }
-            if (pose == Activity.Phone || pose == Activity.Read || pose == Activity.CheckList) head.y *= .42f;
-            if (_rightElbow && pose != Activity.Phone && pose != Activity.Read && pose != Activity.CheckList)
-            {
-                left.z = Mathf.Min(left.z, -6f);
-                right.z = Mathf.Max(right.z, 6f);
-            }
-            left.x = left.x * idle - swing * .74f;
-            right.x = right.x * idle + swing * .74f;
-            float blend = 1f - Mathf.Exp(-11f * dt);
-            SetPose(_head, head, blend);
-            SetPose(_leftArm, left, blend);
-            SetPose(_rightArm, right, blend);
-            SetPose(_leftLeg, new Vector3(swing, 0, 0), blend);
-            SetPose(_rightLeg, new Vector3(-swing, 0, 0), blend);
-            if (_rightElbow)
-            {
-                // Retain the activity and shoulder arcs, adding follow-through in the skinned joints.
-                float elbows = pose == Activity.Phone || pose == Activity.Read || pose == Activity.CheckList ? -16f : -7f;
-                SetPose(_leftElbow, new Vector3(elbows - Mathf.Max(0f, -step) * 19f * _gait, 0, 0), blend);
-                SetPose(_rightElbow, new Vector3(elbows - Mathf.Max(0f, step) * 19f * _gait, 0, 0), blend);
-                float kneeLeft = 3f + Mathf.Max(0f, -Mathf.Cos(_stride)) * 29f * _gait;
-                float kneeRight = 3f + Mathf.Max(0f, Mathf.Cos(_stride)) * 29f * _gait;
-                SetPose(_leftKnee, new Vector3(kneeLeft, 0, 0), blend);
-                SetPose(_rightKnee, new Vector3(kneeRight, 0, 0), blend);
-                SetPose(_leftFoot, new Vector3((swing + kneeLeft) * -.61f, 0, 0), blend);
-                SetPose(_rightFoot, new Vector3((-swing + kneeRight) * -.61f, 0, 0), blend);
-            }
-            SetPose(_visual, new Vector3(_gait * 3f, 0, step * _gait * 2.6f + breathing * idle * .9f), blend);
-            _visual.localPosition = Vector3.up * (Mathf.Abs(step) * .036f * _gait + breathing * .007f);
-            ShowProp(_phone, pose == Activity.Phone && _gait < .2f);
-            ShowProp(_book, (pose == Activity.Read || pose == Activity.CheckList) && _gait < .2f);
+            _frog.NpcPose(dt, _speed, CurrentActivity, gaze);
+            bool phone = _frog.CurrentMotion == CampusFrogActor.Motion.Phone;
+            bool book = _frog.CurrentMotion == CampusFrogActor.Motion.Read;
+            ShowProp(_phone, phone);
+            ShowProp(_book, book);
+            if (phone && _phone)
+                _phone.transform.SetPositionAndRotation(_frog.RightHand.position + _visual.forward * .066f + Vector3.up * .017f,
+                    _visual.rotation * Quaternion.Euler(21f, 180f, 0));
+            if (book && _book)
+                _book.transform.SetPositionAndRotation((_frog.LeftHand.position + _frog.RightHand.position) * .5f + _visual.forward * .048f,
+                    _visual.rotation * Quaternion.Euler(33f, 180f, 0));
         }
-
-        private static void SetPose(Transform part, Vector3 euler, float blend) =>
-            part.localRotation = Quaternion.Slerp(part.localRotation, Quaternion.Euler(euler), blend);
 
         private static void ShowProp(GameObject prop, bool visible)
         {
@@ -755,8 +709,7 @@ namespace FeicuiCampus
         {
             if (Uses(Activity.Phone))
             {
-                var phone = CampusModel.Pivot(_rightElbow ? _rightElbow : _rightArm, "Phone",
-                    _rightElbow ? new Vector3(.008f, -.282f, .063f) : new Vector3(.018f, -.474f, .047f));
+                var phone = CampusModel.Pivot(_visual, "Phone", Vector3.zero);
                 if (!CampusRebuiltSite.TryPlace("ResidentPhone", phone, Vector3.zero))
                 {
                     var parts = model.Parts(phone);
@@ -769,8 +722,7 @@ namespace FeicuiCampus
             }
             if (Uses(Activity.Read) || Uses(Activity.CheckList))
             {
-                var book = CampusModel.Pivot(_rightElbow ? _rightElbow : _rightArm, "Booklet",
-                    _rightElbow ? new Vector3(-.055f, -.286f, .075f) : new Vector3(-.065f, -.475f, .055f));
+                var book = CampusModel.Pivot(_visual, "Booklet", Vector3.zero);
                 if (!CampusRebuiltSite.TryPlace("ResidentBooklet", book, Vector3.zero))
                 {
                     var parts = model.Parts(book);
@@ -786,125 +738,25 @@ namespace FeicuiCampus
 
         private void Build(Color clothing, int variant)
         {
-            _visual = CampusGeometry.Child(transform, "Character silhouette").transform;
-            float bodyScale = .89f + (variant % 7) * .026f;
-            var model = _model = new CampusModel();
-            if (!BuildSkinned(clothing, variant))
-                BuildLegacy(model, clothing, variant);
-            BuildProps(model, model.Surface("Prop cover and frame", CampusMaterials.Paint("283137"), .27f),
-                model.Surface("Prop paper", CampusMaterials.Paint("D5C5A7"), .29f));
-            _visual.localScale = new Vector3(.91f + (variant % 4) * .045f, bodyScale, .96f);
-
+            _visual = CampusGeometry.Child(transform, "Milk Frog · NPC").transform;
+            _model = new CampusModel();
+            _frog = _visual.gameObject.AddComponent<CampusFrogActor>();
+            float height = 1.42f + Mathf.Abs(variant % 5) * .035f;
+            _frog.Initialize(variant, height);
+            if (!_frog.IsInitialized) throw new InvalidOperationException("NPC cannot load the Milk Frog rig.");
+            BuildProps(_model, _model.Surface("Cover and frame", Color.Lerp(clothing, CampusMaterials.Paint("283137"), .45f), .27f),
+                _model.Surface("Paper", CampusMaterials.Paint("D5C5A7"), .29f));
             _body = gameObject.AddComponent<CharacterController>();
-            _body.radius = .27f;
-            _body.height = 1.75f * bodyScale;
+            _body.radius = .31f;
+            _body.height = height;
             _body.center = Vector3.up * (_body.height * .5f);
             _body.skinWidth = .027f;
             _body.stepOffset = .20f;
             _body.slopeLimit = 48f;
             _body.minMoveDistance = 0f;
-        }
-
-        private bool BuildSkinned(Color clothing, int variant)
-        {
-            Transform hips = CampusModel.Pivot(_visual, "Hips", Vector3.up * .88f);
-            Transform chest = CampusModel.Pivot(hips, "Chest", Vector3.up * .095f);
-            Transform head = CampusModel.Pivot(chest, "Head", new Vector3(0, .475f, .018f));
-            Transform pack = CampusModel.Pivot(chest, "Bag", new Vector3(0, .280f, -.120f));
-            Transform leftArm = CampusModel.Pivot(chest, "Left shoulder", new Vector3(-.215f, .358f, 0));
-            Transform rightArm = CampusModel.Pivot(chest, "Right shoulder", new Vector3(.215f, .358f, 0));
-            Transform leftElbow = CampusModel.Pivot(leftArm, "Left elbow", Vector3.down * .239f);
-            Transform rightElbow = CampusModel.Pivot(rightArm, "Right elbow", Vector3.down * .239f);
-            Transform leftLeg = CampusModel.Pivot(hips, "Left hip", Vector3.left * .112f);
-            Transform rightLeg = CampusModel.Pivot(hips, "Right hip", Vector3.right * .112f);
-            Transform leftKnee = CampusModel.Pivot(leftLeg, "Left knee", Vector3.down * .407f);
-            Transform rightKnee = CampusModel.Pivot(rightLeg, "Right knee", Vector3.down * .407f);
-            Transform leftFoot = CampusModel.Pivot(leftKnee, "Left ankle", Vector3.down * .383f);
-            Transform rightFoot = CampusModel.Pivot(rightKnee, "Right ankle", Vector3.down * .383f);
-            bool attached = CampusCharacterVisual.TryAttach(_visual, CampusCharacterVisual.Resident(variant), clothing,
-                variant % 5 != 0, hips, chest, head, pack, leftArm, rightArm, leftElbow, rightElbow,
-                leftLeg, rightLeg, leftKnee, rightKnee, leftFoot, rightFoot);
-            if (!attached)
-            {
-                Destroy(hips.gameObject);
-                return false;
-            }
-            (_head, _leftArm, _rightArm, _leftLeg, _rightLeg) = (head, leftArm, rightArm, leftLeg, rightLeg);
-            (_leftElbow, _rightElbow, _leftKnee, _rightKnee, _leftFoot, _rightFoot) =
-                (leftElbow, rightElbow, leftKnee, rightKnee, leftFoot, rightFoot);
-            return true;
-        }
-
-        private void BuildLegacy(CampusModel model, Color clothing, int variant)
-        {
-            Material coat = model.Surface("Outfit · " + DisplayName, clothing, .25f);
-            Material seam = model.Surface("Stitching", Color.Lerp(clothing, CampusMaterials.Paint("263B43"), .42f), .25f);
-            Material pants = model.Surface("Trouser twill", CampusMaterials.Paint(variant % 3 == 0 ? "657470" : "324653"), .22f);
-            Material skin = model.Surface("Skin", CampusMaterials.Paint(variant % 4 == 0 ? "B77B58" : variant % 5 == 0 ? "BC8D73" : "D5A983"), .28f);
-            Material hair = model.Surface("Hair", CampusMaterials.Paint(variant % 3 == 0 ? "493831" : "283137"), .27f);
-            Material shoe = model.Surface("Shoes", CampusMaterials.Paint(variant % 4 == 0 ? "D3C5A5" : "29383D"), .34f);
-            Material trim = model.Surface("Cotton trim", CampusMaterials.Paint("D5C5A7"), .29f);
-            var body = model.Parts(_visual);
-            Mesh jacket = model.Loft("Tapered jacket",
-                new CampusModel.Section(.80f, .157f, -.104f, .102f, .049f),
-                new CampusModel.Section(.95f, .163f, -.116f, .123f, .052f),
-                new CampusModel.Section(1.22f, .198f, -.115f, .128f, .063f),
-                new CampusModel.Section(1.335f, .181f, -.091f, .099f, .068f),
-                new CampusModel.Section(1.378f, .081f, -.076f, .072f, .035f));
-            body.Shell(jacket, coat);
-            body.Oval(pants, new Vector3(0, .81f, 0), new Vector3(.31f, .226f, .20f));
-            body.Oval(skin, new Vector3(0, 1.40f, .002f), new Vector3(.126f, .13f, .117f));
-            body.Box(seam, new Vector3(0, 1.105f, .126f), new Vector3(.018f, .452f, .013f));
-            body.Box(trim, new Vector3(.095f, 1.24f, .124f), new Vector3(.066f, .038f, .013f));
-            if (variant % 5 != 0)
-            {
-                body.Oval(seam, new Vector3(0, 1.13f, -.146f), new Vector3(.30f, .43f, .27f));
-                body.Oval(pants, new Vector3(0, 1.060f, -.254f), new Vector3(.246f, .23f, .063f));
-                for (int side = -1; side <= 1; side += 2)
-                    body.Box(seam, new Vector3(side * .130f, 1.19f, .116f), new Vector3(.034f, .244f, .022f), new Vector3(0, 0, side * -8));
-            }
-            body.Bake();
-
-            _head = CampusModel.Pivot(_visual, "Head", new Vector3(0, 1.41f, .012f));
-            var face = model.Parts(_head);
-            face.Oval(skin, new Vector3(0, .151f, 0), new Vector3(.248f, .31f, .209f));
-            face.Oval(skin, new Vector3(0, .129f, .093f), new Vector3(.043f, .060f, .049f));
-            face.Oval(hair, new Vector3(0, .231f, -.025f), new Vector3(.257f, .188f, .220f));
-            if (variant % 4 == 0) face.Oval(hair, new Vector3(.018f, .095f, -.087f), new Vector3(.159f, .221f, .154f));
-            if (variant % 6 == 1) face.Oval(seam, new Vector3(0, .25f, .091f), new Vector3(.284f, .044f, .183f));
-            for (int s = -1; s <= 1; s += 2)
-            {
-                face.Oval(skin, new Vector3(s * .116f, .145f, 0), new Vector3(.060f, .078f, .048f));
-                face.Oval(hair, new Vector3(s * .049f, .166f, .094f), new Vector3(.024f, .015f, .020f));
-            }
-            face.Bake();
-            _leftArm = Arm(model, -1, coat, seam, skin);
-            _rightArm = Arm(model, 1, coat, seam, skin);
-            _leftLeg = Leg(model, -1, pants, shoe, trim);
-            _rightLeg = Leg(model, 1, pants, shoe, trim);
-        }
-
-        private Transform Arm(CampusModel model, int sign, Material coat, Material seam, Material skin)
-        {
-            var arm = CampusModel.Pivot(_visual, sign < 0 ? "Left sleeve" : "Right sleeve", new Vector3(sign * .174f, 1.285f, .01f));
-            var parts = model.Parts(arm);
-            parts.Oval(coat, new Vector3(sign * .025f, -.20f, .002f), new Vector3(.133f, .437f, .141f));
-            parts.Oval(seam, new Vector3(sign * .030f, -.391f, .005f), new Vector3(.091f, .103f, .091f));
-            parts.Oval(skin, new Vector3(sign * .028f, -.470f, .011f), new Vector3(.074f, .131f, .079f));
-            parts.Bake();
-            return arm;
-        }
-
-        private Transform Leg(CampusModel model, int sign, Material pants, Material shoe, Material trim)
-        {
-            var leg = CampusModel.Pivot(_visual, sign < 0 ? "Left leg" : "Right leg", new Vector3(sign * .082f, .844f, 0));
-            var parts = model.Parts(leg);
-            parts.Oval(pants, new Vector3(0, -.179f, .005f), new Vector3(.153f, .407f, .161f));
-            parts.Oval(pants, new Vector3(0, -.540f, -.007f), new Vector3(.121f, .427f, .128f));
-            parts.Oval(shoe, new Vector3(0, -.749f, .040f), new Vector3(.141f, .143f, .260f));
-            parts.Oval(trim, new Vector3(0, -.815f, .045f), new Vector3(.136f, .033f, .235f));
-            parts.Bake();
-            return leg;
+            _combatHealth = gameObject.AddComponent<CampusCombatHealth>();
+            _combatHealth.Initialize(CampusCombatTeam.Civilian, 100f);
+            if (!_indoors) _impact = CampusImpactReaction.Frog(transform, _body, _initial, height, _body.radius, _frog);
         }
     }
 }

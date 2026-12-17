@@ -217,7 +217,7 @@ chalk=color_foundry('FC_GreyGranite','B7B9AF',.64)
 light=color_foundry('FC_PavingIvory','D1C9BA',.64)
 plazagrey=color_foundry('FC_Promenade','A5AAA7',.73)
 rose=color_foundry('FC_RoseGranite','AC7776',.61)
-seat=color_foundry('FC_RoseRiser','BF968B',.72)
+seat=color_foundry('FC_RoseRiser','AB4E3F',.72)
 sail=color_foundry('FC_CanopyCloth','F4E8CB',.63)
 binding=color_foundry('FC_CanopyWebbing','D9CCAC',.7)
 steel=color_foundry('FC_PowderAluminum','D9E0DD',.36,.21)
@@ -378,7 +378,7 @@ def plaza():
         for j in range(6):
             inner=r+j*tread
             z0,z1=h+(j+1)*ta*step,h+(j+1)*tb*step
-            ring(a,b,inner,inner+tread,z0,z1,light,'Stepped ivory granite seating')
+            ring(a,b,inner,inner+tread,z0,z1,seat if i%24 not in (0,1,2) else light,'Fan-shaped terracotta seating')
             ring(a,b,inner+.018,inner+.114,z0+.006,z1+.006,rose,'Rose nosing strips')
             p.mesh('Sculpted amphitheatre risers',seat,[at(inner,a,z0-step*ta),at(inner,b,z1-step*tb),
                    at(inner,b,z1),at(inner,a,z0)],[(0,1,2,3)])
@@ -392,7 +392,7 @@ def plaza():
     # Laced triangular masts and load-bearing cables reproduce the visible structure
     # in the university aerial reference. Collision uses the same foot coordinates.
     feet=[(-15.2,6.1,.56),(-5.3,15,.96),(4.7,15.25,.96),(15.15,6.15,.65)]
-    tips=[(-13.8,5.42,7.8),(-6.3,13.6,8.72),(5.65,12.9,9.32),(13.9,4.91,10.12)]
+    tips=[(-14.6,3.7,10.85),(-6.3,10.95,12.9),(5.65,10.95,13.45),(14.6,3.7,12.1)]
     lows=[(-12.1,15.7,.37,3.0),(-1.85,19.1,.37,2.55),(11.,15.55,.49,2.9)]
     guy=[(-19.46,8.5,.17),(-9.,20.25,.18),(8.,21.,.18),(19.5,9.1,.18)]
     for foot,tip,anchor in zip(feet,tips,guy):
@@ -425,7 +425,11 @@ def plaza():
         for t in sequence(0,TAU,3)[:-1]:
             p.tube('Low crown support tripod',steel,[base+Vector((.43*math.cos(t),.43*math.sin(t),0)),tip],[.035,.027],8)
         p.tube('Eye of turnbuckle',steel,[tip+Vector((0,0,-.07)),tip+Vector((0,0,.10))],[.079,.046],10)
-    for idx,(a,b,c) in enumerate(zip(tips,tips[1:],low_tips)):
+    # The middle two valleys are continuous with the high points. Alternate the
+    # triangular gores to reproduce the scalloped red-grandstand canopy.
+    gores=list(zip(tips,tips[1:],low_tips))
+    gores.extend((low_tips[i],low_tips[i+1],tips[i+1]) for i in range(2))
+    for idx,(a,b,c) in enumerate(gores):
         a,b,c=Vector(a),Vector(b),Vector(c)
         centroid=(a+b+c)/3
         def point(u,v):
@@ -588,6 +592,21 @@ def scene_camera(name,camera_at,focus,lens):
     data.lens=lens
     return camera
 
+
+if '--plaza-only' in sys.argv:
+    study=plaza()
+    study.publish((-18,238,0))
+    for ob in study.layer.objects:ob.scale=(1.85,1.85,1)
+    bpy.context.preferences.filepaths.save_version=0
+    for area in bpy.context.screen.areas:
+        if area.type=='VIEW_3D':
+            view=area.spaces.active
+            view.shading.color_type='MATERIAL'
+            view.region_3d.view_location=(-18,246,4)
+            view.region_3d.view_distance=70
+            view.region_3d.view_rotation=Vector((.4,1,-.45)).to_track_quat('-Z','Y')
+    bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE.parent/'Survey/Dongfeng.blend'),compress=True)
+    sys.exit(0)
 
 bridge_study=bridge()
 bridge_study.publish((0,168,0))

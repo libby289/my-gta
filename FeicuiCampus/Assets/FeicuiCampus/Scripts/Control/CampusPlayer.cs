@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using FeicuiCampus.Combat;
 
 namespace FeicuiCampus
 {
@@ -9,7 +10,7 @@ namespace FeicuiCampus
     [DefaultExecutionOrder(100)]
     public sealed class CampusPlayer : MonoBehaviour
     {
-        private const float Height = 1.80f;
+        private const float Height = 1.56f;
         private const float Radius = 0.325f;
         private const float WalkSpeed = 3.15f;
         private const float RunSpeed = 5.75f;
@@ -34,10 +35,13 @@ namespace FeicuiCampus
         private readonly RaycastHit[] queryHits = new RaycastHit[32];
         private CharacterController controller;
         private CampusOrbitCamera orbit;
+        private CampusFirstPersonHands hands;
         private CampusAvatar avatar;
+        private CampusCombatController combat;
+        private CampusCombatHealth combatHealth;
         private CampusVehicle vehicle;
         private CampusBicycle bicycle;
-        private float swimTime, wakeDelay, swimVertical;
+        private float swimTime, wakeDelay, swimVertical, swimPhase, gestureStart;
         private Vector3 lastBoardingPosition;
         private Quaternion lastBoardingRotation;
         private Vector3 planarVelocity;
@@ -48,6 +52,11 @@ namespace FeicuiCampus
         private bool controlsEnabled = true;
         private bool aboard;
         private bool cursorRequested;
+        private float stepSpeed, landing, turnRate, steering, gestureEnd;
+        private CampusFrogActor.Motion gesture;
+        private bool skipClick;
+        internal CampusFrogActor Frog => avatar?.Actor;
+        public bool FirstPerson => orbit?.FirstPerson == true;
 
         public bool ControlsEnabled
         {
@@ -58,6 +67,7 @@ namespace FeicuiCampus
                     return;
 
                 controlsEnabled = value;
+                if (value) skipClick = true;
                 if (!value)
                 {
                     planarVelocity = Vector3.zero;
@@ -76,8 +86,11 @@ namespace FeicuiCampus
         public bool IsSwimming { get; private set; }
         internal bool CanSwim { get; set; } = true;
         public float SpeedKph => IsDriving ? vehicle.SpeedKph : IsCycling ? bicycle.SpeedKph : 0f;
+        internal float SpeedometerLimitKph => IsDriving ? vehicle.SpeedometerLimitKph : 26f;
         public Transform TrackedTransform => IsDriving ? vehicle.transform : IsCycling ? bicycle.transform : transform;
         public Camera ViewCamera => orbit?.Camera;
+        public CampusCombatController Combat => combat;
+        public CampusCombatHealth CombatHealth => combatHealth;
         public event Action InteractPressed;
         internal event Action<float> EnteredWater;
 
@@ -87,7 +100,7 @@ namespace FeicuiCampus
             {
                 if (!ControlsEnabled || orbit == null || !isActiveAndEnabled || IsSwimming) return string.Empty;
                 if (IsCycling) return "E  ·  下单车";
-                if (IsDriving) return "E  ·  下车";
+                if (IsDriving) return vehicle.SpeedKph <= CampusVehicle.ExitSpeedKph ? "E  ·  下车" : "Space  ·  刹车，停稳后下车";
                 if (FindBicycle() != null) return "E  ·  骑单车";
                 return FindVehicle()?.BoardPrompt ?? string.Empty;
             }
@@ -110,6 +123,11 @@ namespace FeicuiCampus
             controller.minMoveDistance = 0f;
 
             avatar = new CampusAvatar(transform);
+            hands = new CampusFirstPersonHands(transform);
+            combatHealth = gameObject.AddComponent<CampusCombatHealth>();
+            combatHealth.Initialize(CampusCombatTeam.Player, 150f);
+            combat = gameObject.AddComponent<CampusCombatController>();
+            combat.Initialize();
             orbit = new CampusOrbitCamera(camera);
             orbit.Snap(transform, false, 0f);
             UpdateCursor();
@@ -119,18 +137,27 @@ namespace FeicuiCampus
 
         private void OnDisable()
         {
+            combat?.ReadInput(false, null, null);
+            hands?.Hide();
             if (aboard)
                 LeaveVehicle();
             if (bicycle != null) LeaveBicycle();
             ReleaseCursor();
         }
 
-        private void OnDestroy() => avatar?.Release();
+        private void OnDestroy()
+        {
+            hands?.Release();
+            avatar?.Release();
+        }
 
         private void OnApplicationFocus(bool focused)
         {
             if (focused)
+            {
+                skipClick = true;
                 UpdateCursor();
+            }
             else
                 ReleaseCursor();
         }
@@ -159,6 +186,8 @@ namespace FeicuiCampus
             cursorRequested = false;
         }
 
+        // Batch Play Mode uses a virtual keyboard and mouse without a focused Game view.
+        private static bool VirtualInput => Application.isEditor && Application.isBatchMode;
         private void Update()
         {
             if (orbit == null)
@@ -168,21 +197,27 @@ namespace FeicuiCampus
 
             Keyboard keyboard = Keyboard.current;
             Mouse mouse = Mouse.current;
-            bool readInput = ControlsEnabled && Application.isFocused;
+            bool readInput = ControlsEnabled && (Application.isFocused || VirtualInput) && Time.timeScale > 0;
+            if (readInput && keyboard != null && keyboard.vKey.wasPressedThisFrame) TogglePerspective();
             if (readInput && mouse != null)
             {
-                if (Cursor.lockState != CursorLockMode.Locked && mouse.leftButton.wasPressedThisFrame)
+                if (!VirtualInput && Cursor.lockState != CursorLockMode.Locked && mouse.leftButton.wasPressedThisFrame)
+                {
+                    skipClick = true;
                     UpdateCursor();
-                if (Cursor.lockState == CursorLockMode.Locked)
+                }
+                if (Cursor.lockState == CursorLockMode.Locked || VirtualInput)
                     orbit.Look(mouse.delta.ReadValue());
             }
 
-            if (readInput && keyboard != null && keyboard.eKey.wasPressedThisFrame)
+            readInput &= !combatHealth.IsDown;
+            bool interacting = readInput && keyboard != null && keyboard.eKey.wasPressedThisFrame;
+            if (interacting)
             {
                 if (IsCycling)
                     LeaveBicycle();
                 else if (IsDriving)
-                    LeaveVehicle();
+                    TryLeaveVehicle();
                 else if (InteractPressed != null)
                     InteractPressed.Invoke();
                 else
@@ -192,11 +227,25 @@ namespace FeicuiCampus
             if (readInput && keyboard != null && keyboard.fKey.wasPressedThisFrame)
                 TryToggleVehicleDoor();
 
-            readInput = ControlsEnabled && Application.isFocused && isActiveAndEnabled;
+            readInput &= ControlsEnabled && isActiveAndEnabled;
+            bool allow = readInput && !interacting && !IsMounted && !IsSwimming && !skipClick &&
+                         (Cursor.lockState == CursorLockMode.Locked || VirtualInput);
+            combat.ReadInput(allow, keyboard, mouse);
+            skipClick = false;
+            if (allow && keyboard != null)
+            {
+                if (keyboard.gKey.wasPressedThisFrame) Gesture(CampusFrogActor.Motion.Wave, 2.6f);
+                if (keyboard.hKey.wasPressedThisFrame) Gesture(CampusFrogActor.Motion.Laugh, 5.2f);
+                if (keyboard.jKey.wasPressedThisFrame) Gesture(CampusFrogActor.Motion.Dance, 5.8f);
+            }
             Vector2 move = readInput && keyboard != null ? ReadMove(keyboard) : Vector2.zero;
+            if (move.sqrMagnitude > 0 || IsMounted || IsSwimming || interacting || combat.IsAiming ||
+                combat.IsFiring || combat.Refilling || Time.time >= gestureEnd || combatHealth.IsDown)
+                gesture = CampusFrogActor.Motion.Idle;
             bool spaceHeld = readInput && keyboard != null && keyboard.spaceKey.isPressed;
             if (IsDriving)
             {
+                steering = Mathf.Lerp(steering, move.x, 1f - Mathf.Exp(-11f * Time.deltaTime));
                 vehicle.SetPedals(move, spaceHeld || !readInput);
                 return;
             }
@@ -215,6 +264,26 @@ namespace FeicuiCampus
             bool jump = readInput && keyboard != null && keyboard.spaceKey.wasPressedThisFrame;
             if (IsSwimming) Swim(move, run, deltaTime);
             else Walk(move, run, jump, deltaTime);
+        }
+
+        public void TogglePerspective()
+        {
+            if (orbit == null || !ControlsEnabled) return;
+            orbit.Cycling = IsCycling;
+            orbit.SeatEye = SeatEye;
+            orbit.Toggle(TrackedTransform, IsMounted, SpeedKph);
+            avatar.Actor.SetVisible(!FirstPerson);
+        }
+
+        private Vector3 SeatEye => IsCycling ? bicycle.transform.InverseTransformPoint(bicycle.Seat.position) +
+            new Vector3(0, .85f, .112f) :
+            vehicle && vehicle.HasOpeningDoors ? new Vector3(-.424f, 1.052f, -.365f) : new Vector3(-.325f, 1.39f, .801f);
+
+        private void Gesture(CampusFrogActor.Motion action, float duration)
+        {
+            gesture = action == gesture ? CampusFrogActor.Motion.Idle : action;
+            gestureStart = Time.time;
+            gestureEnd = gestureStart + duration;
         }
 
         private static Vector2 ReadMove(Keyboard keyboard)
@@ -245,7 +314,9 @@ namespace FeicuiCampus
             }
 
             float yawBefore = transform.eulerAngles.y;
-            if (direction.sqrMagnitude > 0.001f)
+            if (FirstPerson || combat.IsAiming || combat.IsFiring || combat.Punch > 0f)
+                transform.rotation = Quaternion.Euler(0, orbit.Yaw, 0);
+            else if (direction.sqrMagnitude > 0.001f)
                 transform.rotation = Quaternion.RotateTowards(transform.rotation,
                     Quaternion.LookRotation(direction, Vector3.up), 660f * deltaTime);
 
@@ -269,14 +340,16 @@ namespace FeicuiCampus
             Vector3 planarStep = transform.position - positionBefore;
             planarStep.y = 0f;
             float yaw = transform.eulerAngles.y;
-            avatar.Animate(deltaTime, Mathf.Min(RunSpeed, planarStep.magnitude / deltaTime), grounded,
-                verticalSpeed, impact, Mathf.DeltaAngle(yawBefore, yaw) / deltaTime, Mathf.DeltaAngle(yaw, orbit.Yaw));
+            stepSpeed = Mathf.Min(RunSpeed, planarStep.magnitude / deltaTime);
+            turnRate = Mathf.DeltaAngle(yawBefore, yaw) / deltaTime;
+            landing = impact;
+            if (!grounded) gesture = CampusFrogActor.Motion.Idle;
         }
 
         private void BeginSwimming(float fallSpeed)
         {
             IsSwimming = true;
-            swimTime = 0;
+            swimTime = swimPhase = 0f;
             swimVertical = Mathf.Min(fallSpeed * .1f, 1.2f) * -1f;
             wakeDelay = .25f;
             float strength = Mathf.Lerp(.26f, 1f, Mathf.InverseLerp(3f, 13f, fallSpeed));
@@ -289,7 +362,8 @@ namespace FeicuiCampus
             Vector2 input = Vector2.ClampMagnitude(move, 1f);
             Vector3 forward = Quaternion.Euler(0, orbit.Yaw, 0) * new Vector3(input.x, 0, input.y);
             planarVelocity = Vector3.MoveTowards(planarVelocity, forward * (fast ? SwimSpeed * 1.26f : SwimSpeed), dt * 7.5f);
-            if (forward.sqrMagnitude > .01f)
+            if (FirstPerson) transform.rotation = Quaternion.Euler(0, orbit.Yaw, 0);
+            else if (forward.sqrMagnitude > .01f)
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(forward), dt * 520f);
 
             // Buoyancy settles the avatar at the surface. The collision capsule can still climb the lake bed.
@@ -313,41 +387,60 @@ namespace FeicuiCampus
                 CampusWater.Stroke(after, transform.forward);
                 wakeDelay = .36f;
             }
-            avatar.SwimPose(swimTime, Mathf.InverseLerp(.15f, SwimSpeed, travelSpeed));
+            stepSpeed = travelSpeed;
         }
 
         private void LateUpdate()
         {
-            if (orbit == null)
-                return;
-
+            if (orbit == null || Time.deltaTime <= 0f) return;
             Transform target = TrackedTransform;
-            bool driving = IsDriving;
-            if (driving)
-                transform.SetPositionAndRotation(target.position, Quaternion.Euler(0f, target.eulerAngles.y, 0f));
-
-            if (IsCycling)
+            bool onFoot = !IsMounted && !IsSwimming;
+            if (IsDriving)
             {
-                Quaternion heading = Quaternion.Euler(0f, target.eulerAngles.y, 0f);
-                transform.SetPositionAndRotation(bicycle.Seat.position, heading);
-                avatar.BicyclePose(bicycle.PedalPhase, Mathf.Clamp01(bicycle.SpeedKph / 20f));
+                transform.SetPositionAndRotation(target.position, target.rotation);
+                avatar.Seat(vehicle.HasOpeningDoors, vehicle.HasOpeningDoors ? vehicle.Handwheel : steering);
             }
+            else if (IsCycling)
+            {
+                transform.SetPositionAndRotation(bicycle.Seat.position, target.rotation);
+                avatar.Actor.BicyclePose(bicycle);
+            }
+            else if (IsSwimming)
+            {
+                float effort = Mathf.InverseLerp(.15f, SwimSpeed, stepSpeed);
+                swimPhase = Mathf.Repeat(swimPhase + Time.deltaTime * (4f + effort * 2f), Mathf.PI * 2);
+                avatar.Actor.SwimPose(swimPhase, effort);
+            }
+            else
+                avatar.Actor.PlayerPose(Time.deltaTime, stepSpeed, grounded, verticalSpeed, landing, turnRate,
+                    Mathf.DeltaAngle(transform.eulerAngles.y, orbit.Yaw), gesture, combat, combatHealth);
+
             orbit.Swimming = IsSwimming;
+            orbit.Cycling = IsCycling;
+            orbit.SeatEye = SeatEye;
+            orbit.Aiming = onFoot && combat.IsAiming;
             orbit.Follow(target, IsMounted, SpeedKph, Time.deltaTime);
-            bool visible = !aboard && orbit.Distance > 0.53f;
-            if (avatar.Root.gameObject.activeSelf != visible)
-                avatar.Root.gameObject.SetActive(visible);
+            avatar.Actor.SetVisible(!FirstPerson && (IsMounted || orbit.Distance > .53f));
+            bool acting = onFoot && gesture != CampusFrogActor.Motion.Idle && !combatHealth.IsDown;
+            combat.Present(orbit.Camera, onFoot && !combatHealth.IsDown && !acting,
+                FirstPerson ? hands : null, avatar.Actor.RightHand);
+            if (!FirstPerson || combatHealth.IsDown)
+            {
+                hands.Hide();
+                return;
+            }
+            if (IsDriving) hands.HoldWheel(target, vehicle.Handwheel, vehicle.HasOpeningDoors);
+            else if (IsCycling) hands.HoldHandlebar(bicycle);
+            else if (IsSwimming) hands.SwimHands(orbit.Camera.transform, swimPhase, Mathf.InverseLerp(.15f, SwimSpeed, stepSpeed));
+            else if (acting) hands.GestureHands(orbit.Camera.transform, gesture, Time.time - gestureStart);
+            hands.FitArms(orbit.Camera.transform, IsMounted ? target : null);
         }
 
         public bool TryToggleVehicle()
         {
-            if (IsDriving)
-            {
-                LeaveVehicle();
-                return true;
-            }
+            if (IsDriving) return TryLeaveVehicle();
             if (IsCycling) { LeaveBicycle(); return true; }
-            if (!ControlsEnabled || orbit == null || !isActiveAndEnabled || aboard || IsSwimming)
+            if (!ControlsEnabled || orbit == null || !isActiveAndEnabled || aboard || IsSwimming || combatHealth.IsDown)
                 return false;
 
             CampusBicycle bike = FindBicycle();
@@ -360,7 +453,7 @@ namespace FeicuiCampus
                 bicycle = bike;
                 ResetMotion();
                 controller.enabled = false;
-                orbit.BeginChase();
+                orbit.SeatEye = SeatEye;
                 return true;
             }
 
@@ -374,8 +467,7 @@ namespace FeicuiCampus
             aboard = true;
             ResetMotion();
             controller.enabled = false;
-            avatar.Root.gameObject.SetActive(false);
-            orbit.BeginChase();
+            orbit.SeatEye = SeatEye;
             return true;
         }
 
@@ -446,6 +538,13 @@ namespace FeicuiCampus
                 selected = candidate;
             }
             return selected;
+        }
+
+        private bool TryLeaveVehicle()
+        {
+            if (vehicle.SpeedKph > CampusVehicle.ExitSpeedKph) return false;
+            LeaveVehicle();
+            return true;
         }
 
         private void LeaveVehicle()
@@ -558,17 +657,14 @@ namespace FeicuiCampus
             ResetMotion();
             if (controller != null)
                 controller.enabled = true;
-            if (avatar != null)
-            {
-                avatar.Root.localPosition = Vector3.zero;
-                avatar.Root.localRotation = Quaternion.identity;
-                avatar.Root.gameObject.SetActive(true);
-            }
+            avatar?.Stand();
         }
 
         private void ResetMotion()
         {
             planarVelocity = Vector3.zero;
+            stepSpeed = landing = turnRate = steering = 0;
+            gesture = CampusFrogActor.Motion.Idle;
             verticalSpeed = -3.2f;
             grounded = false;
             jumpBuffer = 0f;

@@ -6,14 +6,54 @@ namespace FeicuiCampus
     internal static class CampusLakeLandmarks
     {
         // The three arches and the embankment share a profile with the physical deck.
-        private const float WestX = CampusLayout.BridgeWestX, EastX = CampusLayout.BridgeEastX, CenterZ = CampusLayout.BridgeZ;
+        // Local model coordinates. Scale the collision and the render mesh together at the bridge root.
+        private const float WestX = -144f, EastX = 54.6f, CenterZ = 0f;
         private const float HalfWidth = 2.1f;
         private const float CrownHeight = 4.1f, FootingY = -1.75f;
         private const float RailWidth = .36f, RailHeight = .84f;
         private const int ArchSegments = 25;
 
-        internal static void BuildBridge(CampusMeshBatch batch, CampusMaterials materials, Transform root)
+        // From OSM path 324985481, projected in the same frame as the lake.
+        // The longitudinal model axis is X. A NE direction requires negative Unity yaw.
+        internal static readonly Vector2 LibraryWest = new(-75.797f, -149.268f);
+        internal static readonly Vector2 LibraryEast = new(-24.295f, -120.569f);
+        internal static readonly Vector2 MainWest = new(-72.053f, -4.715f);
+        internal static readonly Vector2 MainEast = new(-12.081f, -5.226f);
+        internal static readonly (Vector2 start, Vector2 end, string name)[] Crossings =
         {
+            (MainWest, MainEast, "白鹭桥 · OSM 324750796"),
+            (LibraryWest, LibraryEast, "图书馆东桥 · OSM 324985481")
+        };
+
+        internal static bool Near(Vector3 p, Vector2 start, Vector2 end, float margin)
+        {
+            Vector2 at = CampusSitePlan.Plan(p);
+            Vector2 axis = end - start;
+            float t = Mathf.Clamp01(Vector2.Dot(at - start, axis) / axis.sqrMagnitude);
+            return (at - start - axis * t).sqrMagnitude < (HalfWidth + margin) * (HalfWidth + margin);
+        }
+
+        internal static void BuildBridges(CampusMaterials materials, Transform parent)
+        {
+            foreach (var (start, end, name) in Crossings)
+            {
+                Vector2 axis = end - start;
+                BuildBridgeAt(materials, parent, name, CampusSitePlan.World((start + end) * .5f),
+                    -Mathf.Atan2(axis.y, axis.x) * Mathf.Rad2Deg, axis.magnitude);
+            }
+        }
+
+        private static void BuildBridgeAt(CampusMaterials materials, Transform parent, string name,
+            Vector3 midpoint, float yaw, float span)
+        {
+            var root = CampusGeometry.Child(parent, name).transform;
+            float scale = span / (EastX - WestX);
+            var rotation = Quaternion.Euler(0, yaw, 0);
+            root.localPosition = midpoint - rotation * new Vector3((WestX + EastX) * .5f * scale, 0, 0);
+            root.localRotation = rotation;
+            // A 3.608 m design crown, about 4.19 m above the water. Height is estimated.
+            root.localScale = new Vector3(scale, .88f, 1f);
+            var batch = new CampusMeshBatch(root);
             if (CampusRebuiltSite.TryPlace("WhiteEgretBridge", root, new Vector3(0f, 0f, CenterZ)))
                 batch = null;
 
@@ -84,6 +124,7 @@ namespace FeicuiCampus
             {
                 AddPosts(batch, materials, paleStone, capStone);
                 AddLifesavingRing(batch, materials);
+                batch.Flush("White Egret masonry");
             }
 
             // One static, non-convex shell keeps the ramp continuous and leaves the arches open.

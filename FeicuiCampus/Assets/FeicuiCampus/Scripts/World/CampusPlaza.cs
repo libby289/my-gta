@@ -5,7 +5,7 @@ namespace FeicuiCampus
 {
     internal static class CampusPlaza
     {
-        internal static readonly Vector3 Center = CampusSitePlan.At(-10, 118.3f);
+        internal static readonly Vector3 Center = CampusSitePlan.At(-18, 238);
         internal const float FootprintScale = 1.85f;
         private const float StageHeight = .075f, StageRadius = 10.6f;
         private const float StairRise = .152f, StairTread = .91f;
@@ -81,10 +81,10 @@ namespace FeicuiCampus
                     Polar(rim + 4.62f, StageHeight, b), Polar(rim + 4.62f, StageHeight, a));
             }
 
-            Vector3 left = Mast(new Vector3(-15.2f, .56f, 6.1f), new Vector3(-13.8f, 7.8f, 5.42f));
-            Vector3 leftCrown = Mast(new Vector3(-5.3f, .96f, 15.0f), new Vector3(-6.3f, 8.72f, 13.6f));
-            Vector3 rightCrown = Mast(new Vector3(4.7f, .96f, 15.25f), new Vector3(5.65f, 9.32f, 12.9f));
-            Vector3 right = Mast(new Vector3(15.15f, .65f, 6.15f), new Vector3(13.9f, 10.12f, 4.91f));
+            Vector3 left = Mast(new Vector3(-15.2f, .56f, 6.1f), new Vector3(-14.6f, 10.85f, 3.7f));
+            Vector3 leftCrown = Mast(new Vector3(-5.3f, .96f, 15.0f), new Vector3(-6.3f, 12.9f, 10.95f));
+            Vector3 rightCrown = Mast(new Vector3(4.7f, .96f, 15.25f), new Vector3(5.65f, 13.45f, 10.95f));
+            Vector3 right = Mast(new Vector3(15.15f, .65f, 6.15f), new Vector3(14.6f, 12.1f, 3.7f));
             Vector3 leftLow = Stay(new Vector3(-12.1f, .37f, 15.7f), 3.0f);
             Vector3 rightLow = Stay(new Vector3(11.0f, .49f, 15.55f), 2.9f);
             Vector3 centerLow = Stay(new Vector3(-1.85f, .37f, 19.1f), 2.55f);

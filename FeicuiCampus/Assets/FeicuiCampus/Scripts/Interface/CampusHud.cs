@@ -7,11 +7,11 @@ using Text = UnityEngine.UI.Text;
 
 namespace FeicuiCampus
 {
-    public sealed class CampusHud : MonoBehaviour
+    public sealed partial class CampusHud : MonoBehaviour
     {
         private const float Margin = 28f;
-        private const float GaugeRangeKph = 45f;
         private const float ToastFade = 0.24f;
+        private const float GuideWidth = 384f;
         private static readonly Color32 Navy = new(13, 24, 38, 235);
         private static readonly Color32 Edge = new(78, 104, 113, 190);
         private static readonly Color32 Ivory = new(248, 238, 219, 255);
@@ -32,14 +32,22 @@ namespace FeicuiCampus
 
         private Font font, osFont;
         private Texture2D mapTexture;
+        private RectTransform mapPanel, mapRect, markerLayer, compactLabels;
         private RectTransform gameplay, playerMarker, goalMarker, hintPanel, speedPanel, hintKey;
         private RectTransform progressFill, speedFill, pauseCard, finishCard;
         private Text areaText, objectiveText, progressText, hintText, speedText, toastTitle, toastBody, finishSummary;
+        private RectTransform guidePanel, compactGuide, footControls, mountedControls, swimControls;
+        private Text guideContext, dismountAction, refillAction;
+        private readonly (Image cap, Text glyph, Text action)[] slots = new (Image, Text, Text)[4];
+        private enum Travel { Walking, Cycling, Driving, Swimming }
+        private (Travel travel, bool firstPerson, int slot) lastControls = (Travel.Walking, false, -1);
         private CanvasGroup toastGroup;
         private GameObject overlay;
         private int lastCompleted = -1, lastTotal = -1, lastSpeed = -1;
         private string lastHint;
         private double toastUntil;
+
+        public bool MapExpanded { get; private set; }
 
         public static CampusHud Create(Transform parent)
         {
@@ -62,7 +70,7 @@ namespace FeicuiCampus
         }
 
         public void UpdateView(string area, string objective, string hint, bool driving, float speedKph,
-            Vector3 position, Vector3 heading, Vector3? objectivePosition, int completed, int total)
+            Vector3 position, Vector3 heading, Vector3? objectivePosition, int completed, int total, float gaugeRangeKph = 45f)
         {
             areaText.text = string.IsNullOrWhiteSpace(area) ? "翡翠湖校园" : area;
             objectiveText.text = string.IsNullOrWhiteSpace(objective) ? "自由探索" : objective;
@@ -77,11 +85,12 @@ namespace FeicuiCampus
                 {
                     lastSpeed = kph;
                     speedText.text = kph.ToString();
-                    SetMeter(speedFill, kph / GaugeRangeKph);
+                    SetMeter(speedFill, kph / Mathf.Max(1f, gaugeRangeKph));
                 }
             }
 
             playerMarker.anchoredPosition = CampusHudMap.Project(position);
+            UpdateWaypoint();
             if (heading.x * heading.x + heading.z * heading.z > 0.0001f)
                 playerMarker.localRotation = Quaternion.Euler(0, 0, -Mathf.Atan2(heading.x, heading.z) * Mathf.Rad2Deg);
             goalMarker.gameObject.SetActive(objectivePosition.HasValue);
@@ -113,6 +122,7 @@ namespace FeicuiCampus
 
         private void Update()
         {
+            if (MapExpanded) UpdateAtlas();
             if (toastGroup == null || !toastGroup.gameObject.activeSelf)
                 return;
 
@@ -139,6 +149,9 @@ namespace FeicuiCampus
 
             var objectives = Card(gameplay, "Objectives", TopLeft, Margin, -Margin, 384, 156, Jade);
             areaText = Label(objectives, "Area", "", 24, 16, 11, 352, 34, Ivory, bold: true);
+            areaText.resizeTextForBestFit = true;
+            areaText.resizeTextMinSize = 14;
+            areaText.resizeTextMaxSize = 24;
             Block(objectives, "Divider", 16, 53, 352, 1, Edge);
             Label(objectives, "ObjectiveCaption", "当前目标", 16, 16, 59, 156, 22, Mist);
             progressText = Label(objectives, "Progress", "", 17, 234, 59, 134, 22, Amber, TextAnchor.MiddleRight);
@@ -146,18 +159,21 @@ namespace FeicuiCampus
             progressFill = Meter(objectives, 16, 144, 352, Jade);
 
             BuildMap(gameplay);
-            speedPanel = Card(gameplay, "Speedometer", BottomRight, -Margin, Margin, 168, 110, Jade);
-            Label(speedPanel, "Caption", "车速", 16, 16, 11, 136, 23, Mist);
-            speedText = Label(speedPanel, "Speed", "0", 40, 16, 32, 81, 52, Ivory, TextAnchor.MiddleRight, bold: true);
-            Label(speedPanel, "Unit", "公里/时", 15, 103, 51, 57, 28, Mist);
-            speedFill = Meter(speedPanel, 16, 94, 136, Jade);
+            BuildControls(gameplay);
+            BuildFestivalHud(gameplay);
+            speedPanel = Card(gameplay, "Speedometer", TopLeft, Margin, -Margin - 168, 384, 72, Jade);
+            Label(speedPanel, "Caption", "车速", 17, 16, 12, 100, 36, Mist);
+            speedText = Label(speedPanel, "Speed", "0", 32, 148, 6, 148, 46, Ivory, TextAnchor.MiddleRight, bold: true);
+            Label(speedPanel, "Unit", "公里/时", 15, 304, 20, 64, 28, Mist, TextAnchor.MiddleRight);
+            speedFill = Meter(speedPanel, 16, 58, 352, Jade);
 
             hintPanel = Card(gameplay, "InteractionHint", Bottom, 0, 64, 160, 56, Jade);
             hintKey = Keycap(hintPanel, "E", 12, 12, 32);
             hintText = Label(hintPanel, "Action", "", 19, 56, 4, 88, 48, Ivory);
             hintPanel.gameObject.SetActive(false);
 
-            var toast = Card(gameplay, "Toast", Vector2.zero, Margin, Margin, 384, 112, Amber);
+            // Keep the bottom-left combat strip clear (its top is 114 units above the bottom).
+            var toast = Card(gameplay, "Toast", Vector2.zero, Margin, 140, 384, 112, Amber);
             toastGroup = toast.gameObject.AddComponent<CanvasGroup>();
             toastGroup.blocksRaycasts = false;
             toastGroup.interactable = false;
@@ -165,6 +181,7 @@ namespace FeicuiCampus
             toastBody = Label(toast, "Body", "", 17, 16, 42, 352, 59, Ivory, TextAnchor.UpperLeft);
             toast.gameObject.SetActive(false);
 
+            BuildAtlas(root);
             var shade = Stretch(root, "Overlay");
             Paint(shade, new Color32(6, 13, 23, 195));
             overlay = shade.gameObject;
@@ -180,23 +197,145 @@ namespace FeicuiCampus
             UpdateView(null, null, null, false, 0, CampusLayout.PlayerStart, Vector3.forward, null, 0, 0);
         }
 
+        public void SetControls(CampusPlayer player)
+        {
+            if (player == null)
+                return;
+
+            Travel travel = player.IsCycling ? Travel.Cycling : player.IsDriving ? Travel.Driving :
+                player.IsSwimming ? Travel.Swimming : Travel.Walking;
+            bool fists = player.Combat == null || (int)player.Combat.CurrentWeaponType == 0;
+            UpdateFestivalHud(player, travel == Travel.Walking);
+            ShowControls(travel, player.FirstPerson, fists ? 0 : (int)player.Combat.CurrentWeaponType);
+        }
+
+        private void ShowControls(Travel travel, bool firstPerson, int slot)
+        {
+            if (lastControls == (travel, firstPerson, slot))
+                return;
+
+            if (lastControls.travel != travel || lastControls.slot < 0)
+            {
+                bool mounted = travel == Travel.Cycling || travel == Travel.Driving;
+                footControls.gameObject.SetActive(travel == Travel.Walking);
+                mountedControls.gameObject.SetActive(mounted);
+                swimControls.gameObject.SetActive(travel == Travel.Swimming);
+                dismountAction.text = travel == Travel.Cycling ? "下单车" : "停稳后下车";
+                var body = mounted ? mountedControls : travel == Travel.Swimming ? swimControls : footControls;
+                guidePanel.sizeDelta = new Vector2(GuideWidth, 52 + body.sizeDelta.y + 92);
+            }
+
+            if (lastControls.slot != slot)
+            {
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    bool selected = i == slot;
+                    slots[i].cap.color = selected ? Jade : KeyFill;
+                    slots[i].glyph.color = selected ? Navy : Ivory;
+                    slots[i].action.color = selected ? Jade : Ivory;
+                }
+                refillAction.color = slot == 0 ? Mist : Ivory;
+            }
+
+            string mode = travel switch
+            {
+                Travel.Cycling => "骑行",
+                Travel.Driving => "驾驶",
+                Travel.Swimming => "游泳",
+                _ => "步行"
+            };
+            guideContext.text = mode + (firstPerson ? "  ·  第一人称" : "  ·  第三人称");
+            lastControls = (travel, firstPerson, slot);
+        }
+
+        public void ToggleGuide()
+        {
+            bool compact = guidePanel.gameObject.activeSelf;
+            guidePanel.gameObject.SetActive(!compact);
+            compactGuide.gameObject.SetActive(compact);
+        }
+
+        private void BuildControls(RectTransform parent)
+        {
+            compactGuide = Card(parent, "Show keys", BottomRight, -Margin, Margin, 146, 46, Jade);
+            Shortcut(compactGuide, 10, 10, "F1", "键鼠指南", 40, 76);
+            compactGuide.gameObject.SetActive(false);
+            guidePanel = Card(parent, "Controls", BottomRight, -Margin, Margin, GuideWidth, 314, Jade);
+            Label(guidePanel, "Title", "键鼠指南", 19, 16, 8, 85, 30, Ivory, bold: true);
+            Label(guidePanel, "Collapse", "F1 收起", 14, 108, 8, 74, 30, Mist);
+            guideContext = Label(guidePanel, "Mode", "", 16, 184, 8, 184, 30, Jade, TextAnchor.MiddleRight);
+            Block(guidePanel, "Divider", 16, 42, 352, 1, Edge);
+
+            footControls = Top(guidePanel, "Walking", 0, 52, GuideWidth, 170);
+            Shortcut(footControls, 16, 0, "WASD", "移动", 60);
+            Shortcut(footControls, 136, 0, "Shift", "奔跑", 52);
+            Shortcut(footControls, 256, 0, "空格", "跳跃", 44);
+            Shortcut(footControls, 16, 34, "E", "互动 / 上车", actionWidth: 128);
+            Shortcut(footControls, 200, 34, "F", "开关车门", actionWidth: 128);
+            Shortcut(footControls, 16, 68, "G", "挥手");
+            Shortcut(footControls, 136, 68, "H", "大笑");
+            Shortcut(footControls, 256, 68, "J", "跳舞");
+            Block(footControls, "Divider", 16, 102, 352, 1, Edge);
+
+            slots[0] = Shortcut(footControls, 16, 110, "1", "拳头", 26, 42);
+            slots[1] = Shortcut(footControls, 94, 110, "2", "泡泡枪", 26, 54);
+            slots[2] = Shortcut(footControls, 188, 110, "3", "彩喷枪", 26, 54);
+            slots[3] = Shortcut(footControls, 282, 110, "4", "连发枪", 26, 54);
+            Shortcut(footControls, 16, 144, "左键", "攻击", 44);
+            Shortcut(footControls, 136, 144, "右键", "瞄准", 44);
+            refillAction = Shortcut(footControls, 256, 144, "R", "补充").action;
+
+            mountedControls = Top(guidePanel, "Mounted", 0, 52, GuideWidth, 60);
+            Shortcut(mountedControls, 16, 0, "W / S", "前进 / 后退", 56, 106);
+            Shortcut(mountedControls, 200, 0, "A / D", "转向", 56);
+            Shortcut(mountedControls, 16, 34, "空格", "刹车", 56);
+            dismountAction = Shortcut(mountedControls, 200, 34, "E", "下车", 56, 106).action;
+
+            swimControls = Top(guidePanel, "Swimming", 0, 52, GuideWidth, 26);
+            Shortcut(swimControls, 16, 0, "WASD", "游泳", 60);
+            Shortcut(swimControls, 200, 0, "Shift", "加速", 52);
+
+            var common = Place(guidePanel, "Common", Vector2.zero, 0, 0, GuideWidth, 82);
+            Block(common, "Divider", 16, 0, 352, 1, Edge);
+            Shortcut(common, 16, 10, "鼠标", "环视", 44);
+            Shortcut(common, 136, 10, "V", "视角");
+            Shortcut(common, 256, 10, "M", "放大地图", actionWidth: 76);
+            Shortcut(common, 16, 44, "B", "时间", 28, 38);
+            Shortcut(common, 100, 44, "F6", "画质", 32, 38);
+            Shortcut(common, 188, 44, "F11", "全屏", 39, 38);
+            Shortcut(common, 279, 44, "Esc", "暂停", 42, 40);
+            ShowControls(Travel.Walking, false, 0);
+        }
+
+        private (Image cap, Text glyph, Text action) Shortcut(RectTransform parent, float x, float y,
+            string key, string action, float keyWidth = 30, float actionWidth = 52)
+        {
+            var cap = Block(parent, "Key" + key, x, y, keyWidth, 26, KeyFill);
+            var glyph = Label(cap, "Glyph", key, 15, 0, 0, keyWidth, 26, Ivory, TextAnchor.MiddleCenter, bold: true);
+            var label = Label(parent, "Action" + key, action, 16, x + keyWidth + 6, y, actionWidth, 26, Ivory);
+            return (cap.GetComponent<Image>(), glyph, label);
+        }
+
         private void BuildMap(RectTransform parent)
         {
             const float inset = 12f, mapTop = 42f, footerHeight = 52f;
             Vector2 size = CampusHudMap.Size;
-            var panel = Card(parent, "Minimap", TopRight, -Margin, -Margin,
+            mapPanel = Card(parent, "Minimap", TopRight, -Margin, -Margin,
                 size.x + 2f * inset, mapTop + size.y + footerHeight, Jade);
-            Label(panel, "Title", "校园地图", 19, inset, 8, 164, 28, Ivory, bold: true);
-            Label(panel, "North", "↑ 北", 16, size.x + inset - 56f, 8, 56, 28, Mist, TextAnchor.MiddleRight);
+            Label(mapPanel, "Title", "翡翠湖 · 校园", 17, inset, 8, 116, 28, Ivory, bold: true);
+            Label(mapPanel, "MapScaleAction", "M  放大", 15, size.x - 102, 8, 66, 28, Jade, TextAnchor.MiddleRight);
+            Label(mapPanel, "North", "↑ 北", 15, size.x + inset - 48f, 8, 48, 28, Mist, TextAnchor.MiddleRight);
 
-            var map = Top(panel, "CampusMap", inset, mapTop, size.x, size.y);
-            var mapImage = map.gameObject.AddComponent<RawImage>();
+            mapRect = Top(mapPanel, "CampusMap", inset, mapTop, size.x, size.y);
+            var mapImage = mapRect.gameObject.AddComponent<RawImage>();
             mapImage.raycastTarget = false;
             mapTexture = CampusHudMap.Draw();
             mapImage.texture = mapTexture;
-            map.gameObject.AddComponent<RectMask2D>();
+            mapRect.gameObject.AddComponent<RectMask2D>();
+            compactLabels = Stretch(mapRect, "CompactLandmarks");
+            markerLayer = Stretch(mapRect, "MarkerLayer");
 
-            var captions = new List<Rect>(4);
+            var captions = new List<Rect>(9);
             LandmarkLabel("Lake", CampusLayout.LakeName, CampusHudMap.Project(CampusLayout.Lake), new Vector2(-38f, -3f));
             LandmarkLabel("Gate", "北门", CampusHudMap.Project(CampusSitePlan.Gate), new Vector2(20f, 10f));
             LandmarkLabel("Canteen", "食堂", CampusHudMap.Project(CampusLayout.Building("west-cafe").Position), new Vector2(-20f, 3f));
@@ -205,15 +344,18 @@ namespace FeicuiCampus
             Vector2[] fields = CampusSitePlan.SportFields;
             LandmarkLabel("SportFields", "运动场", CampusHudMap.Project((fields[0] + fields[1]) * .5f), new Vector2(0, 17f));
 
-            goalMarker = Diamond(map, Center, 0, 0);
-            playerMarker = Arrow(map, Center, 0, 0);
+            LandmarkLabel("Lecture", "教学区", CampusHudMap.Project(CampusSitePlan.TeachingCourt), new Vector2(21, -5));
+            LandmarkLabel("Towers", "科教楼", CampusHudMap.Project(CampusLayout.Building("science").Position), new Vector2(21, 3));
+            LandmarkLabel("Residence", "生活区", CampusHudMap.Project(CampusLayout.Building("dorm-g").Position), new Vector2(-22, 3));
+            goalMarker = Diamond(markerLayer, Center, 0, 0);
+            playerMarker = Arrow(markerLayer, Center, 0, 0);
 
             float legendY = mapTop + size.y + 6f;
-            Arrow(panel, TopLeft, 20, -(legendY + 12f)).localScale = Vector3.one * 0.75f;
-            Label(panel, "PlayerLegend", "当前位置", 15, 33, legendY, 104, 24, Mist);
-            Diamond(panel, TopLeft, 156, -(legendY + 12f)).localScale = Vector3.one * 0.75f;
-            Label(panel, "GoalLegend", "目标", 15, 169, legendY, 88, 24, Mist);
-            Label(panel, "MapAttribution", "© OpenStreetMap contributors", 12, inset, legendY + 22f,
+            Arrow(mapPanel, TopLeft, 20, -(legendY + 12f)).localScale = Vector3.one * 0.75f;
+            Label(mapPanel, "PlayerLegend", "当前位置", 15, 33, legendY, 104, 24, Mist);
+            Diamond(mapPanel, TopLeft, 156, -(legendY + 12f)).localScale = Vector3.one * 0.75f;
+            Label(mapPanel, "GoalLegend", "目标", 15, 169, legendY, 88, 24, Mist);
+            Label(mapPanel, "MapAttribution", "© OpenStreetMap contributors", 12, inset, legendY + 22f,
                 size.x, 18, Mist);
 
             void LandmarkLabel(string name, string text, Vector2 anchor, Vector2 preferredOffset)
@@ -230,7 +372,7 @@ namespace FeicuiCampus
                         continue;
 
                     captions.Add(bounds);
-                    var caption = Label(map, name, text, fontSize, bounds.x, bounds.y, width, height, Mist, TextAnchor.MiddleCenter);
+                    var caption = Label(compactLabels, name, text, fontSize, bounds.x, bounds.y, width, height, Mist, TextAnchor.MiddleCenter);
                     caption.gameObject.AddComponent<UnityEngine.UI.Outline>().effectColor = Navy;
                     return;
                 }
@@ -284,11 +426,6 @@ namespace FeicuiCampus
                 return "互动";
             if (hint.Length > 1 && (hint[0] == 'E' || hint[0] == 'e') && (char.IsWhiteSpace(hint[1]) || "·:：—-".Contains(hint[1])))
                 hint = hint.Substring(1).Trim().TrimStart('·', ':', '：', '—', '-').TrimStart();
-            // CampusPlayer passes the vehicle prompts through as English control-layer strings.
-            if (hint == "Exit shuttle")
-                return "下车";
-            if (hint.StartsWith("Drive ", StringComparison.Ordinal))
-                return "驾驶 " + hint.Substring(6);
             return hint;
         }
 

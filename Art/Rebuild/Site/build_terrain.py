@@ -89,6 +89,9 @@ def build_terrain(scene):
     x, y = np.array(shore).T
     east = coordinate_axis(702, np.min(x)-12, np.max(x)+12)
     north = coordinate_axis(690, np.min(y)-12, np.max(y)+12)
+    west = SITE.get('jadeTerrain')
+    if west:
+        east = np.r_[west['seam'],east[east > west['seam']+1.]]
     grid_east, grid_north = np.meshgrid(east, north)
     distance = signed_distance(shore,grid_east,grid_north)
     distance = np.maximum(distance,-signed_distance(island,grid_east,grid_north))
@@ -116,6 +119,12 @@ def build_terrain(scene):
                     lake_vertices.append((*planar[k],WATERLINE))
                     lake_uv.append((min(1,max(0,1+shore_distance[k]/4.1)),0))
                 lake_faces.append(tuple(remap[k] for k in face))
+    if west:
+        # Both meshes meet on the same flat datum at the western seam.
+        offset = len(xyz)
+        xyz = np.vstack([xyz,west['vertices']])
+        planar = xyz[:,:2]
+        faces.extend(tuple(offset+i for i in face) for face in west['faces'])
     grass, _ = material('Runtime grass preview','87906D')
     water, shader = material('Runtime water preview','487878')
     shader.inputs['Metallic'].default_value = .24
@@ -201,24 +210,25 @@ def survey(scene):
     scene['Attribution']='© OpenStreetMap contributors, ODbL 1.0. See REFERENCES.md.'
 
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-playable = bpy.context.scene
-playable.name = '01 | Playable terrain and waterline'
-build_terrain(playable)
-reference = bpy.data.scenes.new('02 | Georeferenced OSM study')
-survey(reference)
-notes = bpy.data.texts.new('SOURCE.txt')
-notes.write('Feicui Campus shoreline\n© OpenStreetMap contributors · ODbL 1.0\n'
-            'See REFERENCES.md and fit_site.py. Runtime elevation is authored.\n'
-            'Use the scene selector for the separate georeferenced survey study.\n')
-bpy.context.window.scene = reference
-for screen in bpy.data.screens:
-    for area in screen.areas:
-        if area.type=='VIEW_3D':
-            space=area.spaces.active
-            space.region_3d.view_perspective='CAMERA'
-            space.overlay.show_overlays=False
-bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE/'FeicuiTerrain.blend'),compress=True)
-if '--render' in sys.argv:
-    bpy.ops.render.render(write_still=True)
+if __name__ == '__main__':
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    playable = bpy.context.scene
+    playable.name = '01 | Playable terrain and waterline'
+    build_terrain(playable)
+    reference = bpy.data.scenes.new('02 | Georeferenced OSM study')
+    survey(reference)
+    notes = bpy.data.texts.new('SOURCE.txt')
+    notes.write('Feicui Campus shoreline\n© OpenStreetMap contributors · ODbL 1.0\n'
+                'See REFERENCES.md and fit_site.py. Runtime elevation is authored.\n'
+                'Use the scene selector for the separate georeferenced survey study.\n')
+    bpy.context.window.scene = reference
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            if area.type=='VIEW_3D':
+                space=area.spaces.active
+                space.region_3d.view_perspective='CAMERA'
+                space.overlay.show_overlays=False
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE/'FeicuiTerrain.blend'),compress=True)
+    if '--render' in sys.argv:
+        bpy.ops.render.render(write_still=True)

@@ -17,11 +17,6 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: FCX_Copper
-    second: {fileID: 2100000, guid: db7061bfa893b33d0fe3197e72324f39, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: FCX_Foundation
     second: {fileID: 2100000, guid: 1fc9c464ec644957fd9fc44d193e3f0a, type: 2}
   - first:
@@ -47,18 +42,28 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: FCX_GlassSmoke
+    second: {fileID: 2100000, guid: 8fb3f3b3d28e2e6c3c718775f13be07c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: FCX_Glow
     second: {fileID: 2100000, guid: 3608e97f01614b218b54e4d8f48c0e6f, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: FCX_Ivory
-    second: {fileID: 2100000, guid: 31339e45cfcbe8c78f5f7eae595ce053, type: 2}
+      name: FCX_Granite
+    second: {fileID: 2100000, guid: 1af6367d9b6381dee8d0a6b23f1b1b85, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: FCX_RoofMuted
-    second: {fileID: 2100000, guid: c6b99088afd41a0a536ac86ef561c590, type: 2}
+      name: FCX_Plaster
+    second: {fileID: 2100000, guid: 936b88e087ca71c82e9b3a53e0f2bdf3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FCX_RoofBlue
+    second: {fileID: 2100000, guid: 6f03763ce6eba77eb51219cb6fcd68aa, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -77,13 +82,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: FCX_Steel
+    second: {fileID: 2100000, guid: 5d1364909a6f8e9f97a8979102d4d86a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: FCX_StoneLight
     second: {fileID: 2100000, guid: ed3c79940a219f6a313faccc47c3cf7e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: FCX_TowerStone
-    second: {fileID: 2100000, guid: 45bb1e78329c9d3626eb50f71b3a9873, type: 2}
+      name: FCX_StoneMid
+    second: {fileID: 2100000, guid: 3917990c8348d56096d0a3577326b043, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0
@@ -193,4 +203,4 @@ ModelImporter:
   additionalBone: 0
   userData: 
   assetBundleName: 
-  assetBundleVariant: 
+  assetBundleVariant:

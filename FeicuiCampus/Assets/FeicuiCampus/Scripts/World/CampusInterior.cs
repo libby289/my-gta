@@ -32,31 +32,48 @@ namespace FeicuiCampus
             return Mathf.Clamp(1 + Mathf.FloorToInt(localHeight / StoreyHeight + .5f), 1, FloorCount);
         }
 
-        /// <summary>Returns a clear point just above the shared stair landing on a one-based storey.</summary>
+        /// <summary>Returns a clear point on the stair landing, or inside a single-storey foyer.</summary>
         public Vector3 FloorLanding(int floor)
         {
             if (floor < 1 || floor > FloorCount)
                 throw new System.ArgumentOutOfRangeException(nameof(floor));
 
-            return Root.TransformPoint(new Vector3(StairDividerX, (floor - 1) * StoreyHeight + .09f, StairDoorZ));
+            float x = FloorCount == 1 ? 9.6f : StairDividerX;
+            return Root.TransformPoint(new Vector3(x, (floor - 1) * StoreyHeight + .09f, StairDoorZ));
         }
 
-        private static int Storeys(CampusBuildingKind kind) => kind switch
+        private static int Storeys(CampusBuilding data) => data.Id switch
         {
-            CampusBuildingKind.Science => 4,
-            CampusBuildingKind.Library or CampusBuildingKind.Arts or CampusBuildingKind.Lecture or CampusBuildingKind.Residence => 3,
-            _ => 2
+            "library" => 5,
+            "dorm-m" => 10,
+            "training" or "west-cafe" => 3,
+            "cafe-five" => 1, // Only the public foyer is modelled.
+            _ => data.Kind switch
+            {
+                CampusBuildingKind.Science => 4,
+                CampusBuildingKind.Library or CampusBuildingKind.Arts or CampusBuildingKind.Lecture or CampusBuildingKind.Residence => 3,
+                _ => 2
+            }
         };
 
         public static CampusInterior Build(Transform parent, CampusBuilding data, CampusMaterials m)
         {
             var root = CampusGeometry.Child(parent, "Interior · " + data.Name).transform;
             int index = System.Array.FindIndex(CampusLayout.Buildings, x => x.Id == data.Id);
+            bool college = index < 0;
+            if (college)
+            {
+                int extra = CampusCollegeDoor.IndexOf(data.Id);
+                if (extra < 0) throw new System.ArgumentException("Unknown room " + data.Id, nameof(data));
+                index = CampusLayout.Buildings.Length + extra;
+            }
             root.localPosition = data.InteriorOrigin(index);
-            int floorCount = Storeys(data.Kind);
+            int floorCount = Storeys(data);
             var b = new CampusMeshBatch(root);
-            VShell(root, b, data, m);
-            switch (data.Kind)
+            VShell(root, b, data, m, floorCount > 1);
+            if (college) CollegeLobby(root, b, data, m);
+            else if (IsServiceBuilding(data.Id)) ServiceFloor(root, b, data, m, 1);
+            else switch (data.Kind)
             {
                 case CampusBuildingKind.Library: Library(root, b, m); break;
                 case CampusBuildingKind.Lecture: ClassRoom(root, b, m); break;
@@ -67,27 +84,96 @@ namespace FeicuiCampus
                 case CampusBuildingKind.Sport: Arena(root, b, m); break;
                 default: Reception(root, b, m); break;
             }
-            StairEntry(root, b, m, 1);
+            bool tall = data.Id is "library" or "dorm-m";
+            if (tall) FloorDirectory(root, b, m, data.Id == "library");
+            if (floorCount > 1) StairEntry(root, b, m, 1);
             b.Flush(data.Eng + " · playable interior");
-            BuildStairLevel(root, m, 1, floorCount);
+            if (floorCount > 1) BuildStairLevel(root, m, 1, floorCount);
 
+            // Capture the ground floor before adding upper children or host-owned NPCs.
+            FloorView view = null;
+            if (tall && Application.isPlaying)
+            {
+                view = root.gameObject.AddComponent<FloorView>();
+                view.Initialize(floorCount);
+                view.Capture(root, 1);
+            }
             for (int floor = 2; floor <= floorCount; ++floor)
             {
                 var level = CampusGeometry.Child(root, $"Floor {floor}").transform;
                 level.localPosition = Vector3.up * ((floor - 1) * StoreyHeight);
                 BuildUpperFloor(level, data, m, floor);
                 BuildStairLevel(level, m, floor, floorCount);
+                if (view) view.Capture(level, floor);
             }
             return new CampusInterior(root, floorCount);
         }
 
-        private static void VShell(Transform root, CampusMeshBatch b, CampusBuilding data, CampusMaterials m)
+        // This runtime-only component owns rendering flags, never active state, physics,
+        // doors or NPCs. Keep the adjacent stair flights visible when looking up/down.
+        [DefaultExecutionOrder(1000)]
+        private sealed class FloorView : MonoBehaviour
         {
-            b.Box(m.Floorwood, new Vector3(0, -.09f, 0), new Vector3(RoomDeckWidth, .18f, RoomDeckDepth));
-            for (int i = 0; i < 23; ++i)
-                b.Box(i % 4 == 0 ? m.WoodDark : m.Wood, new Vector3(-11.0f + i, .004f, 0), new Vector3(.025f, .007f, 18.1f));
+            private Renderer[][] _renderers;
+            private Light[][] _lights;
+            private Camera _camera;
+            private int _last = -1;
+            private bool _stairs;
+
+            internal void Initialize(int count)
+            {
+                _renderers = new Renderer[count][];
+                _lights = new Light[count][];
+            }
+
+            internal void Capture(Transform level, int floor)
+            {
+                _renderers[floor - 1] = level.GetComponentsInChildren<Renderer>(true);
+                _lights[floor - 1] = level.GetComponentsInChildren<Light>(true);
+            }
+
+            private void LateUpdate()
+            {
+                if (!_camera || !_camera.isActiveAndEnabled) _camera = Camera.main;
+                if (!_camera || _lights == null) return;
+                Vector3 eye = transform.InverseTransformPoint(_camera.transform.position);
+                int current = Mathf.Clamp(Mathf.FloorToInt(eye.y / StoreyHeight), 0, _lights.Length - 1);
+                bool stairs = eye.x > SideWallX - 1.5f && eye.z < StairBackZ;
+                if (current == _last && stairs == _stairs) return;
+                _last = current;
+                _stairs = stairs;
+                for (int i = 0; i < _lights.Length; ++i)
+                {
+                    bool near = Mathf.Abs(i - current) <= 1;
+                    foreach (Renderer item in _renderers[i])
+                        if (item) item.forceRenderingOff = !near;
+                    foreach (Light item in _lights[i])
+                        if (item) item.enabled = i == current || (near && stairs);
+                }
+            }
+        }
+
+        private static void FloorDirectory(Transform root, CampusMeshBatch b, CampusMaterials m, bool library)
+        {
+            // Keep all signage on the back wall. Both library doors use this same foyer.
+            Vector3 p = new Vector3(0, 2.32f, 8.96f);
+            b.Box(library ? m.Jade : m.Ink, p, new Vector3(9.94f, .65f, .12f));
+            CampusArchitecture.Sign(root, "Upper floor directory",
+                library ? "2F 阅览    3F 特藏    4F 视听阅览    5F 校史馆" : "2–9F  学生公寓       10F  公共自习室",
+                p + Vector3.back * .08f, .47f, CampusMaterials.Paint("FFF0D6"), chinese: true);
+        }
+
+        private static void VShell(Transform root, CampusMeshBatch b, CampusBuilding data, CampusMaterials m, bool stairs)
+        {
+            bool services = IsServiceBuilding(data.Id);
+            if (!services)
+            {
+                b.Box(m.Floorwood, new Vector3(0, -.09f, 0), new Vector3(RoomDeckWidth, .18f, RoomDeckDepth));
+                for (int i = 0; i < 23; ++i)
+                    b.Box(i % 4 == 0 ? m.WoodDark : m.Wood, new Vector3(-11.0f + i, .004f, 0), new Vector3(.025f, .007f, 18.1f));
+            }
             CampusGeometry.Collider(root, "Walkable floor", new Vector3(0, -.102f, 0), new Vector3(RoomDeckWidth, .204f, RoomDeckDepth));
-            RoomEnvelope(root, b, m, data.Kind, groundFloor: true);
+            RoomEnvelope(root, b, m, data.Kind, groundFloor: true, stairs: stairs);
             CeilingFinish(root, data.Kind, workshop: false);
             for (int row = -1; row <= 1; ++row)
                 for (int col = -1; col <= 1; ++col)
@@ -95,7 +181,7 @@ namespace FeicuiCampus
                     float x = col * 6.9f, z = row * 5.8f;
                     CeilingFixture(root, b, m, new Vector3(x, 4.475f, z), 2.8f, .37f);
                     if (col == 0 || row == 0)
-                        PointLight(root, new Vector3(x, 3.78f, z), row == 0 ? 5.8f : 4.3f, 12.4f, "FFF0DB");
+                        PointLight(root, new Vector3(x, 3.78f, z), row == 0 ? 5.8f : 4.3f, 12.4f, "FFF0DB", spotShadow: row == 0 && col == 0);
                 }
             for (int side = -1; side <= 1; side += 2)
             {
@@ -109,17 +195,18 @@ namespace FeicuiCampus
             CampusArchitecture.Sign(root, "Interior exit sign", "出口   EXIT", new Vector3(0, 2.85f, -8.92f), .42f,
                 CampusMaterials.Paint("193D4A"), 180, true);
             b.Box(m.Carpet, new Vector3(0, .013f, -7.15f), new Vector3(2.92f, .016f, 3.45f));
+            if (services) return; // The service interiors have their own floor finishes and directory boards.
             // Keep the lower line visible above the teaching boards from walking height.
             float signOffset = data.Kind is CampusBuildingKind.Lecture or CampusBuildingKind.Science ? .24f : 0f;
             b.Box(m.Ink, new Vector3(0, 3.33f + signOffset, 9.065f), new Vector3(10.0f, 1.0f, .09f));
-            CampusArchitecture.Sign(root, "Interior room name", data.Id == "west-cafe" ? "第一食堂 · 一楼" : data.Name,
+            CampusArchitecture.Sign(root, "Interior room name", data.Name,
                 new Vector3(0, 3.56f + signOffset, 8.997f), .73f, CampusMaterials.Paint("FFDEAF"), chinese: true);
             CampusArchitecture.Sign(root, "Interior room tag", data.Eng, new Vector3(0, 3.065f + signOffset, 8.996f),
                 .41f, CampusMaterials.Paint("ACCECA"));
         }
 
         private static void RoomEnvelope(Transform root, CampusMeshBatch b, CampusMaterials m, CampusBuildingKind kind,
-            bool groundFloor = false)
+            bool groundFloor = false, bool stairs = true, bool sideWindows = true)
         {
             const float h = RoomWallHeight;
             Material wall = kind == CampusBuildingKind.Arts
@@ -132,17 +219,17 @@ namespace FeicuiCampus
             b.Box(wall, new Vector3(0, h + .03f, 0), new Vector3(23.9f, .41f, 18.86f));
             for (int side = -1; side <= 1; side += 2)
             {
-                if (side == 1)
+                if (side == 1 && stairs)
                 {
                     StairDoorWall(root, b, m, wall);
                 }
                 else
                 {
-                    Vector3 sideCenter = new Vector3(-SideWallX, h / 2, 0);
+                    Vector3 sideCenter = new Vector3(side * SideWallX, h / 2, 0);
                     Vector3 sideSize = new Vector3(.26f, h, SideWallHalfLength * 2);
                     b.Box(wall, sideCenter, sideSize);
                     CampusGeometry.Collider(root, "Side wall", sideCenter, sideSize);
-                    b.Box(m.Ink, new Vector3(-11.71f, .20f, 0), new Vector3(.04f, .39f, 18.36f));
+                    b.Box(m.Ink, new Vector3(side * 11.71f, .20f, 0), new Vector3(.04f, .39f, 18.36f));
                 }
                 Vector3 endCenter = new Vector3(0, h / 2, side * 9.21f);
                 Vector3 endSize = new Vector3(23.81f, h, .29f);
@@ -162,9 +249,10 @@ namespace FeicuiCampus
                     CampusGeometry.Collider(root, "End wall", center, size);
                 }
                 b.Box(m.Ink, new Vector3(0, .20f, side * 9.03f), new Vector3(23.44f, .39f, .043f));
+                if (!sideWindows) continue;
                 for (int i = -2; i <= 2; ++i)
                 {
-                    if (side == 1 && i == -2 || groundFloor && side == -1 && i == 0) continue;
+                    if (stairs && side == 1 && i == -2 || groundFloor && side == -1 && i == 0) continue;
                     float z = i * 2.94f;
                     b.Box(m.WoodDark, new Vector3(side * 11.64f, 2.32f, z), new Vector3(.10f, 2.05f, 2.48f));
                     b.Box(m.BrightGlass, new Vector3(side * 11.57f, 2.32f, z), new Vector3(.041f, 1.79f, 2.22f));
@@ -419,7 +507,7 @@ namespace FeicuiCampus
             }
         }
 
-        private static void PointLight(Transform root, Vector3 p, float intensity, float range, string color = "FFE0B8")
+        private static void PointLight(Transform root, Vector3 p, float intensity, float range, string color = "FFE0B8", bool spotShadow = false)
         {
             var obj = CampusGeometry.Child(root, "Ceiling fill");
             obj.transform.localPosition = p;
@@ -428,7 +516,18 @@ namespace FeicuiCampus
             light.color = CampusMaterials.Paint(color);
             light.intensity = intensity;
             light.range = range;
-            light.shadows = LightShadows.None;
+            if (spotShadow)
+            {
+                light.type = LightType.Spot;
+                light.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                light.innerSpotAngle = 87f;
+                light.spotAngle = 125f;
+                light.intensity *= 2.5f;
+                light.shadows = LightShadows.Soft;
+                light.shadowStrength = .61f;
+                light.shadowNormalBias = .45f;
+            }
+            else light.shadows = LightShadows.None;
         }
     }
 }

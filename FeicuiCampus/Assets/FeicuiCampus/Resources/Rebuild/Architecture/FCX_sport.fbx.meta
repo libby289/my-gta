@@ -79,6 +79,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: FCX_SportTile
     second: {fileID: 2100000, guid: 5a606c23c5dd4d608faa47522f72c00d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FCX_Canopy
+    second: {fileID: 2100000, guid: a5ed4dc1250b2e55b9aefe5de52e752b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FCX_GymAzure
+    second: {fileID: 2100000, guid: d0b778f2050b5847a52e1824461f52d1, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

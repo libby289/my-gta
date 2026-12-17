@@ -27,6 +27,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: RoadTerracotta
+    second: {fileID: 2100000, guid: b1ba0d2df5255c3f8f4cd4442c8449f3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: RoadWalkSlabs
     second: {fileID: 2100000, guid: fae97c3e30c45701bf9d890d47512bbf, type: 2}
   materials:

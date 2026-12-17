@@ -48,6 +48,11 @@ def unity_surfaces(project, destination):
     texture_seed=texture_seed.read_text(encoding='utf8')
     for path in sorted(tex_folder.glob('*.png')):
         data=re.sub(r'(?m)^guid: .*$',f'guid: {texture_guid(path.stem)}',texture_seed)
+        if path.stem.endswith('_Normal'):
+            data=re.sub(r'(?m)^    sRGBTexture: 1$','    sRGBTexture: 0',data)
+            data=re.sub(r'(?m)^    textureType: 0$','    textureType: 1',data)
+            data=re.sub(r'(?m)^    normalMapFilter: 0$','    normalMapFilter: 1',data)
+            data=re.sub(r'(?m)^  textureType: 0$','  textureType: 1',data)
         save(path.with_name(path.name+'.meta'),data)
     for name, surface in COLORS.items():
         s=template.replace('m_Name: FeicuiLit','m_Name: FCX_'+name)
@@ -66,12 +71,28 @@ def unity_surfaces(project, destination):
             s=s.replace('m_LightmapFlags: 4','m_LightmapFlags: 2')
             s=re.sub(r'(?m)^    - _EmissionColor: .*$',
                      f'    - _EmissionColor: {srgb_form(surface.color,factor=surface.emissive)}',s)
+        relief=bool(surface.texture) and surface.texture!='Window'
+        if relief:
+            keys.append('_NORMALMAP')
+        if surface.texture=='Window':
+            # Keep the emission variant compiled in the player; glass tints are driven per time of day.
+            keys.append('_EMISSION')
+            s=s.replace('m_LightmapFlags: 4','m_LightmapFlags: 2')
+            s=re.sub(r'(?m)^    - _EmissionColor: .*$','    - _EmissionColor: {r: 0.000000, g: 0.000000, b: 0.000000, a: 1.000000}',s)
         if keys:
             s=s.replace('  m_ValidKeywords: []','  m_ValidKeywords:\n'+ '\n'.join('  - '+x for x in keys))
         if surface.texture:
             for slot in ('_BaseMap','_MainTex'):
                 s=s.replace(f'    - {slot}:\n        m_Texture: {{fileID: 0}}',
                             f'    - {slot}:\n        m_Texture: {{fileID: 2800000, guid: {texture_guid(surface.texture)}, type: 3}}')
+            # Glass shares the graded Window map for night emission; opaque surfaces get tangents-space relief.
+            if relief:
+                s=s.replace('    - _BumpMap:\n        m_Texture: {fileID: 0}',
+                            f'    - _BumpMap:\n        m_Texture: {{fileID: 2800000, guid: {texture_guid(surface.texture+"_Normal")}, type: 3}}')
+                s=re.sub(r'(?m)^    - _BumpScale: .*$','    - _BumpScale: 1',s)
+            elif surface.texture=='Window':
+                s=s.replace('    - _EmissionMap:\n        m_Texture: {fileID: 0}',
+                            f'    - _EmissionMap:\n        m_Texture: {{fileID: 2800000, guid: {texture_guid(surface.texture)}, type: 3}}')
         for key,value in floats.items():
             s=re.sub(rf'(?m)^    - {key}: .*$',f'    - {key}: {value:.6f}',s)
         path=mat_folder/f'FCX_{name}.mat'

@@ -1,0 +1,57 @@
+{
+  "assets": {
+    "Track400": {
+      "metres": [
+        102,
+        165
+      ],
+      "triangles": 37299,
+      "degenerates": 0,
+      "meshes": 7,
+      "solid_boxes": 58,
+      "height": 18.713
+    },
+    "WestPitch": {
+      "metres": [
+        74,
+        112
+      ],
+      "triangles": 16734,
+      "degenerates": 0,
+      "meshes": 7,
+      "solid_boxes": 41,
+      "height": 14.713
+    },
+    "VolleyballPark": {
+      "metres": [
+        100,
+        90
+      ],
+      "triangles": 25184,
+      "degenerates": 0,
+      "meshes": 5,
+      "solid_boxes": 89,
+      "height": 12.713
+    },
+    "NorthBasketball": {
+      "metres": [
+        84,
+        33
+      ],
+      "triangles": 16988,
+      "degenerates": 0,
+      "meshes": 5,
+      "solid_boxes": 44,
+      "height": 10.213
+    }
+  },
+  "first_lane_metres": 400.0,
+  "hall_clearances_m": [
+    13.0,
+    4.0,
+    35.0
+  ],
+  "instances": 5,
+  "total_boxes": 290,
+  "total_triangles": 133504
+}

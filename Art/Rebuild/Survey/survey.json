@@ -1,0 +1,36 @@
+{
+  "sourceFeatures": 227,
+  "waysUsed": 156,
+  "segments": 358,
+  "roadMetres": 8461,
+  "shoreMetres": 1576,
+  "jadeHectares": 62.18,
+  "jadePlayableHectares": 8.29,
+  "siteHectares": 99.68,
+  "lakeHectares": 4.57,
+  "cityRoadMetres": 9282,
+  "cityWays": 27,
+  "pedestrianRelations": [
+    20321034,
+    20701625,
+    4625688
+  ],
+  "citySegments": 19,
+  "metroWalks": 7,
+  "buildingsWithInteriors": 48,
+  "campusBuildings": 38,
+  "collegeBuildings": 10,
+  "entranceLinks": 48,
+  "externalDoors": 49,
+  "surfaceSquareMetres": {
+    "RoadMarking": 5249.9,
+    "RoadAsphalt": 140565.7,
+    "RoadTerracotta": 1094.2,
+    "RoadWalkSlabs": 71699.1,
+    "RoadSetts": 70999.5,
+    "RoadGranite": 5517.4,
+    "LakeWalk": 4112.3,
+    "LakeEdge": 420.8
+  },
+  "triangles": 48457
+}

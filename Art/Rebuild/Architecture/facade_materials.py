@@ -28,7 +28,7 @@ COLORS = {
     'Plaster':Surface('DCDDD3',.78,texture='Plaster'),
     'SandPlaster':Surface('DBD0B9',.77,texture='Plaster'),
     'Ivory':Surface('E4DDD1',.74,texture='Plaster'),
-    'TowerStone':Surface('CDCDD0',.66,texture='Stone'),
+    'TowerStone':Surface('B3ACA0',.66,texture='Stone'),
     'SportTile':Surface('D2CEC6',.63,texture='Tile'),
     'SportRed':Surface('A57760',.72,texture='Tile'),
     'DormSand':Surface('BEAE90',.67,texture='Stone'),
@@ -98,9 +98,17 @@ def textures(folder):
         'Wood':.928 + .031*np.sin(math.tau*(23*x+.061*cloudy))+.018*cloudy+.010*noise,
         'Tile':.965+.012*cloudy+.013*noise - .115*((yy%64 < 1) | (xx%96 < 1)),
     }
+    # Surface relief: the same height field drives Blender bump and a Unity normal map.
+    relief={'Granite':5.0,'Stone':8.0,'Plaster':7.0,'Wood':28.0,'Tile':1.6}
     for name,tile in tint.items():
         values=np.clip(np.rint(tile*255),0,255).astype(np.uint8)
         write_png(folder / f'{name}.png',np.repeat(values[:,:,None],3,axis=2))
+        dx=(np.roll(tile,-1,axis=1)-np.roll(tile,1,axis=1))*.5*relief[name]
+        dy=(np.roll(tile,-1,axis=0)-np.roll(tile,1,axis=0))*.5*relief[name]
+        nx,ny,nz=-dx,dy,np.ones_like(dx)
+        length=np.sqrt(nx*nx+ny*ny+nz*nz)
+        normal=np.stack([nx/length,ny/length,nz/length],axis=2)
+        write_png(folder / f'{name}_Normal.png',np.clip(np.rint((normal*.5+.5)*255),0,255).astype(np.uint8))
     # Approximate a reflected pale sky over a darker landscape in the glass.
     # Per-window UVs ensure the gradient follows the sill/head, even on curves.
     diffuse=.87+.12*np.exp(-((y-.27)/.38)**2)-.19*np.exp(-((y-.91)/.18)**2)

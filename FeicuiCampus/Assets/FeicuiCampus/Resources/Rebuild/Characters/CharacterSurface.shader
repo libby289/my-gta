@@ -108,5 +108,6 @@ Shader "FeicuiCampus/Rebuild/Character Surface"
         UsePass "Universal Render Pipeline/Lit/ShadowCaster"
         UsePass "Universal Render Pipeline/Lit/DepthOnly"
         UsePass "Universal Render Pipeline/Lit/DepthNormals"
+        UsePass "Universal Render Pipeline/Lit/MotionVectors"
     }
 }

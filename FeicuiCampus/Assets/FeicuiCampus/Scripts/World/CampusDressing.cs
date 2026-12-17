@@ -27,15 +27,23 @@ namespace FeicuiCampus
                     }
                 }
             }
-            BicycleStation(details, batch, materials, CampusSitePlan.At(-47.3f, -83.3f), 88, 5);
-            BicycleStation(details, batch, materials, CampusSitePlan.At(-133.2f, 96.4f), 180, 6);
-            BicycleStation(details, batch, materials, CampusSitePlan.At(84.0f, 35.1f), 90, 4);
-            BicycleStation(details, batch, materials, CampusSitePlan.At(134.4f, 127.1f), 180, 3);
-            TransitStop(details, batch, materials, CampusSitePlan.At(58.3f, 170f));
-            Wayfinding(details, batch, materials, CampusSitePlan.At(45.7f, 185f), 180, "励人湖 · 东风广场", "LIREN LAKE / DONGFENG PLAZA");
-            Wayfinding(details, batch, materials, CampusSitePlan.At(-39.1f, -22.5f), 175, "翡翠湖图书馆", "FEICUI LIBRARY");
-            Wayfinding(details, batch, materials, CampusSitePlan.At(20.8f, 55.0f), 90, "白鹭桥", "WHITE EGRET BRIDGE");
-            AddCourtEquipment(details);
+            BicycleStation(details, batch, materials, CampusSitePlan.At(-89, -156), 88, 5);
+            BicycleStation(details, batch, materials, CampusSitePlan.At(-374, 233), 180, 6);
+            BicycleStation(details, batch, materials, CampusSitePlan.At(58, 84), 90, 4);
+            BicycleStation(details, batch, materials, CampusSitePlan.At(335, 394), 180, 3);
+            TransitStop(details, batch, materials, CampusSitePlan.At(146, 497));
+            Wayfinding(details, batch, materials, CampusSitePlan.At(150, 544), 180, "励人湖 · 东风广场", "LIREN LAKE / DONGFENG PLAZA");
+            Wayfinding(details, batch, materials, CampusSitePlan.At(-91, -120), 175, "翡翠湖图书馆", "FEICUI LIBRARY");
+            Wayfinding(details, batch, materials, CampusSitePlan.At(-7, -10), 90, "白鹭桥", "WHITE EGRET BRIDGE");
+            Wayfinding(details, batch, materials, CampusSitePlan.At(181, 136), 180, "翡翠科教楼", "SCIENCE CENTRE");
+            Wayfinding(details, batch, materials, CampusSitePlan.At(328, 31), 90, "实验区 · 工程培训中心", "LABS / ENGINEERING");
+            Wayfinding(details, batch, materials, CampusSitePlan.At(302, 13), -90, "香樟东路", "XIANGZHANG E. RD.");
+            Wayfinding(details, batch, materials, CampusSitePlan.At(-287, 8), 180, "广玉兰路", "GUANGYULAN RD.");
+            Wayfinding(details, batch, materials, CampusSitePlan.At(-151, 187), 120, "香樟西路", "XIANGZHANG W. RD.");
+            Wayfinding(details, batch, materials, CampusSitePlan.At(37, 13), 180, "合欢路 · 教学区", "HEHUAN RD. / TEACHING");
+            Wayfinding(details, batch, materials, CampusSitePlan.At(78, 440), 180, "教育超市 · 工大书店", "CAMPUS MARKET / BOOKSHOP");
+            Wayfinding(details, batch, materials, CampusSitePlan.At(147, 398), -90, "校医院 · 综合服务", "CAMPUS CLINIC / SERVICES");
+            Wayfinding(details, batch, materials, CampusSitePlan.At(-258, 243), 180, "南苑超市 · 学生公寓", "NANYUAN MARKET / RESIDENCES");
             roadHardware.Flush();
             batch.Flush("Street fixture fallback meshes");
         }
@@ -48,24 +56,6 @@ namespace FeicuiCampus
             if (!accessCover) return;
             Vector3 lid = at - right * 1.47f + Vector3.up * .036f;
             if (!hardware.TryAdd("Manhole", lid, 0f)) AccessCover(batch, materials, lid, .32f);
-        }
-
-        private static void AddCourtEquipment(Transform root)
-        {
-            Vector3 courts = CampusSitePlan.World(CampusSitePlan.CourtsCenter, .053f);
-            for (int court = -1; court <= 1; ++court)
-            {
-                Vector3 center = courts + Vector3.forward * (court * 30.3f);
-                for (int end = -1; end <= 1; end += 2)
-                {
-                    // The court's baseline stays clear of the support post and its pad.
-                    Vector3 foot = center + Vector3.forward * (end * 13.85f);
-                    float yaw = end > 0 ? 0f : 180f;
-                    if (CampusRebuiltProps.TryPlace("BasketballHoop", root, foot, yaw))
-                        CampusGeometry.Collider(root, "Basketball post", foot,
-                            new Vector3(.35f, 2.44f, .33f), yaw).center = Vector3.up * 1.22f;
-                }
-            }
         }
 
         internal static void Facade(CampusMeshBatch batch, CampusBuilding data, CampusMaterials m)

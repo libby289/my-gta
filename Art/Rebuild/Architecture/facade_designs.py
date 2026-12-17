@@ -280,11 +280,10 @@ def general(b,geo,sign):
         # wall, accent, frame, bay rhythm, rooftop and envelope treatments
         'welcome': ('Ivory','Copper','RoofZinc',3,'loggia'),
         'hall': ('Plaster','DormGray','RoofZinc',4,'arts'),
-        'music': ('SandPlaster','Terracotta','Frame',4,'arts'),
         'east-cafe': ('SandPlaster','DiningJade','Frame',4,'food'),
         'west-cafe': ('Ivory','DormSand','RoofZinc',4,'food'),
         'north': ('SandPlaster','Copper','RoofZinc',4,'food'),
-        'cafe-five': ('Ivory','Terracotta','Frame',4,'food'),
+        'cafe-five': ('StoneLight','BlueTrim','Frame',4,'bath'),
         'lakeside': ('StoneLight','Wood','Frame',3,'books'),
         'studio': ('Plaster','BlueTrim','Frame',4,'studio'),
         'training': ('Plaster','DormSage','RoofZinc',4,'loggia'),
@@ -296,7 +295,7 @@ def general(b,geo,sign):
     faces=perimeter(-w,w,z,-z)
     for face_id,face in enumerate(faces):
         first=3.87 if b.kind=='Library' else 3.60
-        ground_bays(geo,face,.55,first,wall,doorway=face_id==0,glass='GlassMid',
+        ground_bays(geo,face,.55,first,wall,doorway=face_id==0,glass='GlassDark' if style=='bath' else 'GlassMid',
                     pitch=3.75 if style=='books' else 5.15,panel_fraction=.83 if style in ('food','books','loggia') else .68)
         floors=max(1,round((deck-first)/(3.35 if style not in ('books','arts') else 3.9)))
         count=max(3,round(face.length/(nominal+.45 if face_id%2==0 else nominal)))
@@ -312,6 +311,15 @@ def general(b,geo,sign):
                     for panel in range(1,3):
                         u=a+run*panel*.31
                         face.bar(geo,'Detail | cladding seams','StoneMid',u,u+.018,low+.025,high-.025,.001,.018)
+                    continue
+                if style=='bath':
+                    # High clerestory glazing, metal exhaust grilles and stone spandrels.
+                    face.opening(geo,wall,a,a+run,low,high,a+.48,a+run-.48,
+                                 low+(high-low)*.57,high-.38,depth=.16,glass='GlassMid',divisions=3)
+                    for j in range(3):
+                        y=low+.40+j*.16
+                        face.bar(geo,'Detail | exhaust louvres','Alloy',a+.59,a+run-.59,y,y+.094,-.06,.13)
+                    face.bar(geo,'Shell | blue stringer',accent,a,a+run,high-.17,high,-.06,.17)
                     continue
                 wide=.83 if style in ('books','food','studio') else .73
                 glazed='GlassWarm' if style in ('food','books') and (bay+floor)%4==2 else ('GlassMid' if (bay+face_id)%3 else 'Glass')
@@ -352,8 +360,11 @@ def general(b,geo,sign):
                 geo.prism('Shell | rooftop volumes',wall,((x0+x1)*.5,-z*.12,deck+y*.50),(x1-x0,-z*1.22,y),.10)
                 roof(geo,x0,x1,z*.49,-z*.73,deck+y,top='RoofZinc',perimeter_mat=accent,lip=.115,machinery=False)
     short_titles={
-        'west-cafe':('综合服务北楼','CANTEENS 01 / 02'),
-        'north':('教工餐厅','FACULTY DINING'),
+        'west-cafe':('综合北楼 · 第一、第二食堂','NORTH WING / CANTEENS 01 · 02'),
+        'east-cafe':('第三、第四、第五食堂','CANTEENS 03 / 04 / 05'),
+        'north':('综合楼 · 生活服务','CAMPUS SERVICES'),
+        'training':('综合南楼 · 大学生活动中心','SOUTH WING / STUDENT CENTRE'),
+        'cafe-five':('学生浴室','STUDENT BATHHOUSE'),
     }
     portal(geo,b,sign,material=edge,accent=accent,title=short_titles.get(b.id))
     if style in ('food','loggia'):

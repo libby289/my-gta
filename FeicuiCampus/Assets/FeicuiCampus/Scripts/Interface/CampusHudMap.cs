@@ -8,8 +8,8 @@ namespace FeicuiCampus
         internal static readonly Vector2 Size = new(264, 256);
 
         private const float Inset = 12f;
-        private const int Supersample = 2;
-        private static readonly float Scale = Mathf.Min(
+        private const int Supersample = 6;
+        internal static readonly float Scale = Mathf.Min(
             (Size.x - 2f * Inset) / (2f * CampusLayout.HalfWidth),
             (Size.y - 2f * Inset) / (2f * CampusLayout.HalfDepth));
 
@@ -19,6 +19,8 @@ namespace FeicuiCampus
         private static readonly Color32 Shoreline = new(91, 153, 151, 255);
         private static readonly Color32 Water = new(36, 81, 107, 255);
         private static readonly Color32 Island = new(54, 83, 73, 255);
+        private static readonly Color32 CityRoad = new(63, 86, 103, 255);
+        private static readonly Color32 Metro = new(113, 206, 244, 255);
         private static readonly Color32 PavedRoad = new(99, 122, 123, 255);
         private static readonly Color32 Footpath = new(68, 97, 94, 255);
         private static readonly Color32 ShorePath = new(119, 151, 123, 255);
@@ -46,7 +48,15 @@ namespace FeicuiCampus
             Vector2[] boundary = ProjectPoints(CampusSitePlan.Boundary);
             Vector2[] lake = ProjectPoints(CampusSitePlan.LakeOutline);
             Vector2[] island = ProjectPoints(CampusSitePlan.LakeIsland);
+            var jade = ProjectPoints(CampusJadeLake.Outer);
             Polygon(boundary, Land);
+            Polygon(jade, Water);
+            Polygon(ProjectPoints(CampusJadeLake.Island), Island);
+            Polyline(jade, 1f, Shoreline, closed: true);
+            foreach (var square in CampusOsmShoreline.PedestrianSquares) Polygon(ProjectPoints(square), Footpath);
+            foreach (var bed in CampusOsmShoreline.PedestrianBeds) Polygon(ProjectPoints(bed), Land);
+            foreach (var avenue in CampusSitePlan.CityRoutes)
+                Polyline(ProjectPoints(avenue.Points), Mathf.Max(1.1f, avenue.Width * Scale), CityRoad);
 
             Vector2 fieldSize = CampusSitePlan.SportFieldSize * Scale;
             foreach (Vector2 field in CampusSitePlan.SportFields)
@@ -60,6 +70,15 @@ namespace FeicuiCampus
                 Segment(center - halfMidline, center + halfMidline, .8f, FieldLine);
             }
 
+            Rectangle(Project(CampusSitePlan.CourtsCenter), CampusSitePlan.CourtsSize * Scale, 0, Field);
+            Rectangle(Project(new Vector2(-476, 90)), new Vector2(74, 112) * Scale, 0, Field);
+            Rectangle(Project(new Vector2(-483, 171)), new Vector2(84, 33) * Scale, 0, Field);
+            Rectangle(Project(CampusAquatics.Center), new Vector2(26.4f, 45.6f) * Scale, -.00367f, FieldLine);
+            Rectangle(Project(CampusAquatics.Center), new Vector2(21, 40) * Scale, -.00367f, Water);
+            foreach (var plot in CampusColleges.Footprints) Polygon(ProjectPoints(plot), Roof);
+            foreach (var courtPlot in CampusColleges.Courtyards) Polygon(ProjectPoints(courtPlot), Land);
+            foreach (var path in CampusOsmShoreline.MetroWalks)
+                Polyline(ProjectPoints(path.Points), Mathf.Max(.86f, path.Width * Scale), Footpath);
             DrawRoutes(paved: false);
             DrawRoutes(paved: true);
             Vector2 court = Project(CampusSitePlan.TeachingCourt);
@@ -72,19 +91,57 @@ namespace FeicuiCampus
 
             foreach (var building in CampusLayout.Buildings)
             {
+                if (building.Id == "innovation")
+                {
+                    var workshop = ProjectPoints(CampusWorkshop.Outline);
+                    Polyline(workshop, 1.2f, FeatureEdge, closed: true);
+                    Polygon(workshop, Roof);
+                    continue;
+                }
+                if (building.Id == "library")
+                {
+                    Vector2[] outline = CampusLandmarkExteriors.LibraryOutline(building);
+                    var rotation = building.Rotation;
+                    for (int i = 0; i < outline.Length; ++i)
+                        outline[i] = Project(building.Position + rotation * CampusSitePlan.World(outline[i]));
+                    Polyline(outline, 1.2f, FeatureEdge);
+                    Polygon(outline, Roof);
+                    continue;
+                }
                 Vector2 footprint = new Vector2(building.Width, building.Depth) * Scale;
                 Vector2 center = Project(building.Position);
                 float angle = -building.Yaw * Mathf.Deg2Rad;
                 Rectangle(center, footprint + Vector2.one * 1.2f, angle, FeatureEdge);
                 Rectangle(center, footprint, angle, building.Kind == CampusBuildingKind.Residence ? Residence : Roof);
+                if (building.Kind == CampusBuildingKind.Residence)
+                {
+                    var back = building.Position + building.Rotation * Vector3.forward * building.CourtSpan;
+                    var link = (building.Position + back) * .5f + building.Rotation * Vector3.right * building.CourtLinkX;
+                    Rectangle(Project(back), footprint, angle, Residence);
+                    Rectangle(Project(link), new Vector2(building.CourtLinkWidth, building.CourtGap) * Scale, angle, Residence);
+                    if (building.HasEastCourtWing)
+                    {
+                        Vector3 mid = (building.Position + back) * .5f;
+                        EastWing(building.CourtInnerX, building.CourtOuterX, building.CourtGap);
+                        EastWing(building.CourtCoreX, building.CourtInnerX, 15.2f);
+                        void EastWing(float west, float east, float depth)
+                        {
+                            Vector3 spot = mid + building.Rotation * Vector3.right * ((west + east) * .5f);
+                            Rectangle(Project(spot), new Vector2(east - west, depth) * Scale, angle, Residence);
+                        }
+                    }
+                }
             }
 
             Polyline(boundary, 1.4f, BoundaryEdge, closed: true);
-            Vector2 bridgeWest = Project(new Vector2(CampusLayout.BridgeWestX, CampusLayout.BridgeZ));
-            Vector2 bridgeEast = Project(new Vector2(CampusLayout.BridgeEastX, CampusLayout.BridgeZ));
-            Segment(bridgeWest, bridgeEast, 3.2f, FeatureEdge);
-            Segment(bridgeWest, bridgeEast, 2f, Bridge);
+            foreach (var (start, end, name) in CampusLakeLandmarks.Crossings)
+            {
+                Segment(Project(start), Project(end), 3.2f, FeatureEdge);
+                Segment(Project(start), Project(end), 2f, Bridge);
+            }
 
+            foreach (var crossing in CampusPrecincts.Decks)
+                Segment(Project(crossing.start), Project(crossing.end), 1.55f, Bridge);
             foreach (CampusGate entrance in CampusSitePlan.Gates)
             {
                 Vector2 gate = Project(entrance.Position);
@@ -92,18 +149,34 @@ namespace FeicuiCampus
                 Rectangle(gate, new Vector2(8, 5), angle, FeatureEdge);
                 Rectangle(gate, new Vector2(6.4f, 2.7f), angle, Gate);
             }
+            foreach (Vector3 exit in new[] { CampusMetro.Exit1, CampusMetro.Exit2, CampusMetro.Exit3 })
+            {
+                var position = Project(exit);
+                Segment(position, position, 4.3f, FeatureEdge);
+                Segment(position, position, 2.7f, Metro);
+            }
+            foreach (var window in CampusServices.Windows)
+            {
+                var host = CampusLayout.Building(window.Host);
+                var location = Project(CampusServices.Position(host, window.X, window.Z));
+                Rectangle(location, new Vector2(1.25f, 1.25f), 0, Plaza);
+            }
+            var pond = Project(CampusGardenWater.LibraryPondCenter);
+            Segment(pond, pond, 3.6f, Water);
+            var fountain = Project(CampusGardenWater.FountainCenter);
+            Segment(fountain, fountain, 2.5f, Shoreline);
             Vector2 plaza = Project(CampusPlaza.Center);
             Segment(plaza, plaza, 9f, FeatureEdge);
             Segment(plaza, plaza, 6.5f, Plaza);
 
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, true)
             {
                 name = "Feicui Campus · site plan",
-                filterMode = FilterMode.Bilinear,
+                filterMode = FilterMode.Trilinear,
                 wrapMode = TextureWrapMode.Clamp
             };
             texture.SetPixels32(pixels);
-            texture.Apply(false, true);
+            texture.Apply(true, true);
             return texture;
 
             void DrawRoutes(bool paved)

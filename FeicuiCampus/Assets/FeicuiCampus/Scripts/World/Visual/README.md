@@ -1,0 +1,55 @@
+# 翡翠湖校区 · PC 光影与画质
+
+适用 Unity 6000.6.11f1、URP 和 Core 17.6.0，线性颜色空间。游戏场景是 `Assets/FeicuiCampus/Scenes/FeicuiCampus.unity`。
+
+## 接入
+
+`FeicuiCampus` 命名空间内，同一程序集可直接调用。输入和提示由游戏控制。每次按键只调用一次，读取状态时只访问属性。
+
+```csharp
+CampusRuntimeVisualQuality.Toggle();
+bool high = CampusRuntimeVisualQuality.High;
+```
+
+默认高档。可用 `-feicui-quality=balanced` 或 `-feicui-quality=high` 指定启动档位。切换只保留在本次运行期间，场景重载沿用当前档位。旧脚本的常驻对象、公开预设方法和 PlayerPrefs 读写已移除。
+
+`CampusLighting(parent, camera, water, lamp)` 在校园根节点下创建一盏主光。主光对象同时挂载画质组件和一个全局 Volume，用传入的游戏相机和私有运行时 Profile。无需再挂组件。保留 `CampusLighting.Toggle()`、`Period`、`TimeLabel` 和 `CampusLakeReflection.Create(outside, view, water)`。
+
+## 两档的差异
+
+| 项目 | 高 | 均衡 |
+| --- | --- | --- |
+| 主相机抗锯齿 | TAA Very High，历史权重 0.84，锐化 0.19 | SMAA Medium |
+| 主光软阴影过滤 | High | Medium |
+| 主相机不透明颜色拷贝 | 跟随 PC 管线 | 关闭 |
+| Bloom | Gaussian，半尺寸，最多 6 级 | Dual，四分之一尺寸，最多 4 级 |
+| 四种铺装 | 光滑度随石粒、接缝和磨损变化 | 沿用原材质的固定光滑度 |
+| 镜面目标 | 主视口宽高各 1/2，上限 1152 × 720 | 各 1/3，上限 672 × 420 |
+| 镜面刷新预算 | 移动 24 Hz，静止 4 Hz | 移动 12 Hz，静止 2 Hz |
+| 镜面范围 | 最近可见水面格心 38–80 米渐隐，剔除远面 460 米 | 25–54 米渐隐，远面 310 米 |
+
+这些频率是调度目标，受帧率限制。大幅转向、传送、切档或光照方向改变可提前刷新。高档在 MSAA、相机堆叠或动态分辨率与当前 TAA 前提冲突时回退到 SMAA High。主相机以项目当前的 URP Base 相机为准。
+
+## 光照与材质
+
+- Windows 的 `QualitySettings.asset` 选择 PC。沿用 `PC_RPAsset` 和 `PC_Renderer` 的 Forward+、HDR、1× 采样、原生分辨率、4096 主光阴影图、138 米四级级联、附加光阴影图集和 SSAO。两档都不改这些资产、Renderer Feature、全局质量等级或探针刷新策略。
+- `CampusMaterials.cs` 的 `SetPeriod` 控制主光方向、三色环境光、线性雾、环境反射、灯具、天空和湖水。画质组件按时段调整曝光、对比度、饱和度、Bloom 与窗光。切档保留当前时段。午后从西侧打光，蓝调时刻保留暖地平线，夜间由反方向的冷光勾边。光照角度与色彩是美术设定。
+- `Resources/CampusSky.shader` 采样项目的 `Surfaces/CampusClouds`，压低照片中固定太阳的峰值，再按主光方向生成日月亮区。地平线共用雾色。天空或湖面资源异常会报告错误。
+- `CampusSurfaceFinishes.cs` 在 `Start` 时遍历一次校园根节点下的 MeshRenderer，只按确切的源材质引用替换对应槽位。五种 FCX 玻璃和四种道路各共享一份运行时副本。销毁时只还原仍由它持有的槽位。原 FBX、材质、颜色图和法线图保持不变。
+- 四张 `Resources/CampusFinish_Road*.png` 是 512² 线性数据图。按原道路颜色与法线的颗粒、接缝和坡度生成，红通道为 0，Alpha 是绝对光滑度。高档使用项目已有的 Lit 变体 `_NORMALMAP` + `_METALLICSPECGLOSSMAP`。若重新生成道路纹理，应同步核对四张遮罩的 UV 对齐。256² 的 `CampusWindowLight.png` 利用现有单窗 UV 表现顶灯、暗窗框和室内漫射，五类玻璃分档点亮。它不改变白天玻璃的底图。
+- `PC_RPAsset` 引用的 `SampleSceneProfile` 使用 HQ Bloom 合成。项目会裁剪未用的后处理变体，默认 Profile 中低质量 Bloom 的强度为 0。两档都继承 HQ 合成，均衡档降低模糊开销。
+
+## 励人湖
+
+`CampusLakeReflection.cs` 用岸线生成保守的 12 米方格，按主相机视锥、水面高度和距离决定是否渲染。检测不包含建筑遮挡。镜像相机关闭自动渲染，排除第 4 层 Water 与第 5 层 UI，不请求后处理、阴影或深度和颜色拷贝。Renderer Feature 仍由 PC 管线管理。
+
+复用 URP `SingleCameraRequest`。镜面略放宽视野，斜近裁剪剔除水下物体，原透视视锥限制远距剔除。优先用无 Alpha 的 32 位浮点 HDR 格式，设备不支持时用 ARGBHalf。现有 `LakeWater.shader` 采样 LOD 0.55–1.35，只需三级 mip。失去可见性时反射权重归零，闲置约 3 秒释放，进室内禁用时直接释放。提交失败会恢复剔除方向和渲染目标，原异常继续上报。
+
+## 集成验证建议
+
+1. 在 Game 视图确认校园下只有一套主光和全局 Volume。用 B 轮换午后、傍晚、夜间，每个时段按两次 F6，检查时钟、亮窗、雾和水色保持一致。重载场景后再次切换。
+2. 低角度观察铺装、栏杆、窗框和树叶，边跑动边转镜头，对比高档的拖影、均衡档的闪烁和两档的阴影接触。检查原材质、管线资产和 Profile 没有出现编辑器脏标记。
+3. 在西岸面向湖心、背向湖面、靠近水线、游泳、进入室内再返回，切换全屏或改变长宽比。用桥墩和岸线核对上下方向、裁剪漏光、边缘拉伸、旧帧残留与反射反馈。
+4. 在相同机位和分辨率下用 Frame Debugger 和 Profiler 比较镜像提交、Bloom、运动向量、GPU 时间、GC 和 RenderTexture 数量。确认 Console 无 Shader、RenderGraph 或渲染请求错误。在 Windows 包再核对 Bloom、玻璃发光和路面高光，排查变体裁剪。
+
+依据包括 Unity 6000.6 手册的 `add-post-processing.html`、`Volumes.html`、`set-up-a-volume.html`、`Volume-Profile.html`、`VolumeOverrides.html`、`volume-component-reference.html` 和 Bloom、Color Adjustments、Tonemapping、Vignette 参考页。本机 17.6 包核对了 `TemporalAA.cs`、`UniversalAdditionalCameraData.cs`、`UniversalAdditionalLightData.cs`、`UniversalRenderPipeline.cs`、`BloomPostProcessPass.cs`、`ShaderBuildPreprocessor.cs`、`Volume.cs`、`VolumeProfile.cs`、`LitInput.hlsl` 和 `Common.hlsl`。

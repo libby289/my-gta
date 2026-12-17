@@ -1,0 +1,32 @@
+{
+  "asset": "FCX_innovation.fbx",
+  "guid": "053af809aef6227560c2543a24804a5e",
+  "triangles": {
+    "Shell": 13950,
+    "Fittings": 27022
+  },
+  "materials": 18,
+  "parts": [
+    "Detail | entrance lighting",
+    "Detail | entrance signboard",
+    "Detail | entry metalwork",
+    "Detail | mullions",
+    "Detail | 屋面收边",
+    "Detail | 灯罩",
+    "Detail | 窗扇压条",
+    "Detail | 金属收口",
+    "Detail | 雨水立管",
+    "Shell | entrance signboard",
+    "Shell | entry canopy",
+    "Shell | entry columns",
+    "Shell | glazing",
+    "Shell | reveals",
+    "Shell | sculpted lettering",
+    "Shell | tile portal",
+    "Shell | window frames",
+    "Shell | 屋面",
+    "Shell | 框架",
+    "Shell | 石灰墙面",
+    "Shell | 窗带"
+  ]
+}

@@ -1,0 +1,620 @@
+{
+  "welcome": {
+    "center": [
+      119.0,
+      467.0
+    ],
+    "dimensions": [
+      27.0,
+      18.0,
+      9.0
+    ],
+    "triangles": {
+      "Shell": 7658,
+      "Fittings": 3220
+    }
+  },
+  "hall": {
+    "center": [
+      -227.0,
+      303.0
+    ],
+    "dimensions": [
+      42.0,
+      24.0,
+      11.0
+    ],
+    "triangles": {
+      "Shell": 8164,
+      "Fittings": 3896
+    }
+  },
+  "teach-a": {
+    "center": [
+      226.0,
+      -121.0
+    ],
+    "dimensions": [
+      61.0,
+      18.0,
+      17.7
+    ],
+    "triangles": {
+      "Shell": 15414,
+      "Fittings": 8860
+    }
+  },
+  "teach-b": {
+    "center": [
+      115.0,
+      -119.0
+    ],
+    "dimensions": [
+      59.0,
+      18.0,
+      17.7
+    ],
+    "triangles": {
+      "Shell": 16050,
+      "Fittings": 7756
+    }
+  },
+  "innovation": {
+    "center": [
+      453.0,
+      140.0
+    ],
+    "dimensions": [
+      143.0,
+      68.0,
+      18.0
+    ],
+    "triangles": {
+      "Shell": 25870,
+      "Fittings": 8140
+    }
+  },
+  "east-cafe": {
+    "center": [
+      -313.0,
+      310.0
+    ],
+    "dimensions": [
+      57.0,
+      38.0,
+      12.0
+    ],
+    "triangles": {
+      "Shell": 15154,
+      "Fittings": 9116
+    }
+  },
+  "sport": {
+    "center": [
+      403.0,
+      534.0
+    ],
+    "dimensions": [
+      110.0,
+      48.0,
+      14.0
+    ],
+    "triangles": {
+      "Shell": 21064,
+      "Fittings": 6528
+    }
+  },
+  "west-cafe": {
+    "center": [
+      91.0,
+      535.0
+    ],
+    "dimensions": [
+      81.0,
+      70.0,
+      13.0
+    ],
+    "triangles": {
+      "Shell": 27216,
+      "Fittings": 18492
+    }
+  },
+  "lakeside": {
+    "center": [
+      -144.0,
+      90.0
+    ],
+    "dimensions": [
+      25.0,
+      17.0,
+      8.0
+    ],
+    "triangles": {
+      "Shell": 8232,
+      "Fittings": 2484
+    }
+  },
+  "studio": {
+    "center": [
+      -187.0,
+      140.0
+    ],
+    "dimensions": [
+      38.0,
+      23.0,
+      12.0
+    ],
+    "triangles": {
+      "Shell": 10108,
+      "Fittings": 4988
+    }
+  },
+  "teach-c": {
+    "center": [
+      238.0,
+      -84.0
+    ],
+    "dimensions": [
+      81.0,
+      21.0,
+      17.7
+    ],
+    "triangles": {
+      "Shell": 21212,
+      "Fittings": 10584
+    }
+  },
+  "dorm-a": {
+    "center": [
+      -6.2,
+      364.1
+    ],
+    "dimensions": [
+      60.0,
+      20.0,
+      21.0
+    ],
+    "triangles": {
+      "Shell": 52872,
+      "Fittings": 43424
+    },
+    "court": {
+      "northOffset": 41.6,
+      "linkX": -25.25,
+      "gap": 21.6,
+      "eastPassageWidth": 6.4
+    }
+  },
+  "dorm-b": {
+    "center": [
+      -6.3,
+      500.1
+    ],
+    "dimensions": [
+      60.0,
+      20.0,
+      21.0
+    ],
+    "triangles": {
+      "Shell": 52338,
+      "Fittings": 42408
+    },
+    "court": {
+      "northOffset": 41.6,
+      "linkX": -25.25,
+      "gap": 21.6,
+      "eastPassageWidth": 6.4
+    }
+  },
+  "dorm-c": {
+    "center": [
+      -79.8,
+      331.1
+    ],
+    "dimensions": [
+      60.0,
+      20.0,
+      21.0
+    ],
+    "triangles": {
+      "Shell": 54604,
+      "Fittings": 44144
+    },
+    "court": {
+      "northOffset": 41.6,
+      "linkX": -25.25,
+      "gap": 21.6,
+      "eastPassageWidth": 6.4
+    }
+  },
+  "dorm-d": {
+    "center": [
+      -79.8,
+      463.3
+    ],
+    "dimensions": [
+      60.0,
+      20.0,
+      21.0
+    ],
+    "triangles": {
+      "Shell": 52920,
+      "Fittings": 43544
+    },
+    "court": {
+      "northOffset": 41.6,
+      "linkX": -25.25,
+      "gap": 21.6,
+      "eastPassageWidth": 6.4
+    }
+  },
+  "dorm-e": {
+    "center": [
+      -152.0,
+      267.1
+    ],
+    "dimensions": [
+      60.0,
+      20.0,
+      21.0
+    ],
+    "triangles": {
+      "Shell": 52518,
+      "Fittings": 42648
+    },
+    "court": {
+      "northOffset": 41.6,
+      "linkX": -25.25,
+      "gap": 21.6,
+      "eastPassageWidth": 6.4
+    }
+  },
+  "north": {
+    "center": [
+      74.0,
+      451.0
+    ],
+    "dimensions": [
+      48.0,
+      24.0,
+      12.0
+    ],
+    "triangles": {
+      "Shell": 12862,
+      "Fittings": 7124
+    }
+  },
+  "cafe-five": {
+    "center": [
+      -312.0,
+      361.0
+    ],
+    "dimensions": [
+      49.0,
+      22.0,
+      11.0
+    ],
+    "triangles": {
+      "Shell": 10896,
+      "Fittings": 7700
+    }
+  },
+  "teach-4": {
+    "center": [
+      111.0,
+      -84.0
+    ],
+    "dimensions": [
+      80.0,
+      21.0,
+      17.7
+    ],
+    "triangles": {
+      "Shell": 19670,
+      "Fittings": 10176
+    }
+  },
+  "teach-5": {
+    "center": [
+      240.0,
+      -37.0
+    ],
+    "dimensions": [
+      84.0,
+      20.0,
+      17.7
+    ],
+    "triangles": {
+      "Shell": 21032,
+      "Fittings": 10392
+    }
+  },
+  "teach-6": {
+    "center": [
+      105.0,
+      -37.0
+    ],
+    "dimensions": [
+      88.0,
+      20.0,
+      17.7
+    ],
+    "triangles": {
+      "Shell": 20948,
+      "Fittings": 11892
+    }
+  },
+  "teach-7": {
+    "center": [
+      240.0,
+      18.0
+    ],
+    "dimensions": [
+      84.0,
+      21.0,
+      17.7
+    ],
+    "triangles": {
+      "Shell": 19622,
+      "Fittings": 10176
+    }
+  },
+  "teach-8": {
+    "center": [
+      104.0,
+      20.0
+    ],
+    "dimensions": [
+      88.0,
+      21.0,
+      17.7
+    ],
+    "triangles": {
+      "Shell": 23000,
+      "Fittings": 11184
+    }
+  },
+  "teach-9": {
+    "center": [
+      232.0,
+      61.0
+    ],
+    "dimensions": [
+      84.0,
+      15.0,
+      17.7
+    ],
+    "triangles": {
+      "Shell": 19560,
+      "Fittings": 11020
+    }
+  },
+  "teach-10": {
+    "center": [
+      118.0,
+      61.0
+    ],
+    "dimensions": [
+      74.0,
+      15.0,
+      17.7
+    ],
+    "triangles": {
+      "Shell": 17784,
+      "Fittings": 9052
+    }
+  },
+  "teach-11": {
+    "center": [
+      235.0,
+      96.0
+    ],
+    "dimensions": [
+      90.0,
+      21.0,
+      17.7
+    ],
+    "triangles": {
+      "Shell": 19940,
+      "Fittings": 10536
+    }
+  },
+  "teach-12": {
+    "center": [
+      101.0,
+      96.0
+    ],
+    "dimensions": [
+      99.0,
+      21.0,
+      17.7
+    ],
+    "triangles": {
+      "Shell": 21764,
+      "Fittings": 12792
+    }
+  },
+  "dorm-f": {
+    "center": [
+      -151.1,
+      419.1
+    ],
+    "dimensions": [
+      60.0,
+      20.0,
+      21.0
+    ],
+    "triangles": {
+      "Shell": 54472,
+      "Fittings": 44264
+    },
+    "court": {
+      "northOffset": 41.6,
+      "linkX": -25.25,
+      "gap": 21.6,
+      "eastPassageWidth": 6.4
+    }
+  },
+  "dorm-g": {
+    "center": [
+      -223.2,
+      215.6
+    ],
+    "dimensions": [
+      60.0,
+      20.0,
+      21.0
+    ],
+    "triangles": {
+      "Shell": 52872,
+      "Fittings": 43544
+    },
+    "court": {
+      "northOffset": 41.6,
+      "linkX": -25.25,
+      "gap": 21.6,
+      "eastPassageWidth": 6.4
+    }
+  },
+  "dorm-h": {
+    "center": [
+      -224.8,
+      358.3
+    ],
+    "dimensions": [
+      60.0,
+      20.0,
+      21.0
+    ],
+    "triangles": {
+      "Shell": 53166,
+      "Fittings": 42528
+    },
+    "court": {
+      "northOffset": 41.6,
+      "linkX": -25.25,
+      "gap": 21.6,
+      "eastPassageWidth": 6.4
+    }
+  },
+  "dorm-i": {
+    "center": [
+      -312.0,
+      184.6
+    ],
+    "dimensions": [
+      60.0,
+      20.0,
+      21.0
+    ],
+    "triangles": {
+      "Shell": 54592,
+      "Fittings": 44144
+    },
+    "court": {
+      "northOffset": 41.6,
+      "linkX": -25.25,
+      "gap": 21.6,
+      "eastPassageWidth": 6.4
+    }
+  },
+  "dorm-j": {
+    "center": [
+      -388.4,
+      266.6
+    ],
+    "dimensions": [
+      60.0,
+      20.0,
+      21.0
+    ],
+    "triangles": {
+      "Shell": 53136,
+      "Fittings": 43424
+    },
+    "court": {
+      "northOffset": 41.6,
+      "linkX": -25.25,
+      "gap": 21.6,
+      "eastPassageWidth": 6.4
+    }
+  },
+  "dorm-k": {
+    "center": [
+      -388.0,
+      155.9
+    ],
+    "dimensions": [
+      60.0,
+      20.0,
+      21.0
+    ],
+    "triangles": {
+      "Shell": 51426,
+      "Fittings": 42648
+    },
+    "court": {
+      "northOffset": 41.6,
+      "linkX": -25.25,
+      "gap": 21.6,
+      "eastPassageWidth": 6.4
+    }
+  },
+  "dorm-l": {
+    "center": [
+      -482.4,
+      214.2
+    ],
+    "dimensions": [
+      65.0,
+      20.0,
+      21.0
+    ],
+    "triangles": {
+      "Shell": 57138,
+      "Fittings": 47504
+    },
+    "court": {
+      "northOffset": 41.6,
+      "linkX": -26.5,
+      "gap": 21.6,
+      "eastPassageWidth": 6.4
+    }
+  },
+  "dorm-m": {
+    "center": [
+      -486.0,
+      301.0
+    ],
+    "dimensions": [
+      69.0,
+      23.0,
+      21.0
+    ],
+    "triangles": {
+      "Shell": 52916,
+      "Fittings": 44600
+    },
+    "court": {
+      "northOffset": 46.0,
+      "linkX": 30.0,
+      "gap": 23.0,
+      "eastPassageWidth": null
+    }
+  },
+  "training": {
+    "center": [
+      93.0,
+      414.0
+    ],
+    "dimensions": [
+      75.0,
+      40.0,
+      14.0
+    ],
+    "triangles": {
+      "Shell": 22586,
+      "Fittings": 10428
+    }
+  }
+}

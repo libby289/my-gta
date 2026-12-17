@@ -51,7 +51,7 @@ namespace FeicuiCampus
         public void Footstep() => _effects.PlayOneShot(_footsteps[_step++ % _footsteps.Length], .14f);
         public void Drive(bool driving, float speedKph)
         {
-            float moving = Mathf.InverseLerp(0, 62, speedKph);
+            float moving = Mathf.Sqrt(Mathf.InverseLerp(0, CampusVehicle.VelaTopSpeedKph, speedKph));
             _motor.pitch = Mathf.Lerp(.81f, 1.94f, moving);
             _motor.volume = Mathf.MoveTowards(_motor.volume, driving ? .115f + .093f * moving : 0, Time.unscaledDeltaTime * .85f);
         }
@@ -68,7 +68,7 @@ namespace FeicuiCampus
             return a;
         }
 
-        private static AudioClip Synthesize(string name, float duration, Func<float, float, float> sample)
+        internal static AudioClip Synthesize(string name, float duration, Func<float, float, float> sample)
         {
             int count = Mathf.RoundToInt(duration * Rate);
             var data = new float[count];

@@ -29,3 +29,13 @@ Desktop.ini
 # Blender Python script caches
 __pycache__/
 *.pyc
+
+# Local agent state and downloaded reference copies
+/.workbuddy/
+/searched-images/
+
+# Reproducible survey probe output
+/Art/Rebuild/Survey/research/raw/*.log
+/Art/Rebuild/Survey/research/raw/probe*
+/Art/Rebuild/Survey/research/raw/q.txt
+/Art/Rebuild/Survey/research/raw/test_*

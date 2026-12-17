@@ -85,7 +85,7 @@ namespace FeicuiCampus
                     Vector3 world = CampusSitePlan.World(point);
                     if (Mathf.Abs(world.z - CampusLayout.BridgeZ) < whiteEgretClearance
                         || Mathf.Abs(world.z - CampusLayout.MainRoad) < gardenCrossingClearance
-                        || CampusLayout.LakeDistance(world) > -BankClearance)
+                        || CampusPrecincts.OnCrossing(world, 2.2f) || CampusLayout.LakeDistance(world) > -BankClearance)
                     {
                         safe = false;
                         break;

@@ -1,0 +1,137 @@
+{
+  "attribution": "© OpenStreetMap contributors / ODbL 1.0",
+  "description": "Simplified roof plans from residence.py against the supplied OSM snapshot, excluding balconies and canopies. Not survey accuracy.",
+  "combinedIntersectionOverUnion": 0.94916,
+  "residences": [
+    {
+      "number": 1,
+      "osm": "relation/4603854",
+      "gameKey": "dorm-a",
+      "sourceArea": 2976.0,
+      "modelArea": 2950.6,
+      "intersectionOverUnion": 0.96301,
+      "centroidDeltaMetres": 0.28,
+      "distanceToCarriageway": 32.11
+    },
+    {
+      "number": 2,
+      "osm": "relation/4603845",
+      "gameKey": "dorm-b",
+      "sourceArea": 2976.0,
+      "modelArea": 2950.6,
+      "intersectionOverUnion": 0.96215,
+      "centroidDeltaMetres": 0.25,
+      "distanceToCarriageway": 36.94
+    },
+    {
+      "number": 3,
+      "osm": "relation/4603856",
+      "gameKey": "dorm-c",
+      "sourceArea": 2976.0,
+      "modelArea": 2950.6,
+      "intersectionOverUnion": 0.96364,
+      "centroidDeltaMetres": 0.35,
+      "distanceToCarriageway": 6.17
+    },
+    {
+      "number": 4,
+      "osm": "relation/4603855",
+      "gameKey": "dorm-d",
+      "sourceArea": 2976.0,
+      "modelArea": 2950.6,
+      "intersectionOverUnion": 0.96382,
+      "centroidDeltaMetres": 0.36,
+      "distanceToCarriageway": 37.88
+    },
+    {
+      "number": 5,
+      "osm": "relation/4603858",
+      "gameKey": "dorm-e",
+      "sourceArea": 2976.0,
+      "modelArea": 2950.6,
+      "intersectionOverUnion": 0.80792,
+      "centroidDeltaMetres": 2.84,
+      "distanceToCarriageway": 3.33
+    },
+    {
+      "number": 6,
+      "osm": "relation/4603857",
+      "gameKey": "dorm-f",
+      "sourceArea": 2976.0,
+      "modelArea": 2950.6,
+      "intersectionOverUnion": 0.96412,
+      "centroidDeltaMetres": 0.35,
+      "distanceToCarriageway": 28.99
+    },
+    {
+      "number": 7,
+      "osm": "relation/4603860",
+      "gameKey": "dorm-g",
+      "sourceArea": 2976.0,
+      "modelArea": 2950.6,
+      "intersectionOverUnion": 0.96336,
+      "centroidDeltaMetres": 0.29,
+      "distanceToCarriageway": 13.19
+    },
+    {
+      "number": 8,
+      "osm": "relation/4603859",
+      "gameKey": "dorm-h",
+      "sourceArea": 3020.1,
+      "modelArea": 2950.6,
+      "intersectionOverUnion": 0.93169,
+      "centroidDeltaMetres": 0.09,
+      "distanceToCarriageway": 14.34
+    },
+    {
+      "number": 9,
+      "osm": "relation/4603861",
+      "gameKey": "dorm-i",
+      "sourceArea": 2976.0,
+      "modelArea": 2950.6,
+      "intersectionOverUnion": 0.96445,
+      "centroidDeltaMetres": 0.34,
+      "distanceToCarriageway": 4.66
+    },
+    {
+      "number": 10,
+      "osm": "relation/4603851",
+      "gameKey": "dorm-j",
+      "sourceArea": 2976.0,
+      "modelArea": 2950.6,
+      "intersectionOverUnion": 0.96394,
+      "centroidDeltaMetres": 0.34,
+      "distanceToCarriageway": 2.37
+    },
+    {
+      "number": 11,
+      "osm": "relation/4603852",
+      "gameKey": "dorm-k",
+      "sourceArea": 2976.0,
+      "modelArea": 2950.6,
+      "intersectionOverUnion": 0.96371,
+      "centroidDeltaMetres": 0.33,
+      "distanceToCarriageway": 3.2
+    },
+    {
+      "number": 12,
+      "osm": "relation/4603853",
+      "gameKey": "dorm-l",
+      "sourceArea": 3234.1,
+      "modelArea": 3204.6,
+      "intersectionOverUnion": 0.96321,
+      "centroidDeltaMetres": 0.32,
+      "distanceToCarriageway": 13.58
+    },
+    {
+      "number": 13,
+      "osm": "way/1545613793",
+      "gameKey": "dorm-m",
+      "sourceArea": 3401.9,
+      "modelArea": 3381.0,
+      "intersectionOverUnion": 0.97218,
+      "centroidDeltaMetres": 0.39,
+      "distanceToCarriageway": 2.78
+    }
+  ]
+}

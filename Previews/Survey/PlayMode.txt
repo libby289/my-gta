@@ -1,0 +1,80 @@
+0.10.0 NVIDIA GeForce RTX 4060 Laptop GPU 39 walk-in buildings 26 NPCs
+frames 1 -> 46 spawn=(150.70, 0.03, 596.30) height=0.03192877 camera=(150.11, 2.32, 600.23)
+14012 renderers, 0 invalid materials
+CampusTerrain · Blender Center: (0.00, -0.91, 0.00), Extents: (702.00, 0.91, 690.00)
+CampusWaterline · Blender Center: (-9.10, -0.58, -54.57), Extents: (97.64, 0.00, 315.53)
+Shell Center: (-160.81, 33.63, -138.94), Extents: (66.01, 33.63, 63.83)
+Shell Center: (168.00, 27.50, 208.48), Extents: (95.99, 27.50, 29.01)
+Shell Center: (403.00, 7.05, 533.17), Extents: (55.66, 7.10, 26.20)
+gate x=150.7:
+gate x=192.3:
+gate x=162:
+gate x=181:
+door checks 39/39
+college hulls 8/8
+courtyard paths 13/13
+crossing (-72.00, -4.80) (-12.00, -4.80): 33/33 deck max 2.582536
+crossing (-76.40, -149.40) (-10.30, -113.70): 33/33 deck max 0.095
+crossing (-51.50, -272.40) (-27.60, -259.90): 33/33 deck max 1.11
+crossing (-64.00, 210.00) (-49.00, 214.00): 33/33 deck max 0.09500003
+lane checks 4741 wet=0 issues 0:
+swans: Black swan 2,Black swan 3,Black swan 5,Liren Lake · black swans
+photo NorthGate
+photo Lake
+photo Science
+photo Library
+photo Classrooms
+photo SouthBank
+photo Stadium
+photo Design
+photo Amphitheatre
+photo Axis
+photo Egret
+photo Plaza
+photo NorthApproach
+photo Lakeside
+photo Residences
+photo Courtyard
+photo DongfengAerial
+walk welcome entered=True returned=True peak=0.592 end=(129.53, 0.59, 467.00)
+walk hall entered=True returned=True peak=0.592 end=(-232.00, 0.59, 196.47)
+walk library entered=True returned=True peak=1.232 end=(-100.32, 1.23, -139.00)
+walk science entered=True returned=True peak=0.5919999 end=(168.00, 0.59, 180.97)
+walk teach-a entered=True returned=True peak=0.592 end=(226.00, 0.59, -110.47)
+walk teach-b entered=True returned=True peak=0.592 end=(115.00, 0.59, -108.47)
+walk innovation entered=True returned=True peak=0.592 end=(417.47, 0.59, 140.00)
+walk music entered=True returned=True peak=0.5919999 end=(370.00, 0.59, 262.53)
+walk east-cafe entered=True returned=True peak=0.5919999 end=(-313.00, 0.59, 289.47)
+walk sport entered=True returned=True peak=0.592 end=(403.00, 0.59, 508.47)
+walk west-cafe entered=True returned=True peak=0.592 end=(91.00, 0.59, 498.47)
+walk lakeside entered=True returned=True peak=0.592 end=(-133.97, 0.59, 90.00)
+walk studio entered=True returned=True peak=0.592 end=(-173.97, 0.59, 140.00)
+walk teach-c entered=True returned=True peak=0.592 end=(238.00, 0.59, -96.03)
+walk dorm-a entered=True returned=True peak=0.5919999 end=(-6.00, 0.59, 349.97)
+walk dorm-b entered=True returned=True peak=0.592 end=(-6.00, 0.59, 497.97)
+walk dorm-c entered=True returned=True peak=0.592 end=(-81.00, 0.59, 328.97)
+walk dorm-d entered=True returned=True peak=0.592 end=(-81.00, 0.59, 454.97)
+walk dorm-e entered=True returned=True peak=0.592 end=(-153.00, 0.59, 264.97)
+walk north entered=True returned=True peak=0.592 end=(74.00, 0.59, 464.53)
+walk cafe-five entered=True returned=True peak=0.592 end=(-312.00, 0.59, 373.53)
+walk teach-4 entered=True returned=True peak=0.592 end=(111.00, 0.59, -96.03)
+walk teach-5 entered=True returned=True peak=0.5919999 end=(240.00, 0.59, -25.47)
+walk teach-6 entered=True returned=True peak=0.592 end=(105.00, 0.59, -25.47)
+walk teach-7 entered=True returned=True peak=0.592 end=(240.00, 0.59, 5.97)
+walk teach-8 entered=True returned=True peak=0.592 end=(104.00, 0.59, 7.97)
+walk teach-9 entered=True returned=True peak=0.592 end=(232.00, 0.59, 70.03)
+walk teach-10 entered=True returned=True peak=0.592 end=(118.00, 0.59, 70.03)
+walk teach-11 entered=True returned=True peak=0.592 end=(235.00, 0.59, 83.97)
+walk teach-12 entered=True returned=True peak=0.592 end=(101.00, 0.59, 83.97)
+walk dorm-f entered=True returned=True peak=0.592 end=(-153.00, 0.59, 405.97)
+walk dorm-g entered=True returned=True peak=0.5919999 end=(-226.00, 0.59, 257.97)
+walk dorm-h entered=True returned=True peak=0.592 end=(-226.00, 0.59, 355.97)
+walk dorm-i entered=True returned=True peak=0.592 end=(-313.00, 0.59, 212.97)
+walk dorm-j entered=True returned=True peak=0.592 end=(-390.00, 0.59, 279.97)
+walk dorm-k entered=True returned=True peak=0.5919999 end=(-390.00, 0.59, 198.97)
+walk dorm-l entered=True returned=True peak=0.5919999 end=(-486.00, 0.59, 198.97)
+walk dorm-m entered=True returned=True peak=0.592 end=(-486.00, 0.59, 287.97)
+walk training entered=True returned=True peak=0.592 end=(93.00, 0.59, 392.47)
+walk round trips 39/39
+drive boarded=True start=(162.00, 0.00, 592.10) stop=(161.96, 0.00, 533.61) speed=68.7 exit=True
+Done

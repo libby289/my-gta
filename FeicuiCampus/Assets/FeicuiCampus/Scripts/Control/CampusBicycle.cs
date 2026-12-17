@@ -26,7 +26,6 @@ namespace FeicuiCampus
         private const float MaxDrop = .20f;
         private const float MaxPitch = 22f;
         private const float MinFloorNormalY = .9272f; // cos(22 degrees)
-        private const float WheelTurnsPerPedalTurn = 2.6f;
         private const int QueryLayers = Physics.DefaultRaycastLayers;
         private const QueryTriggerInteraction QueryTriggers = QueryTriggerInteraction.Ignore;
 
@@ -46,6 +45,9 @@ namespace FeicuiCampus
         internal bool IsRidden { get; private set; }
         internal bool Boardable => isActiveAndEnabled && placed && !IsRidden;
         internal Transform Seat => model.Seat;
+        // World-space IK contacts after Update: -1 left, +1 right. Pedal is the level platform's spindle.
+        internal Vector3 Pedal(int side) => model.Pedal(side);
+        internal Vector3 Grip(int side) => model.Grip(side);
         internal float SpeedKph => Mathf.Abs(speed) * 3.6f;
         // [0, 2π). The right pedal is forward at zero, then moves down as phase increases.
         internal float PedalPhase => BlendPhase(previousAnimation.Crank, animation.Crank, FrameBlend) * Mathf.Deg2Rad;
@@ -70,10 +72,12 @@ namespace FeicuiCampus
             body.interpolation = RigidbodyInterpolation.Interpolate;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
 
-            // Narrow lower envelope for wheels and pedals, wider upper envelope for both grips.
-            hull[0] = AddHull(new Vector3(0f, .449f, 0f), new Vector3(.55f, .60f, 1.96f));
-            hull[1] = AddHull(new Vector3(0f, .955f, .006f), new Vector3(.70f, .56f, 1.55f));
             model = new CampusBicycleModel(transform, color);
+            // Keep the original ground clearance. Only the raised cockpit needs a taller upper envelope.
+            hull[0] = AddHull(new Vector3(0f, .449f, 0f), new Vector3(.55f, .60f, 1.96f));
+            hull[1] = model.HasRaisedControls
+                ? AddHull(new Vector3(0f, 1.013f, .006f), new Vector3(.72f, .676f, 1.55f))
+                : AddHull(new Vector3(0f, .955f, .006f), new Vector3(.70f, .56f, 1.55f));
         }
 
         private BoxCollider AddHull(Vector3 center, Vector3 size)
@@ -183,7 +187,7 @@ namespace FeicuiCampus
                 animation.RearWheel = Mathf.Repeat(animation.RearWheel + rearRollDelta, 360f);
                 animation.FrontWheel = Mathf.Repeat(animation.FrontWheel + rearRollDelta / Mathf.Cos(steerRadians), 360f);
                 if (!brake && throttle * stride > 0f)
-                    animation.Crank = Mathf.Repeat(animation.Crank + rearRollDelta / WheelTurnsPerPedalTurn, 360f);
+                    animation.Crank = Mathf.Repeat(animation.Crank + rearRollDelta / CampusBicycleModel.DriveRatio, 360f);
                 current = candidate;
             }
 

@@ -5,7 +5,7 @@ namespace FeicuiCampus
 {
     internal sealed class CampusStreetlights : MonoBehaviour
     {
-        private const int PoolSize = 6;
+        private const int PoolSize = 8;
         private readonly List<Vector3> _positions = new List<Vector3>();
         private readonly Light[] _lights = new Light[PoolSize];
         private readonly int[] _nearest = new int[PoolSize];
@@ -24,7 +24,7 @@ namespace FeicuiCampus
             for (int i = 0; i < PoolSize; ++i)
             {
                 _nearest[i] = -1;
-                _distance[i] = 36f * 36f;
+                _distance[i] = 51f * 51f;
             }
             if (period > 0)
             {
@@ -57,15 +57,20 @@ namespace FeicuiCampus
                 if (!_lights[slot])
                 {
                     var instance = CampusGeometry.Child(transform, "Nearby street light " + slot).AddComponent<Light>();
-                    instance.type = LightType.Point;
-                    instance.color = CampusMaterials.Paint("FFD2A0");
-                    instance.range = 12.0f;
-                    instance.shadows = LightShadows.None;
+                    instance.type = LightType.Spot;
+                    instance.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+                    instance.color = CampusMaterials.Paint("FFDEB5");
+                    instance.range = 16.5f;
+                    instance.innerSpotAngle = 70f;
+                    instance.spotAngle = 111f;
+                    instance.shadows = slot < 2 ? LightShadows.Soft : LightShadows.None;
+                    instance.shadowStrength = .65f;
+                    instance.shadowNormalBias = .5f;
                     _lights[slot] = instance;
                 }
                 Light source = _lights[slot];
                 source.transform.position = _positions[candidate];
-                source.intensity = period == 2 ? 19f : 10f;
+                source.intensity = period == 2 ? 54f : 27f;
                 source.enabled = true;
                 ++LitCount;
             }

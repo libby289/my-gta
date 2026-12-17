@@ -51,11 +51,11 @@ function Read-PlayerLog([string]$Path) {
 function Test-PlayerLaunch([string]$Executable, [string]$Log) {
     if (Test-Path -LiteralPath $Log) { Remove-Item -LiteralPath $Log -Force }
     $player = Start-Process -FilePath $Executable -WorkingDirectory (Split-Path -Parent $Executable) `
-        -ArgumentList ('-screen-fullscreen 0 -screen-width 960 -screen-height 540 -logFile "{0}"' -f $Log) `
+        -ArgumentList ('-feicui-verify -screen-fullscreen 0 -screen-width 960 -screen-height 540 -logFile "{0}"' -f $Log) `
         -WindowStyle Hidden -PassThru
     try {
         $timer = [Diagnostics.Stopwatch]::StartNew()
-        $startupError = '(?im)\b\w+Exception:|Failed to initialize player|Scene .* couldn.t be loaded|level0.*corrupt|CollisionMeshData couldn.t be created|Fallback handler could not load library.*Assembly-CSharp'
+        $startupError = '(?im)\b\w+Exception:|Failed to initialize player|Scene .* couldn.t be loaded|level0.*corrupt|CollisionMeshData couldn.t be created|Fallback handler could not load library.*Assembly-CSharp|Shader error in |ERROR: Shader .* is not supported'
         $loaded = $false
         while ($timer.Elapsed.TotalSeconds -lt 90 -and !$loaded) {
             if ($player.WaitForExit(600)) {
@@ -66,9 +66,9 @@ function Test-PlayerLaunch([string]$Executable, [string]$Log) {
             if ($runtime -match $startupError) {
                 throw "Smoke test: Unity reported a startup error. See $Log"
             }
-            $loaded = $runtime -match 'Initialize engine version:' -and $runtime -match 'UnloadTime:'
+            $loaded = $runtime -match 'Initialize engine version:' -and $runtime -match 'Feicui Campus ready \S+ \| buildings=[1-9]\d* \| exteriorNPCs=[1-9]\d*'
         }
-        if (!$loaded) { throw "Smoke test: no scene load was recorded within 90 seconds. See $Log" }
+        if (!$loaded) { throw "Smoke test: campus, actors and HUD did not finish the first frame within 90 seconds. See $Log" }
         if ($player.WaitForExit(3500)) {
             throw "Smoke test: game closed after loading (exit $($player.ExitCode)). See $Log"
         }
