@@ -335,9 +335,13 @@ namespace FeicuiCampus
             compactLabels = Stretch(mapRect, "CompactLandmarks");
             markerLayer = Stretch(mapRect, "MarkerLayer");
 
-            var captions = new List<Rect>(9);
+            var captions = new List<Rect>(11);
             LandmarkLabel("Lake", CampusLayout.LakeName, CampusHudMap.Project(CampusLayout.Lake), new Vector2(-38f, -3f));
-            LandmarkLabel("Gate", "北门", CampusHudMap.Project(CampusSitePlan.Gate), new Vector2(20f, 10f));
+            void GateLabel(string id, CampusGate gate, Vector2 offset) =>
+                LandmarkLabel(id, gate.Name, CampusHudMap.Project(gate.Position), offset, gate.Closed ? Amber : Jade);
+            GateLabel("Gate", CampusSitePlan.MainNorthGate, new(20, 10));
+            GateLabel("NorthTwo", CampusSitePlan.SecondNorthGate, new(-25, 13));
+            GateLabel("Guangyulan", CampusSitePlan.NorthSideGate, new(-27, 9));
             LandmarkLabel("Canteen", "食堂", CampusHudMap.Project(CampusLayout.Building("west-cafe").Position), new Vector2(-20f, 3f));
             LandmarkLabel("Library", "图书馆", CampusHudMap.Project(CampusLayout.Building("library").Position), new Vector2(-22f, 1f));
             LandmarkLabel("Plaza", "东风广场", CampusHudMap.Project(CampusPlaza.Center), new Vector2(0, 16f));
@@ -346,7 +350,7 @@ namespace FeicuiCampus
 
             LandmarkLabel("Lecture", "教学区", CampusHudMap.Project(CampusSitePlan.TeachingCourt), new Vector2(21, -5));
             LandmarkLabel("Towers", "科教楼", CampusHudMap.Project(CampusLayout.Building("science").Position), new Vector2(21, 3));
-            LandmarkLabel("Residence", "生活区", CampusHudMap.Project(CampusLayout.Building("dorm-g").Position), new Vector2(-22, 3));
+            LandmarkLabel("Residence", "生活区", CampusHudMap.Project(CampusLayout.Building("dorm-g").Position), new Vector2(-24, 3));
             goalMarker = Diamond(markerLayer, Center, 0, 0);
             playerMarker = Arrow(markerLayer, Center, 0, 0);
 
@@ -358,7 +362,7 @@ namespace FeicuiCampus
             Label(mapPanel, "MapAttribution", "© OpenStreetMap contributors", 12, inset, legendY + 22f,
                 size.x, 18, Mist);
 
-            void LandmarkLabel(string name, string text, Vector2 anchor, Vector2 preferredOffset)
+            void LandmarkLabel(string name, string text, Vector2 anchor, Vector2 preferredOffset, Color? tint = null)
             {
                 const int fontSize = 14;
                 const float height = 20f, margin = 4f;
@@ -372,7 +376,7 @@ namespace FeicuiCampus
                         continue;
 
                     captions.Add(bounds);
-                    var caption = Label(compactLabels, name, text, fontSize, bounds.x, bounds.y, width, height, Mist, TextAnchor.MiddleCenter);
+                    var caption = Label(compactLabels, name, text, fontSize, bounds.x, bounds.y, width, height, tint ?? Mist, TextAnchor.MiddleCenter);
                     caption.gameObject.AddComponent<UnityEngine.UI.Outline>().effectColor = Navy;
                     return;
                 }

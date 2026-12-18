@@ -17,13 +17,13 @@ namespace FeicuiCampus
             CampusPlaza.Build(root, materials);
             CampusColleges.Build(root);
             CampusPrecincts.Build(root, materials);
-            CampusGateModels.BuildNorthGate(root, materials);
-            CampusGateModels.BuildSideGates(root, materials);
+            var lights = root.gameObject.AddComponent<CampusStreetlights>();
+            CampusGateModels.BuildNorthGate(root, materials, lights);
+            CampusGateModels.BuildSideGates(root, materials, lights);
             CampusMetro.Build(root, materials);
             CampusServices.Build(root, materials);
             CampusGardenWater.Build(root, materials);
             CampusAquatics.Build(root, materials);
-            var lights = root.gameObject.AddComponent<CampusStreetlights>();
             Grounds(root, materials, lights);
             CampusAvenues.Build(root, materials, lights);
             CampusDressing.Exteriors(root, materials);
@@ -326,7 +326,7 @@ namespace FeicuiCampus
                         var p = a + direction * d + right * (side * (route.Width * .5f + 2.3f));
                         if (CampusSitePlan.LakeDistance(p) < 4.1f || CampusLayout.InBuildingPlot(p, 1.2f)
                             || CampusSitePlan.OnRoute(p, -.09f, true) || CampusSitePlan.InSportsGround(p, .8f)
-                            || Vector3.Distance(p, CampusSitePlan.Gate) < 28f) continue;
+                            || Vector3.Distance(p, CampusSitePlan.Gate) < 28f || CampusSitePlan.InForecourt(p, 4.3f)) continue;
                         float yaw = Quaternion.LookRotation(-right * side).eulerAngles.y;
                         Lamp(root, b, m, streetlights, p, yaw);
                         if (side > 0 && i % 2 == 1 && !CampusSitePlan.OnRoute(p + direction * 2.6f, -.09f, true)
@@ -585,7 +585,7 @@ namespace FeicuiCampus
                 || CampusSitePlan.InSportsGround(p, 1f + clear) || CampusPlaza.Contains(p, clear)
                 || (p - CampusSitePlan.TeachingCourt).sqrMagnitude < Mathf.Pow(CampusSitePlan.TeachingCourtRadius + clear, 2f)
                 || Vector3.Distance(p, CampusLayout.EventDesk) < 12f
-                || Vector3.Distance(p, CampusSitePlan.Gate) < 33f
+                || Vector3.Distance(p, CampusSitePlan.Gate) < 33f || CampusSitePlan.InForecourt(p, clear)
                 || CampusPrecincts.Protected(p, clear)
                 || NearLibraryBridge(p, clear)
                 || Vector3.Distance(p, CampusLayout.PavilionView) < 8.5f) return false;
@@ -663,6 +663,15 @@ namespace FeicuiCampus
         {
             var root = CampusGeometry.Child(parent, "Campus woodland edge").transform;
             var b = new CampusMeshBatch(root);
+            void Rail(Vector3 a, Vector3 c)
+            {
+                Vector3 delta = c - a;
+                if (delta.sqrMagnitude < .01f) return;
+                if (!CampusRebuiltCivil.TryPerimeterFence(root, a, c)) Fence(b, m, a, c);
+                CampusGeometry.Collider(root, "Perimeter hedge and rail", (a + c) * .5f + Vector3.up * .68f,
+                    new Vector3(.40f, 1.42f, delta.magnitude + .09f), Quaternion.LookRotation(delta).eulerAngles.y);
+            }
+            System.Action<Vector3, Vector3> addRail = Rail;
             Vector2[] outline = CampusSitePlan.Boundary;
             for (int i = 0; i < outline.Length; ++i)
             {
@@ -671,17 +680,8 @@ namespace FeicuiCampus
                 float length = Vector3.Distance(from, to);
                 if (length < .15f) continue;
                 Vector3 direction = (to - from) / length;
-                float yaw = Quaternion.LookRotation(direction).eulerAngles.y;
                 for (float d = 0; d < length; d += 6f)
-                {
-                    var a = from + direction * d;
-                    var c = from + direction * Mathf.Min(d + 6f, length);
-                    var middle = (a + c) * .5f;
-                    if (CampusGateModels.InOpening(a, c)) continue;
-                    if (!CampusRebuiltCivil.TryPerimeterFence(root, a, c)) Fence(b, m, a, c);
-                    CampusGeometry.Collider(root, "Perimeter hedge and rail", middle + Vector3.up * .68f,
-                        new Vector3(.40f, 1.42f, (c - a).magnitude + .09f), yaw);
-                }
+                    CampusGateModels.PerimeterPanel(from + direction * d, from + direction * Mathf.Min(d + 6f, length), addRail);
             }
             b.Flush("Low rails and curved planted perimeter");
         }

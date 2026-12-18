@@ -17,7 +17,7 @@ from fabric import Parts
 import library, science
 
 PLOTS={
-    'science':(Building('science','翡翠科教楼','SCIENCE CENTRE',192,55,55,'Science',0),
+    'science':(Building('science','翡翠科教楼','SCIENCE CENTRE',192,55,72.85,'Science',0),
                (168,210),'5d9a186ef3c557c3ed18a9374774153e',science.build),
     'library':(Building('library','翡翠湖图书馆','FEICUI LIBRARY',128,126,24,'Library',-90),
                (-164,-139),'1229fdea567c6f074743d95e5d62debe',library.build),

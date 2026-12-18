@@ -12,13 +12,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: DanxiaAshlar
-    second: {fileID: 2100000, guid: cd1fdad57978505e971fb0cb8c0f44ca, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: DanxiaShadow
-    second: {fileID: 2100000, guid: 81b09ff982d95578b3de6171c7b19a18, type: 2}
+      name: DanxiaAlloy
+    second: {fileID: 2100000, guid: 3ac1450ea2045170ae0421a32932b592, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -27,18 +22,48 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: DanxiaOpal
-    second: {fileID: 2100000, guid: 46308ea9bc3c5b71b667db40c491c20e, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: DanxiaAlloy
-    second: {fileID: 2100000, guid: 3ac1450ea2045170ae0421a32932b592, type: 2}
+      name: DanxiaCalacatta
+    second: {fileID: 2100000, guid: 57530e5fa0e15a91925c064a9b6890d1, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: DanxiaGilt
     second: {fileID: 2100000, guid: 229fb8e0e1d6560d8aff80964bff5996, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DanxiaTurf
+    second: {fileID: 2100000, guid: 9d9efdff1cc759349b22850480e851b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DanxiaShadow
+    second: {fileID: 2100000, guid: 81b09ff982d95578b3de6171c7b19a18, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DanxiaEnamel
+    second: {fileID: 2100000, guid: d10bc89c5b985511862ddca6d06c6f25, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DanxiaFlame
+    second: {fileID: 2100000, guid: d3450b964847510eaa784f1570c936d5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DanxiaAshlar
+    second: {fileID: 2100000, guid: cd1fdad57978505e971fb0cb8c0f44ca, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DanxiaRoad
+    second: {fileID: 2100000, guid: 542926841e8c57c69c25c2edbe09d1cb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DanxiaOchre
+    second: {fileID: 2100000, guid: b6a34fdccb905d9b991abdc79d4f271e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -49,6 +74,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: DanxiaTransom
     second: {fileID: 2100000, guid: 2762089d7a565a12882c1449448069e2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DanxiaOpal
+    second: {fileID: 2100000, guid: 46308ea9bc3c5b71b667db40c491c20e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

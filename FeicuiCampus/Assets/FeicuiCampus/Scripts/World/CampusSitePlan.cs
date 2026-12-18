@@ -21,14 +21,45 @@ namespace FeicuiCampus
         internal readonly string Name;
         internal readonly Vector3 Position;
         internal readonly float Yaw, ClearWidth;
+        internal readonly bool Closed;
+        internal readonly string Label;
 
-        internal CampusGate(string name, Vector3 position, float yaw, float clearWidth)
+        internal CampusGate(string name, Vector3 position, float yaw, float clearWidth, bool closed = false)
         {
             Name = name;
             Position = position;
             Yaw = yaw;
             ClearWidth = clearWidth;
+            Closed = closed;
+            Label = closed ? name + "（关闭）" : name;
         }
+    }
+
+    // A frontage can carry more than one named entrance. The two X limits are
+    // where the perimeter fence returns meet the actual masonry, not road widths.
+    internal readonly struct CampusFrontage
+    {
+        internal readonly string Model;
+        internal readonly Vector3 Center, Right, Inward;
+        internal readonly float Yaw, LeftX, RightX, Apron, JoinZ;
+        internal readonly Quaternion Rotation;
+
+        internal CampusFrontage(string model, Vector3 center, float yaw, float left, float right, float apron, float joinZ = 0)
+        {
+            Model = model;
+            Center = center;
+            Yaw = yaw;
+            Rotation = Quaternion.Euler(0, yaw, 0);
+            Right = Rotation * Vector3.right;
+            Inward = Rotation * Vector3.forward;
+            LeftX = left;
+            RightX = right;
+            Apron = apron;
+            JoinZ = joinZ;
+        }
+
+        internal CampusGate Entry(string name, float width, bool closed = false, float x = 0) =>
+            new CampusGate(name, Center + Right * x, Yaw, width, closed);
     }
 
     // Local tangent plane from 117.19785 E, 31.77148 N. One Unity unit = one metre.
@@ -43,14 +74,41 @@ namespace FeicuiCampus
         private static readonly Rect IslandBounds = Bounds(LakeIsland);
 
         internal static readonly Vector3 Gate = At(171.5f, 580.8f);
+        // Street views establish the shapes and setbacks. Positions are fitted to the
+        // local OSM road axes, never raw Baidu coordinates. See Art/Rebuild/Gates.
+        private static readonly CampusFrontage NorthTwo = new("NorthTwo", At(34.9f, 599.91f), 175.2f, -4.28f, 4.28f, 7);
+        internal static readonly CampusFrontage Dorms = new("Guangyulan", At(-273.92f, 396.5f), 176.8f, -11, 10.45f, 43);
+        private static readonly CampusFrontage West = new("Huancui", At(-570.09f, -2.8f), 90.65f, -10.1f, 10.1f, 29);
+        private static readonly CampusFrontage Track = new("EastTrack", At(561.5f, 371.9f), -89.35f, -4.77f, 4.77f, 22);
+        internal static readonly CampusFrontage East = new("FeicuiWall", At(435.5f, -4.13f), -90, -32.8f, 34.54f, 53);
+        private static readonly CampusFrontage South = new("Jinxiu", At(130.04f, -410.32f), -44.48f, -25.47f, 25.47f, 33, -6.5f);
+        internal static readonly CampusFrontage[] Frontages = { NorthTwo, Dorms, West, Track, East, South };
+        internal static readonly CampusGate MainNorthGate = new("北门", Gate, 180, 51);
+        internal static readonly CampusGate SecondNorthGate = NorthTwo.Entry("北2门", 8, closed: true);
+        internal static readonly CampusGate NorthSideGate = Dorms.Entry("北侧门", 12);
         internal static readonly CampusGate[] Gates =
         {
-            new CampusGate("北门", Gate, 180, 51),
-            new CampusGate("北侧门", At(35, 599.5f), 180, 7.2f),
-            new CampusGate("西门", At(-590, -2), 90, 7.2f),
-            new CampusGate("东门", At(473, 20), -90, 8.8f),
-            new CampusGate("南门", At(137, -413), -52, 18f)
+            MainNorthGate, SecondNorthGate, NorthSideGate,
+            West.Entry("西门", 10.3f),
+            Track.Entry("东1门", 9, closed: true),
+            East.Entry("东门", 12.3f, closed: true, x: -24.25f),
+            East.Entry("东2门", 12.3f, x: 24.25f),
+            South.Entry("南门", 12.9f)
         };
+
+        internal static bool InForecourt(Vector3 point, float margin)
+        {
+            foreach (var site in Frontages)
+            {
+                var d = point - site.Center;
+                if (Mathf.Abs(d.x) > 75 || Mathf.Abs(d.z) > 75) continue;
+                float x = Vector3.Dot(d, site.Right), z = Vector3.Dot(d, site.Inward);
+                if (x >= site.LeftX - 3 - margin && x <= site.RightX + 3 + margin &&
+                    z >= -site.Apron - margin && z <= 11 + margin) return true;
+            }
+            return false;
+        }
+
         internal static readonly Vector2[] SportFields = { new(284, 488), new(513, 488) };
         internal static readonly Vector2 SportFieldSize = new(102, 165);
         internal static readonly Vector2 CourtsCenter = new(404, 430);
@@ -135,7 +193,10 @@ namespace FeicuiCampus
             Vector2 point = Plan(position);
             foreach (Vector2 center in SportFields)
                 if (WithinRectangle(point, center, SportFieldSize, margin)) return true;
-            return CampusAquatics.Contains(position, margin)
+            // Reserve the covered concourse as well as the two fields. Otherwise
+            // automatic tree and street furniture placement can pierce the stand.
+            return WithinRectangle(point, CampusAthletics.DanxiaStandCentre, CampusAthletics.DanxiaStandCanopy, margin)
+                || CampusAquatics.Contains(position, margin)
                 || WithinRectangle(point, CourtsCenter, CourtsSize, margin)
                 || WithinRectangle(point, new Vector2(-476, 90), new Vector2(74, 112), margin)
                 || WithinRectangle(point, new Vector2(-483, 171), new Vector2(84, 33), margin);

@@ -7,6 +7,10 @@ namespace FeicuiCampus
     {
         private const string Root = "Rebuild/Athletics/";
 
+        // OSM way 931362734, with the outer eaves reserved against procedural planting.
+        internal static readonly Vector2 DanxiaStandCentre = new(220.3f, 484.2f);
+        internal static readonly Vector2 DanxiaStandCanopy = new(40, 54);
+
         [System.Serializable]
         private sealed class Fixture
         {
@@ -23,6 +27,8 @@ namespace FeicuiCampus
         internal static void Build(Transform parent)
         {
             Place(parent, "Track400", 284, 488);
+            // The ground-floor passage spans the service road at Z=487.
+            Place(parent, "DanxiaStand", DanxiaStandCentre.x, DanxiaStandCentre.y);
             Place(parent, "Track400", 513, 488, 180f);
             Place(parent, "VolleyballPark", 404, 430);
             Place(parent, "WestPitch", -476, 90);

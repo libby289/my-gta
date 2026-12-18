@@ -5,10 +5,10 @@
         102,
         165
       ],
-      "triangles": 37299,
+      "triangles": 35479,
       "degenerates": 0,
       "meshes": 7,
-      "solid_boxes": 58,
+      "solid_boxes": 64,
       "height": 18.713
     },
     "WestPitch": {
@@ -43,6 +43,26 @@
       "meshes": 5,
       "solid_boxes": 44,
       "height": 10.213
+    },
+    "DanxiaStand": {
+      "metres": [
+        40,
+        54
+      ],
+      "triangles": 28882,
+      "degenerates": 0,
+      "meshes": 3,
+      "solid_boxes": 48,
+      "height": 21.107,
+      "osm": "way/931362734",
+      "centre_xz": [
+        220.3,
+        484.2
+      ],
+      "service_road_clear_m": [
+        8.6,
+        4.8
+      ]
     }
   },
   "first_lane_metres": 400.0,
@@ -51,7 +71,7 @@
     4.0,
     35.0
   ],
-  "instances": 5,
-  "total_boxes": 290,
-  "total_triangles": 133504
+  "instances": 6,
+  "total_boxes": 350,
+  "total_triangles": 158746
 }

@@ -258,7 +258,8 @@ namespace FeicuiCampus
             if (atlasZoom >= 1.6f) AddName("图书馆广场", new(-161, 0, -223), Vector2.zero, Amber, 15);
             AddName("东风广场", CampusPlaza.Center, new(0, 21), Amber);
             foreach (var gate in CampusSitePlan.Gates)
-                AddName(gate.Name, gate.Position, new(0, gate.Position.z > 0 ? 26 : -24), Jade);
+                AddName(gate.Label, gate.Position, new(0, gate.Position.z > 0 ? 26 : -24),
+                    gate.Closed ? Amber : Jade, gate.Closed ? 15 : 17);
             if (atlasZoom < 1.6f)
             {
                 AddName("教学区", CampusSitePlan.TeachingCourt, new(44, -2), Ivory);

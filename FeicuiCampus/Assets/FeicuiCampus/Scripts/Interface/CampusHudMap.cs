@@ -30,6 +30,7 @@ namespace FeicuiCampus
         private static readonly Color32 Roof = new(97, 128, 130, 255);
         private static readonly Color32 Residence = new(75, 104, 119, 255);
         private static readonly Color32 Bridge = new(174, 134, 86, 255);
+        private static readonly Color32 ClosedGate = new(246, 163, 99, 255);
         private static readonly Color32 Gate = new(140, 193, 172, 255);
         private static readonly Color32 Plaza = new(192, 171, 142, 255);
 
@@ -147,7 +148,7 @@ namespace FeicuiCampus
                 Vector2 gate = Project(entrance.Position);
                 float angle = -entrance.Yaw * Mathf.Deg2Rad;
                 Rectangle(gate, new Vector2(8, 5), angle, FeatureEdge);
-                Rectangle(gate, new Vector2(6.4f, 2.7f), angle, Gate);
+                Rectangle(gate, new Vector2(6.4f, 2.7f), angle, entrance.Closed ? ClosedGate : Gate);
             }
             foreach (Vector3 exit in new[] { CampusMetro.Exit1, CampusMetro.Exit2, CampusMetro.Exit3 })
             {

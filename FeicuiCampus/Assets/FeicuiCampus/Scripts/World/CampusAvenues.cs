@@ -30,7 +30,7 @@ namespace FeicuiCampus
                         bool lamp = sample % 4 == 1;
                         Vector3 p = a + forward * d + side * (route.Width * .5f + (lamp ? 2.7f : 3.95f));
                         if (CampusSitePlan.ContainsCampus(p) || CampusSitePlan.OnRoute(p, lamp ? .25f : 1f, false)
-                            || CampusSitePlan.NearStation(CampusSitePlan.Plan(p), 5f)
+                            || CampusSitePlan.NearStation(CampusSitePlan.Plan(p), 5f) || CampusSitePlan.InForecourt(p, 1.2f)
                             || (p-CampusMetro.Exit1).sqrMagnitude < 256 || (p-CampusMetro.Exit2).sqrMagnitude < 256
                             || (p-CampusMetro.Exit3).sqrMagnitude < 256 || (p-CampusSitePlan.Gate).sqrMagnitude < 1100f)
                             continue;

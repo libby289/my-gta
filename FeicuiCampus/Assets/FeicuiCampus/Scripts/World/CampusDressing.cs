@@ -31,6 +31,12 @@ namespace FeicuiCampus
             BicycleStation(details, batch, materials, CampusSitePlan.At(-374, 233), 180, 6);
             BicycleStation(details, batch, materials, CampusSitePlan.At(58, 84), 90, 4);
             BicycleStation(details, batch, materials, CampusSitePlan.At(335, 394), 180, 3);
+            // Keep the aprons' approach lanes and both sides of the pedestrian filters clear.
+            void GateRack(CampusFrontage site, float x, float z, float yaw, int count) =>
+                BicycleStation(details, batch, materials, site.Center + site.Rotation * new Vector3(x, .073f, z), site.Yaw + yaw, count);
+            GateRack(CampusSitePlan.Dorms, -7.54f, -9.53f, -90, 6);
+            GateRack(CampusSitePlan.Dorms, 7.48f, -20.12f, 90, 4);
+            GateRack(CampusSitePlan.East, 32.24f, -10.62f, 90, 5);
             TransitStop(details, batch, materials, CampusSitePlan.At(146, 497));
             Wayfinding(details, batch, materials, CampusSitePlan.At(150, 544), 180, "励人湖 · 东风广场", "LIREN LAKE / DONGFENG PLAZA");
             Wayfinding(details, batch, materials, CampusSitePlan.At(-91, -120), 175, "翡翠湖图书馆", "FEICUI LIBRARY");

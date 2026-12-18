@@ -160,7 +160,7 @@ namespace FeicuiCampus
             CampusVehicle.Create(_outside, CampusLayout.ShuttleStart, CampusLayout.StartRotation, C("3A827B"), "翡翠湖校园电车");
             CampusVehicle.Create(_outside, P(80, 124), Quaternion.Euler(0, 90, 0), C("B47C56"), "校园电车 · 暖砂");
             CampusVehicle.Create(_outside, P(-275, 70), Quaternion.identity, C("638696"), "校园电车 · 湖蓝");
-            CampusBicycle.Create(_outside, NorthGate(3.5f, 9.2f), CampusLayout.StartRotation, C("329B91"));
+            CampusBicycle.Create(_outside, NorthGate(16.1f, 9.2f), CampusLayout.StartRotation, C("329B91"));
             CampusBicycle.Create(_outside, NorthGate(4.0f, -21.4f), CampusLayout.StartRotation, C("DFAC56"));
             CampusBicycle.Create(_outside, P(-32, 286), Quaternion.Euler(0, 100, 0), C("D38865"));
             CampusBicycle.Create(_outside, P(-85, -140), Quaternion.Euler(0, 5, 0), C("3E9290"));
@@ -696,8 +696,17 @@ namespace FeicuiCampus
             if (p.x < CampusJadeLake.Bounds.xMax + 10f && CampusJadeLake.SignedDistance(CampusSitePlan.Plan(p)) < 10f)
                 return "翡翠湖 · 湖滨公园";
             if (CampusLayout.LakeDistance(p) < 10f) return CampusLayout.LakeName + " · 湖畔步道";
-            foreach (CampusGate portal in CampusSitePlan.Gates)
-                if (Close(p, portal.Position, 42f)) return "翡翠湖校区 · " + portal.Name;
+            // The two portals flanking the Feicui Road wall have overlapping catchments.
+            float gateDistance = 42f * 42f;
+            string gateLabel = null;
+            foreach (var portal in CampusSitePlan.Gates)
+            {
+                float distance = (p - portal.Position).sqrMagnitude;
+                if (distance >= gateDistance) continue;
+                gateDistance = distance;
+                gateLabel = portal.Label;
+            }
+            if (gateLabel != null) return "翡翠湖校区 · " + gateLabel;
             if (!CampusSitePlan.ContainsCampus(p)) return CampusSitePlan.RoadName(p) ?? "翡翠湖校区周边";
             if (p.x is > 46f and < 138f && p.z is > 382f and < 570f) return "综合楼 · 生活服务区";
             if (p.x is > 300f and < 414f && p.z is > 29f and < 266f) return "东部实验区";
@@ -725,7 +734,3 @@ namespace FeicuiCampus
         }
     }
 }
-
-
-
-

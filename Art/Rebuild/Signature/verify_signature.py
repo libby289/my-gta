@@ -39,7 +39,7 @@ def inspect(key):
     print(key,'bounds',bounds,'triangles',triangles,flush=True)
     assert abs(bounds[0][0]+b.width/2)<.5 and abs(bounds[1][0]-b.width/2)<.5
     assert abs(bounds[1][1]-b.depth/2)<.5 and abs(bounds[0][2])<.1
-    assert abs(bounds[1][2]-(67.26 if key=='library' else 55.))<.01
+    assert abs(bounds[1][2]-(67.26 if key=='library' else b.height))<.01
     floor=1.2 if key=='library' else .56
     # Intersect the walking clearance with the imported triangles. Begin over the approach
     # and continue through the vestibule, stopping before the C# rear lining.
@@ -68,7 +68,7 @@ def inspect(key):
 
 
 VIEWS={
-'science': [('south',(-81,-250,60),(-6,-1,24),42),('north',(115,238,79),(8,0,22),42),
+'science': [('south',(-81,-250,60),(-6,-1,32),42),('north',(115,238,79),(8,0,31),42),
             ('portal',(12,-87,7.2),(0,-21,10.0),46)],
 'library': [('east',(109,-218,65),(0,-5,24),41),('lake',(198,49,36),(12,-8,29),40),
             ('west',(-140,195,105),(0,0,23),41),('portico',(-5,-116,2.35),(0,-62,9.8),44)]}

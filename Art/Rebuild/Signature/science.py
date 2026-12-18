@@ -3,13 +3,16 @@ from fabric import S,D,UV,Face,perimeter,sub
 from facade_designs import portal
 
 
-def main_block(g,side):
+def main_block(g,side,height):
     a,b=sorted((side*13.25,side*55.65))
     y0,y1=-3.75,27.22
     g.section=('01 West' if side<0 else '02 East')+' tower'
     ctr=(a+b)/2
     stone='TowerStone'
-    # Two-storey colonnade plus seventeen compressed courses. Open slot under the crown.
+    # Keep the lower hall, both links and podium at their surveyed thresholds. The
+    # 17 repeated levels between the two-storey base and crown define the skyline.
+    deck = height-5.65
+    pitch = (deck-6.85)/17
     for k,f in enumerate(perimeter(a,b,y0,y1)):
         front=k in (0,2)
         L=f.length
@@ -32,49 +35,50 @@ def main_block(g,side):
         def pair(p,q): return (L-q,L-p) if mirrored else (p,q)
         for p,q in [(0,lo),(hi,hi+2.1),(hi+3.62,L)]:
             u,v=pair(p,q)
-            g.courses(sub(f,u,v),stone,max(start,6.85),55,1.45,1.29)
-            f.bar(g,S+'return blades',stone,u+.024,v-.024,49.3,54.922,-1.12,-.042)
+            g.courses(sub(f,u,v),stone,max(start,6.85),height,1.45,1.29)
+            f.bar(g,S+'return blades',stone,u+.024,v-.024,deck-.05,height-.078,-1.12,-.042)
         bands=[(lo,hi,n),(hi+2.1,hi+3.62,1)]
         for p,q,count in bands:
             u,v=pair(p,q)
             # The clerestory is really open. Roof sits below it, with an inner edge and flashing.
-            f.bar(g,S+'floating crown',stone,u,v,52.08,55,-1.08,0)
-            f.bar(g,S+'crown reveal','GraniteCool',u,v,52.04,52.115,-1.1,.02)
-            f.bar(g,S+'slot sill',stone,u,v,49.26,49.72,-1.04,.04)
+            f.bar(g,S+'floating crown',stone,u,v,height-2.92,height,-1.08,0)
+            f.bar(g,S+'crown reveal','GraniteCool',u,v,height-2.96,height-2.885,-1.1,.02)
+            f.bar(g,S+'slot sill',stone,u,v,deck-.09,deck+.37,-1.04,.04)
             for j in range(count+1):
                 t=u+j*(v-u)/count
                 fin=.13 if j%4 else .18
-                f.bar(g,S+'limestone fins',stone,t-fin,t+fin,max(6.77,start),49.5,-.48,.14)
+                f.bar(g,S+'limestone fins',stone,t-fin,t+fin,max(6.77,start),deck+.15,-.48,.14)
                 if j%2==0 or j==count:
-                    f.bar(g,S+'crown ribs',stone,t-fin,t+fin,49.5,55,-.72,.14)
+                    f.bar(g,S+'crown ribs',stone,t-fin,t+fin,deck+.15,height,-.72,.14)
                 else:
-                    f.bar(g,D+'crown seam','StoneMid',t-.02,t+.02,52.1,54.98,0,.04)
+                    f.bar(g,D+'crown seam','StoneMid',t-.02,t+.02,height-2.9,height-.02,0,.04)
             for row in range(17):
-                bot=6.85+row*2.5
-                top=bot+2.5
+                bot=6.85+row*pitch
+                top=bot+pitch
                 if top<=start: continue
                 lip=max(bot,start)
-                f.panel(g,S+'opaque spandrel','GraniteCool',u,v,lip,bot+.52,-.34)
-                f.bar(g,S+'floor edge',stone,u,v,bot+.42,bot+.58,-.44,-.20)
+                if lip < bot+.52:
+                    f.panel(g,S+'opaque spandrel','GraniteCool',u,v,lip,bot+.52,-.34)
+                    f.bar(g,S+'floor edge',stone,u,v,bot+.42,bot+.58,-.44,-.20)
                 for j in range(count):
                     x=u+j*(v-u)/count
                     t=x+(v-u)/count
                     mat=('GlassSmoke','Glass','GlassDark','GlassSmoke','Glass')[((j*7+row*3+k*5+side)%13)%5]
                     f.panel(g,S+'vision glass',mat,x,t,max(bot+.52,start),top,-.41,UV)
-                f.panel(g,D+'fanlights','Frame',u,v,bot+1.87,bot+1.94,-.33)
+                f.panel(g,D+'fanlights','Frame',u,v,top-.86,top-.79,-.33)
                 f.panel(g,D+'window head','Frame',u,v,top-.084,top,-.33)
             for j in range(count):
                 t=u+(j+.5)*(v-u)/count
-                f.panel(g,D+'split mullions','Frame',t-.033,t+.033,max(6.86,start),49.35,-.365)
-        f.bar(g,D+'cap flashing','RoofZinc',-.04,L+.04,54.947,55.00,-1.13,.045)
-    g.box(S+'tower terrace','RoofZinc',a+.12,b-.12,y0+.12,y1-.12,48.98,49.42)
-    g.box(S+'lift motor room','StoneMid',a+10,b-10,5,18,49.4,51.46,.16)
-    g.box(D+'lift coping','RoofMuted',a+9.78,b-9.78,4.8,18.2,51.46,51.57)
+                f.panel(g,D+'split mullions','Frame',t-.033,t+.033,max(6.86,start),deck,-.365)
+        f.bar(g,D+'cap flashing','RoofZinc',-.04,L+.04,height-.053,height,-1.13,.045)
+    g.box(S+'tower terrace','RoofZinc',a+.12,b-.12,y0+.12,y1-.12,deck-.37,deck+.07)
+    g.box(S+'lift motor room','StoneMid',a+10,b-10,5,18,deck+.05,deck+2.11,.16)
+    g.box(D+'lift coping','RoofMuted',a+9.78,b-9.78,4.8,18.2,deck+2.11,deck+2.22)
     for s in (-1,1):
-        g.plant(ctr+s*6,22.1,49.42,8)
-        g.plant(ctr+s*5,.8,49.42,6)
+        g.plant(ctr+s*6,22.1,deck+.07,8)
+        g.plant(ctr+s*5,.8,deck+.07,6)
     for i in range(-2,3):
-        g.box(D+'roof conduit','Alloy',ctr+i*.42-.08,ctr+i*.42+.08,1.5,21,49.46,49.62)
+        g.box(D+'roof conduit','Alloy',ctr+i*.42-.08,ctr+i*.42+.08,1.5,21,deck+.11,deck+.27)
 
 
 def wing(g,side):
@@ -192,6 +196,6 @@ def bridges(g,building,sign):
 
 def build(g,b,sign):
     for s in (-1,1):
-        main_block(g,s)
+        main_block(g,s,b.height)
         wing(g,s)
     bridges(g,b,sign)

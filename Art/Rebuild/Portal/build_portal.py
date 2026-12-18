@@ -3,8 +3,8 @@ Local X points right as seen from outside the campus. +Y points into campus. Met
 """
 from collections import defaultdict
 from pathlib import Path
-from math import sin, tau
-import sys, uuid, re
+from math import sin, cos, tau, sqrt
+import sys, uuid, re, json
 import bpy, bmesh
 import numpy as np
 from mathutils import Vector
@@ -38,9 +38,8 @@ def meta(path, body):
 meta(OUT, 'folderAsset: yes\nDefaultImporter:\n  externalObjects: {}')
 
 
-def granite():
-    # A tiling, multi-scale aggregate map. The dye is supplied by the material.
-    path = OUT/'Mineral.png'
+def mineral_maps():
+    # Both surfaces tile. Long, broken veins on the cheeks, fine aggregate on the plinth.
     size = 512
     random_map = np.random.default_rng(1937)
     def noise(n):
@@ -52,28 +51,39 @@ def granite():
             w = w*w*(3-2*w)
             a = a.take(i,axis=axis)*(1-w)+a.take((i+1)%n,axis=axis)*w
         return a
+    def image(name, tex):
+        path = OUT/(name+'.png')
+        rgba = np.ones((size,size,4), dtype=np.float32)
+        rgba[:,:,:3] = np.clip(tex,.12,1)[:,:,None]
+        im = bpy.data.images.new(name, width=size, height=size, alpha=False)
+        im.pixels.foreach_set(rgba.ravel())
+        im.filepath_raw = str(path)
+        im.file_format = 'PNG'
+        im.save()
+        im.pack()
+        template = (OUT.parent/'Civil/Stone_Albedo.png.meta').read_text('utf8')
+        write(path.with_name(path.name+'.meta'), re.sub(r'(?m)^guid: .*','guid: '+guid(path.name),template))
+        return im
     mask = noise(165)+noise(512)*.50
-    tex = np.clip(.83 + noise(9)*.023 + noise(47)*.044 + noise(512)*.042
-                  + mask*.056 - (mask < -1.25)*.20 + (mask > 1.48)*.16, .12, 1)
-    rgba = np.ones((size,size,4), dtype=np.float32)
-    rgba[:,:,:3] = tex[:,:,None]
-    im = bpy.data.images.new('Flamed mineral', width=size, height=size, alpha=False)
-    im.pixels.foreach_set(rgba.ravel())
-    im.filepath_raw = str(path)
-    im.file_format = 'PNG'
-    im.save()
-    im.pack()
-    template = (OUT.parent/'Civil/Stone_Albedo.png.meta').read_text('utf8')
-    write(path.with_name(path.name+'.meta'), re.sub(r'(?m)^guid: .*','guid: '+guid(path.name),template))
-    return im
+    aggregate = image('Mineral', .83 + noise(9)*.023 + noise(47)*.044 + noise(512)*.042
+                      + mask*.056 - (mask < -1.25)*.20 + (mask > 1.48)*.16)
+    y,x = np.indices((size,size))/size
+    warp = noise(4)*.037 + noise(10)*.015 + noise(21)*.007 + noise(60)*.003 + noise(143)*.0015
+    marble = .957 + noise(5)*.017 + noise(46)*.009 + noise(512)*.012
+    for phase, strength in [(2*y+x+warp*3,.31), (3*y-x+warp*2+.38,.145)]:
+        vein = np.abs(np.sin(phase*tau*.5))
+        marble -= strength*(np.exp(-vein*26)+.35*np.exp(-vein*5))*np.clip(.68+noise(6)*.30,0,1.1)
+    return aggregate, image('Marble',marble)
 
 
-aggregate = granite()
+aggregate, marble = mineral_maps()
+turf = bpy.data.images.load(str(OUT.parents[1]/'Surfaces/Grass_Color.jpg'))
+turf.pack()
 materials = {}
 mat_template = (OUT.parent/'Site/Materials/FC_RoseGranite.mat').read_text('utf8')
 
 
-def material(key, color, rough=.5, metal=0, glow=0, stone=False):
+def material(key, color, rough=.5, metal=0, glow=0, stone=None):
     srgb = [int(color[i:i+2],16)/255 for i in (0,2,4)]
     rgb = [c/12.92 if c<=.04045 else ((c+.055)/1.055)**2.4 for c in srgb]
     name = 'Danxia'+key
@@ -97,7 +107,7 @@ def material(key, color, rough=.5, metal=0, glow=0, stone=False):
         yaml = yaml.replace('m_ValidKeywords: []','m_ValidKeywords:\n  - _EMISSION').replace('m_LightmapFlags: 4','m_LightmapFlags: 2')
     if stone:
         tex = nt.nodes.new('ShaderNodeTexImage')
-        tex.image = aggregate
+        tex.image = stone
         tex.location = (-650,260)
         mix = nt.nodes.new('ShaderNodeMixRGB')
         mix.blend_type = 'MULTIPLY'
@@ -112,8 +122,9 @@ def material(key, color, rough=.5, metal=0, glow=0, stone=False):
         bump.location = (-270,-40)
         nt.links.new(tex.outputs['Color'],bump.inputs['Height'])
         nt.links.new(bump.outputs[0],shader.inputs['Normal'])
+        ref = re.search(r'(?m)^guid: (\w+)',Path(stone.filepath+'.meta').read_text('utf8'))[1]
         for key in ('BaseMap','MainTex'):
-            yaml = yaml.replace('- _'+key+':\n        m_Texture: {fileID: 0}', '- _'+key+':\n        m_Texture: {fileID: 2800000, guid: '+guid('Mineral.png')+', type: 3}')
+            yaml = yaml.replace('- _'+key+':\n        m_Texture: {fileID: 0}', '- _'+key+':\n        m_Texture: {fileID: 2800000, guid: '+ref+', type: 3}')
     for field, value in fields.items():
         yaml = re.sub('(?m)^    - _'+field+': .*', '    - _'+field+': '+str(value),yaml)
     path = OUT/(name+'.mat')
@@ -121,10 +132,16 @@ def material(key, color, rough=.5, metal=0, glow=0, stone=False):
     meta(path,'NativeFormatImporter:\n  externalObjects: {}\n  mainObjectFileID: 2100000')
 
 
-material('Porphyry','964636',.32,.07,stone=True)
-material('Ashlar','DED9C6',.6,stone=True)
-material('Basalt','595A5D',.44,stone=True)
-material('Gilt','FFCB65',.265,.68,.15)
+material('Porphyry','74413E',.39,stone=aggregate)
+material('Calacatta','FEFDFB',.37,stone=marble)
+material('Turf','74C19A',.92,stone=turf)
+material('Enamel','FAFAF6',.38,.045)
+material('Flame','D1483A',.41,.12)
+material('Ochre','DEB34F',.76,stone=aggregate)
+material('Road','797976',.85,stone=aggregate)
+material('Ashlar','D8D6CC',.58,0,0,stone=aggregate)
+material('Basalt','4A4B4E',.50,0,0,stone=aggregate)
+material('Gilt','FFD383',.32,.24)
 material('Alloy','C2C8C8',.295,.58)
 material('Shadow','25353C',.42,.30)
 material('Glass','436478',.145,.49)
@@ -140,6 +157,7 @@ class Model:
         self.name = name
         self.offset = offset
         self.parts = defaultdict(lambda: ([],[],[]))
+        self.smooth = set()
         self.layer = bpy.data.collections.new(name)
         scene.collection.children.link(self.layer)
 
@@ -182,6 +200,10 @@ class Model:
         curve.space_character = spacing
         curve.resolution_u = 4
         curve.extrude = .02
+        self.relief(curve,mat,x,y,z,w,h,depth,back)
+
+    def relief(self,curve,mat,x,y,z,w,h,depth,back=False):
+        s = curve.name
         obj = bpy.data.objects.new(s,curve)
         self.layer.objects.link(obj)
         bpy.context.view_layer.update()
@@ -203,8 +225,10 @@ class Model:
 
     def object(self,label,parts):
         v,f,keys = [],[],[]
+        smooth_ranges = []
         for part in parts:
             verts,faces,slots = self.parts[part]
+            if part in self.smooth: smooth_ranges.append(range(len(f), len(f)+len(faces)))
             base = len(v)
             v.extend(verts)
             f.extend(tuple(i+base for i in tri) for tri in faces)
@@ -212,6 +236,8 @@ class Model:
         data = bpy.data.meshes.new(label)
         data.from_pydata(v,[],f)
         assert not data.validate(verbose=True),label
+        for section in smooth_ranges:
+            for i in section: data.polygons[i].use_smooth = True
         indices = dict.fromkeys(keys)
         for i,key in enumerate(indices):
             indices[key] = i
@@ -219,11 +245,13 @@ class Model:
         uv = data.uv_layers.new(name='Metre projections')
         for poly,key in zip(data.polygons,keys):
             poly.material_index = indices[key]
+            scale = 3.6 if key=='Turf' else 1.64
+            if key=='Calacatta': scale = 2.58
             j = max(range(3),key=lambda i:abs(poly.normal[i]))
             for idx in poly.loop_indices:
                 x,y,z = v[data.loops[idx].vertex_index]
                 a,b = [(y,z),(x,z),(x,y)][j]
-                uv.data[idx].uv = (a/1.64,b/1.64)
+                uv.data[idx].uv = (a/scale,b/scale)
         obj = bpy.data.objects.new(label,data)
         self.layer.objects.link(obj)
         return obj
@@ -256,46 +284,143 @@ port = Model('DanxiaNorthGate')
 epoch = Model('ETimes',28)
 
 
+def inscription():
+    # Rectified contours traced from the user's frontal photograph. Only the six
+    # gold silhouettes (with their counters) are retained, not a raster or decal.
+    curve = bpy.data.curves.new('合肥工业大学 · 丹霞路题字','CURVE')
+    curve.dimensions = '2D'
+    curve.fill_mode = 'BOTH'
+    curve.extrude = .020
+    for contour in json.loads((HERE/'inscription.json').read_text('utf8')):
+        p = np.array(contour,dtype=float)
+        # Corner cutting preserves stroke tips better than circular bevels at this scale.
+        p = np.stack([.8*p+.2*np.roll(p,1,axis=0),.8*p+.2*np.roll(p,-1,axis=0)],axis=1).reshape(-1,2)
+        line = curve.splines.new('POLY')
+        line.points.add(len(p)-1)
+        line.use_cyclic_u = True
+        for vertex,(x,h) in zip(line.points,p): vertex.co = (x/200,-h/200,0,1)
+    port.relief(curve,'Gilt',0,-.235,1.215,5.73,1.01,.052)
+
+
 def memorial():
-    # Red polished tablets on the centre island, framed by the two sloping granite cheeks.
+    # The reveal has to stay behind the polished faces, especially at grazing angles.
     b = port.box
-    b('01 • Recessed footing','Basalt',0,0,.105,9.8,2.30,.21,.25)
-    b('01 • Recessed footing','Ashlar',0,0,.256,9.68,2.20,.105,.22)
-    b('01 • Recessed footing','Basalt',0,0,.356,9.48,1.90,.10,.12)
-    b('02 • Expansion joints','Shadow',0,0,1.26,7.45,.777,1.93)
-    b('02 • Heart of granite','Porphyry',0,0,1.27,7.46,.77,1.958,.036)
-    for i in range(8):
-        for j in range(3):
-            for side in [-1,1]:
-                b('03 • Polished red panels','Porphyry',(i-3.5)*.93,side*.414,.6525+.631*j,.924,.058,.625,.005)
-    b('04 • Chamfered coping','Porphyry',0,0,2.261,7.49,.924,.077,.029)
+    b('01 • Recessed footing','Basalt',0,0,.095,7.64,.60,.19,.024)
+    b('01 • Drip rail','Alloy',0,0,.187,7.58,.468,.026,.014)
+    b('02 • Wine granite monolith','Porphyry',0,0,1.06,7.55,.42,1.74,.018)
     for sign in (-1,1):
-        # Stepped splayed returns, with individual bed joints wrapping round the wall.
-        for i in range(4):
-            h = .443
-            width = 1.1-i*.084
-            b('05 • Cut-stone abutments','Ashlar',sign*(3.675+width*.5),0,.538+i*.451,width,1.265-i*.097,h,.065)
-            if i<3:
-                b('05 • Cut-stone abutments','Basalt',sign*4.08,0,.764+i*.451,.807,1.13-i*.097,.012)
-        b('05 • Cut-stone abutments','Ashlar',sign*4.10,0,2.157,.913,1.055,.095,.055)
-        b('05 • Cut-stone abutments','Basalt',sign*3.719,0,1.272,.095,1.075,1.956,.017)
-        for y in (-1,1):
-            for i in range(3):
-                b('06 • End incisions','Basalt',sign*4.12,y*(.633-.0485*i),.55+.451*i,.398,.016,.035)
-            for i in range(10):
-                b('07 • Forecourt setts','Ashlar',sign*(.222+i*.444),y*.819,.33,.439,.427,.046,.01)
-            for i in range(3):
-                x = sign*(i+.5)*1.175
-                b('08 • Recessed wall washers','Shadow',x,y*.84,.373,.604,.131,.052,.02)
-                b('08 • Recessed wall washers','Opal',x,y*.84,.403,.563,.075,.012,.012)
-            for i in range(2):
-                x = sign*(3.94+i*.355)
-                b('08 • Recessed wall washers','Alloy',x,y*.866,.394,.155,.155,.082,.042)
-                b('08 • Recessed wall washers','Opal',x,y*.866,.437,.112,.112,.008,.035)
-    # Small pinned stand-off on the gold lettering. The back carries the university motto.
-    port.text('合肥工业大学','Gilt',0,-.489,1.566,6.57,.945,depth=.103,spacing=1.135)
-    port.text('HEFEI UNIVERSITY OF TECHNOLOGY','Gilt',0,-.464,.811,5.64,.195,'timesbd.ttf',.048,spacing=1.087)
-    port.text('厚德  笃学  崇实  尚新','Gilt',0,.477,1.381,6.16,.716,depth=.077,back=True)
+        b('03 • Marble flank','Calacatta',sign*4.44,.04,.78,1.38,.44,1.48,.018)
+        b('03 • Marble foot','Basalt',sign*4.44,.04,.069,1.38,.458,.064,.012)
+    inscription()
+    port.text('HEFEI UNIVERSITY OF TECHNOLOGY','Gilt',0,-.226,.436,4.92,.213,'times.ttf',.034,spacing=1.035)
+    port.text('厚德  笃学  崇实  尚新','Gilt',0,.226,1.08,5.20,.36,depth=.036,back=True,spacing=1.02)
+
+
+def railing(x,start,end,height,panels):
+    # Galvanised pickets with enamel rails, weighted shoes and a reflector on each post.
+    group = '06 • White barrier / '+('island' if height<.7 else 'footway')
+    b = port.box
+    base = .088 if height < .7 else .045
+    length = (end-start)/panels
+    for i in range(panels+1):
+        y = start+length*i
+        b(group,'Shadow',x,y,base+.027,.238,.218,.054,.024)
+        b(group,'Enamel',x,y,base+height/2,.056,.056,height,.008)
+        b(group,'Enamel',x,y,base+height,.074,.074,.037,.013)
+        for s in (-1,1):
+            b(group,'Flame',x+s*.028,y,base+height-.116,.005,.036,.065)
+        if i==panels: continue
+        for h in (.134,height-.043):
+            b(group,'Enamel',x,y+length*.5,base+h,.039,abs(length)-.044,.039)
+        count = round(abs(length)/.163)
+        for j in range(1,count):
+            b(group,'Enamel',x,y+length*j/count,base+(height+.091)/2,.021,.021,height-.185)
+
+
+def bollard(x,y,turn):
+    # Two striped meridians are part of the sphere itself: no hovering torus,
+    # co-planar decals or transparent geometry. Shear only the tape's stripe seams.
+    n = 36
+    for z0,z1,r0,r1 in [(.06,.101,.242,.242),(.101,.136,.242,.164),(.136,.174,.164,.15)]:
+        v = [(x+r*cos(tau*j/n), y+r*sin(tau*j/n), z) for z,r in ((z0,r0),(z1,r1)) for j in range(n)]
+        f = [(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
+        port.mesh('07 • Turned stone feet','Ashlar',v,f)
+    radius = .27
+    rings = [-.267,-.258,-.24,-.215,-.18,-.15,-.107,-.066,0,.066,.107,.15,.18,.215,.24,.258,.267]
+    v,f,slots = [],[],[]
+    for i,u in enumerate(rings):
+        r = sqrt(radius**2-u**2)
+        for j in range(n):
+            a = tau*j/n+(abs(u)-.107)*5.25
+            q = r*sin(a)
+            v.append((x+u*cos(turn)-q*sin(turn), y+u*sin(turn)+q*cos(turn),.383+r*cos(a)))
+            if not i: continue
+            k,l = (i-1)*n+j,(i-1)*n+(j+1)%n
+            f.append((k,k+n,l+n,l))
+            tape = .107 <= abs((rings[i-1]+u)*.5) <= .15
+            slots.append(('Flame' if (j//2)%2 else 'Enamel') if tape else 'Ashlar')
+    f.extend([tuple(range(n)), tuple(reversed(range(len(v)-n,len(v))))])
+    slots.extend(['Ashlar','Ashlar'])
+    label = '07 • Reflective stone spheres'
+    port.smooth.add(label)
+    port.mesh(label,slots,v,f)
+
+
+def approach():
+    # Paved vehicle apron up to the measured north sidewalk; do not paint
+    # the car lanes. The cross-hatching is clipped to the inset yellow box.
+    label = '08 • Keep clear'
+    port.box(label,'Road',0,-19.30,.04,9.84,11.08,.056)
+    x0,x1,y0,y1 = -4.86,4.86,-22.50,-17.10
+    for x in (x0,x1): port.box(label,'Ochre',x,(y0+y1)/2,.071,.076,y1-y0+.076,.006)
+    for y in (y0,y1): port.box(label,'Ochre',0,y,.071,x1-x0-.076,.076,.006)
+    for sign in (-1,1):
+        for i in range(-3,4):
+            d = i*2.12
+            x = max(x0+.049,d-(y1-y0)/2+.049)
+            u = min(x1-.049,d+(y1-y0)/2-.049)
+            y,v = [(y0+y1)/2+sign*(t-d) for t in (x,u)]
+            a,c = sign*.026,-.026
+            port.mesh(label,'Ochre',[(x+a,y+c,.072),(u+a,v+c,.072),(u-a,v-c,.072),(x-a,y-c,.072)],[(0,1,2,3)])
+    # Flexible reflective posts on the left shoulder, as in the wide daytime view.
+    for x in (-4.38,-3.57,-2.76):
+        rings = [(0,.112),(.035,.112),(.062,.064),(.235,.062),(.308,.062),(.378,.061),(.451,.061),(.497,.061),(.507,.05)]
+        n = 14
+        vs = [(x+r*cos(tau*j/n),-16.83+r*sin(tau*j/n),.068+h) for h,r in rings for j in range(n)]
+        faces,colors=[],[]
+        for row in range(len(rings)-1):
+            for j in range(n):
+                p,q = n*row+j,n*row+(j+1)%n
+                faces.append((p,q,q+n,p+n))
+                colors.append('Ochre' if row in (3,5) else 'Flame')
+        faces.append(tuple(range(len(vs)-n,len(vs))))
+        port.mesh('08 • Reflective posts',colors+['Flame'],vs,faces)
+
+
+def forecourt():
+    # Survey ground: road +24 mm, pedestrian paving +45 mm. A nearly flush
+    # apron avoids a step in the foot route. Keep the long striping on the edges.
+    b = port.box
+    b('04 • Joint bed','Basalt',0,-6.65,.054,9.82,14.1,.056,.018)
+    b('04 • Front curb','Basalt',0,-13.69,.071,9.84,.12,.072,.018)
+    b('05 • Clipped green','Turf',0,-3.22,.089,7.55,5.84,.058)
+    for side in (-1,1):
+        b('05 • Lawn trim','Basalt',side*3.80,-3.22,.086,.046,5.84,.046)
+        railing(side*4.86, -1.05, -13.35, .55, 6)
+        railing(side*14.45, -2.65, -16.65, 1.02, 7)
+        bollard(side*4.42,-14.16,side*.48)
+    # Stone paving with real joints, not a flat solid over the existing brick pattern.
+    for col in range(26):
+        x = (col-12.5)*.377
+        inset = abs(x)<3.77
+        start, count = (-6.14,10) if inset else (.40,19)
+        width = (start+13.63)/count
+        for row in range(count):
+            y = start-width*(row+.5)
+            key = 'Basalt' if col in (2,23) else 'Ashlar'
+            b('04 • Sawn pavers',key,x,y,.082,.371,width-.007,.018)
+    for i in range(-3,4):
+        bollard(i*1.49,-16.4+.12*i*i,i*.085)
 
 
 def kiosk(s):
@@ -436,9 +561,15 @@ def sculpture():
 
 
 memorial()
+forecourt()
+approach()
 for side in (-1,1):
     kiosk(side)
 sculpture()
+# The ribbon should barely break the name wall silhouette at street level.
+# Keep its real centreline and reduce the original 7.23 m study as one assembly.
+for vertices,_,_ in epoch.parts.values():
+    vertices[:] = [tuple(.38*c for c in v) for v in vertices]
 port.export()
 epoch.export()
 
@@ -470,7 +601,7 @@ def presentation():
     def layer(obj):
         for c in list(obj.users_collection): c.objects.unlink(obj)
         studio.objects.link(obj)
-    bpy.ops.mesh.primitive_plane_add(size=400,location=(0,0,-.006))
+    bpy.ops.mesh.primitive_plane_add(size=400,location=(0,0,.043))
     floor = bpy.context.object
     layer(floor)
     floor.name = 'Preview only • matte ground'
@@ -493,9 +624,9 @@ def presentation():
         obj.location = pos
         obj.rotation_euler = (Vector(aim)-Vector(pos)).to_track_quat('-Z','Y').to_euler()
         return (obj,w,h)
-    views = [camera('01_Arrival',(2.8,-15.5,1.64),(0,0,1.843),40,1560,790),
-             camera('02_Frontage',(-3,-46,5.75),(0,0,1.37),26,2020,570),
-             camera('03_ETimes',(5.84,13.5,3.48),(.52,28,3.6),57,1060,1170),
+    views = [camera('01_Arrival',(.42,-12,1.67),(0,0,1.425),39,1560,790),
+             camera('02_Frontage',(-5,-41,6.25),(0,-4,1.37),25,2020,725),
+             camera('03_ETimes',(2.22,22.49,1.32),(.20,28,1.37),57,1060,1170),
              camera('04_Passage',(10.92,-10.93,1.62),(19.4,0,1.73),34,1380,745)]
     def frame(shot):
         scene.camera,scene.render.resolution_x,scene.render.resolution_y = shot
@@ -525,10 +656,10 @@ def presentation():
             light.rotation_euler = Vector((0,.34,1)).to_track_quat('-Z','Y').to_euler()
             light.data.energy = 16
             light.data.color = (1,.837,.684)
-        bpy.ops.object.light_add(type='AREA',location=(-1,24,3))
+        bpy.ops.object.light_add(type='AREA',location=(-.4,26.4,1.2))
         light = bpy.context.object
         light.rotation_euler = Vector((.26,1,.6)).to_track_quat('-Z','Y').to_euler()
-        light.data.energy = 320
+        light.data.energy = 46
         light.data.size = 3
         frame(camera('05_Dusk',(-4.3,-12,1.55),(0,0,1.825),37,1460,756))
         bpy.ops.render.render(write_still=True)

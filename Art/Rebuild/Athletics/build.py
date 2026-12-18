@@ -30,8 +30,11 @@ chips=dict(white='F5F5E9',silver='BFCACB',steel='546678',dark='223C4D',yellow='F
 tiles=dict(FC_Kit='ffffff',FC_Lane='B44638',FC_LaneB='BC4B3B',FC_Turf='478351',FC_TurfB='548F55',
            FC_Apron='307D76',FC_Clay='D27753',FC_Blue='457EA1',FC_Paving='AAA89D')
 mats={}
+stand_only='--stand-only' in sys.argv
+stands=('DanxiaStand','Track400') if '--with-track' in sys.argv else ('DanxiaStand',)
 
 def write(path,s):
+    if stand_only and not path.startswith(stands): return
     (GAME/path).write_text(s,encoding='utf8',newline='\n')
 
 def finishes():
@@ -53,7 +56,8 @@ def finishes():
         finish=urp.Finish(col,4,.32 if key=='FC_Kit' else .17,key!='FC_Kit')
         for suffix,arr in [('Albedo',tint+grain[...,None]),('Normal',np.stack((128+(grain-np.roll(grain,1,1)),128+(grain-np.roll(grain,1,0)),np.full(noise.shape,250)),axis=-1))]:
             if not finish.has_normal and suffix=='Normal': continue
-            fn=key+'_'+suffix+'.png';(GAME/fn).write_bytes(urp.png_rgb(np.uint8(np.clip(arr,0,255))))
+            fn=key+'_'+suffix+'.png'
+            if not stand_only:(GAME/fn).write_bytes(urp.png_rgb(np.uint8(np.clip(arr,0,255))))
             write(fn+'.meta',urp.texture_meta(fn,suffix=='Normal'))
         write(key+'.mat',urp.material_yaml(key,finish))
         write(key+'.mat.meta',urp.header(key+'.mat')+'NativeFormatImporter:\n  externalObjects: {}\n  mainObjectFileID: 2100000\n')
@@ -103,6 +107,7 @@ class Builder:
         for name,faces in self.parts.items():
             self.mesh(name,faces,self.col,self.at)
             batches[name.partition(' | ')[0]].extend(faces)
+        if stand_only and self.name not in stands:return self.col
         export=[];tri=0
         for name,faces in batches.items():
             obj=self.mesh(name+'_'+self.name,faces,scene.collection,(0,0));export.append(obj)
@@ -283,8 +288,13 @@ def stand():
     b.group='Stand | Concrete terraces'
     for i in range(6):
         x=-46.87-.676*i;h=.29*(i+1)
-        box('concrete',x,0,h/2,.676,67,h,True);box('paper',x+.305,0,h,.070,67,.035)
-        for y in (-30,-20,-10,0,10,20,30):
+        # Split both the lower seats and their colliders. A continuous concrete
+        # backing here used to seal the approach from underneath the upper stand.
+        for side in (-1,1):
+            box('concrete',x,side*19.5,h/2,.676,28,h,True)
+            box('paper',x+.305,side*19.5,h,.070,28,.035)
+            box('yellow',x,side*5.58,h+.012,.59,.12,.024)
+        for y in (-30,-20,-10,10,20,30):
             width=3.24 if abs(y)==30 else 4.2
             b.group='Stand | Aisles and bench decking'
             box('shadow',x,y,h+.078,.37,2*width,.15)
@@ -292,15 +302,22 @@ def stand():
             b.group='Stand | Bucket seats, row %d'%(i+1)
             for j in range(int(width*3.55)):
                 Y=y+(j-(int(width*3.55)-1)/2)*.54
-                c=('ice' if (i+j)%9==0 else 'blue') if abs(y)>1 else ('red' if i%3 else 'rust')
+                c=('ice' if (i+j)%9==0 else 'blue') if abs(y)>10 else ('red' if i%3 else 'rust')
                 box(c,x,Y,h+.215,.434,.49,.13);box(c,x-.177,Y,h+.391,.084,.49,.26)
         b.group='Stand | Concrete terraces'
-    box('pale',-50.64,0,1.42,.235,67,2.84,True)
-    for i in range(-16,17):
-        y=i*2;rod('steel',(-50.64,y,2.82),(-50.64,y,3.39),.034)
-    rod('silver',(-50.64,-33,3.38),(-50.64,33,3.38),.054)
+    for side in (-1,1):
+        box('pale',-50.64,side*19.5,1.42,.235,28,2.84,True)
+        for i in range(15):
+            y=side*(5.62+1.97*i)
+            rod('steel',(-50.64,y,2.82),(-50.64,y,3.39),.034)
+        rod('silver',(-50.64,side*5.6,3.38),(-50.64,side*33.3,3.38),.054)
+        for k in (0,2,4,5):
+            x=-46.87-.676*k;h=.29*(k+1)
+            rod('steel',(x,side*5.6,h),(x,side*5.6,h+1.02),.04)
+        rod('silver',(-46.87,side*5.6,1.31),(-50.25,side*5.6,2.76),.06)
     b.group='Stand | Cantilevered canopy, trusses'
-    for y in range(-20,21,5):
+    box('steel',-50.39,0,5.37,.29,11.72,.32)
+    for y in (-20,-15,-10,-5.85,5.85,10,15,20):
         box('paper',-50.39,y,3.78,.29,.34,4.08,True)
         rod('steel',(-50.4,y,4.4),(-47.0,y,5.88),.095)
         rod('silver',(-50.70,y,5.48),(-45.60,y,6.11),.10)
@@ -369,6 +386,124 @@ def maintrack():
     col=b.finish();dup=bpy.data.objects.new('East | Track400 | Linked',None);scene.collection.objects.link(dup)
     dup.instance_type='COLLECTION';dup.instance_collection=col;dup.location=(284+513,976,0);dup.rotation_euler.z=pi
 maintrack()
+
+def north_stand():
+    """West grandstand of the first track. OSM 931362734, not the track edge.
+    Positive X faces the field. Road 931362733 enters from the west at N487.
+    Only the lightweight eaves extend past the mapped building footprint.
+    """
+    global b
+    b=Builder('DanxiaStand',(220.3,484.2),(40,54))
+    b.col['OSM footprint']='way/931362734; 24.2 x 43.4 m, excluding overhangs'
+    b.group='Concourse | Two pavilions and service tunnel'
+    # Clear 10.4 m around the 8.6 m road. The recessed field side opens onto
+    # a cross-aisle in front of the original lower seats. No sill across the road.
+    for lo,hi in [(-21.6,-2.4),(8,21.6)]:
+        y,d=(lo+hi)/2,hi-lo
+        rect('FC_Paving',0,y,24.2,d,.026)
+        box('paper',-2.6,y,2.61,18.2,d,5.22,True)
+        box('concrete',-2.6,y,.34,18.46,d+.06,.68)
+        box('pale',-2.6,y,4.86,18.55,d+.15,.36)
+        bays=round(d/3.35);span=d/bays
+        for k in range(bays):
+            q=lo+(k+.5)*span
+            for x,normal in [(-11.7,-1),(6.5,1)]:
+                box('dark',x+normal*.035,q,2.62,.065,span-.35,2.85)
+                box('steel' if k%3 else 'slate',x+normal*.075,q,2.54,.043,span-.54,2.51)
+                for m in (-1,1):box('silver',x+normal*.112,q+m*span*.15,2.6,.063,.055,2.79)
+                box('white',x+normal*.106,q,3.42,.064,span-.25,.084)
+                box('concrete',x+normal*.12,q,1.17,.26,span-.26,.13)
+                box('pale',x+normal*.126,q-span/2+.13,2.6,.26,.26,5.2)
+        for end,side in [(lo,-1),(hi,1)]:
+            for k in range(6):
+                x=-10.1+k*3.02
+                box('shadow',x,end+.025*side,3.37,2.42,.044,1.33)
+                for r in range(6):box('silver',x,end+.069*side,2.83+r*.21,2.37,.067,.096)
+                if abs(end)<10:
+                    box('yellow',x,end+.062*side,1.01,2.97,.051,.13)
+                    box('black',x,end+.062*side,.78,2.97,.051,.27)
+    # Keep the middle of the canopy supported above the actual approach, not
+    # on top of the little 400 m track shelter 22 m farther east.
+    rect('FC_Paving',9.8,2.8,5.8,8.6,.028)  # Flush link to the lower seating aisle
+    for x in (-6,6):box('pale',x,0,5.45,12,43.2,.5)
+    for x in (-8,0,8):b.solid(x,0,5.45,8,43.2,.5)
+    for x in (-10,-5,0,5,10):
+        box('concrete',x,0,5.08,.48,43.2,.25)
+        for y in (-.75,6.35):box('white',x,y,4.927,1.62,.43,.06)
+    b.group='Gallery | Press box, continuous window bands and coping'
+    box('paper',-8.68,0,8.02,6.12,41,4.64,True)
+    for side in (-1,1):
+        for j in range(-11,12):
+            y=j*1.7
+            x=-8.68+side*3.06
+            box('dark',x+side*.045,y,8.43,.086,1.67,2.54)
+            box('steel',x+side*.10,y,8.30,.052,1.58,2.02)
+            box('silver',x+side*.14,y,8.43,.036,.048,2.47)
+        for k in range(3):box('dark',-10.6+k*1.9,20.54*side,8.36,1.77,.09,2.37)
+        box('white',-8.68+side*3.18,0,7.12,.31,41,.17)
+    box('white',-8.68,0,10.44,6.6,41.7,.32,True)
+    box('shadow',-8.68,0,10.65,6.53,41.56,.109)
+    b.group='Gallery | Upper seating, stairs and end rails'
+    # Deck and lower Track400 canopy remain separate; the long aisle between
+    # them is passable at grade. Model the benches in banks to keep draw cost low.
+    for j in range(16):
+        x=11.45-j; h=5.93+.25*j
+        box('concrete',x,0,(h+5.69)/2,1,42,h-5.69,True)
+        box('pale',x+.44,0,h+.01,.115,42,.035)
+        for y in (-16,-8,0,8,16):
+            box('shadow',x,y,h+.10,.46,6.84,.2)
+            c='ice' if j%5==0 else ('ocean' if abs(y)>0 else 'maroon')
+            box(c,x,y,h+.24,.5,6.86,.14)
+            box(c,x-.216,y,h+.4,.08,6.86,.27)
+            for off in (-3.64,3.64):box('yellow',x+.43,y+off,h+.036,.12,.31,.024)
+        for side in (-1,1):
+            box('paper',x,side*21.1,(h+5.71)/2,1,.20,h-5.32)
+            if j%2==0:rod('steel',(x,side*21.1,h),(x,side*21.1,h+1.1),.046)
+    for side in (-1,1):
+        for z in (6.51,7.03):rod('silver',(11.7,side*21.1,z),(-4.35,side*21.1,z+4.01),.05)
+    for y in range(-21,22,3):rod('steel',(11.84,y,5.94),(11.84,y,7.08),.04)
+    for z in (6.6,7.08):rod('silver',(11.84,-21,z),(11.84,21,z),.056)
+
+    b.group='Canopy | Folded double cantilever and open truss'
+    def z(x):return 12.93+.113*abs(x+7)+.0018*max(0,x+7)**2
+    def below(x):return z(x)-max(.25,1.58-.095*abs(x+7))
+    for y in range(-20,21,5):
+        box('paper',-8.7,y,11.34,.8,.73,1.42,True)
+        rod('steel',(-8.7,y,10.72),(-3,y,below(-3)),.166)
+        rod('steel',(-8.7,y,10.72),(-14,y,below(-14)),.137)
+        rod('steel',(-8.7,y,11.1),(4,y,below(4)),.119)
+    for y in range(-25,26,5):
+        for j in range(20):
+            x=-19.8+1.98*j;v=x+1.98;mid=(x+v)/2
+            rod('dark',(x,y,below(x)),(v,y,below(v)),.088)
+            rod('steel',(x,y,below(x)),(mid,y,z(mid)),.053)
+            rod('steel',(v,y,below(v)),(mid,y,z(mid)),.053)
+    for k in range(21):
+        x=-19.8+k*1.98
+        rod('steel',(x,-26.8,below(x)),(x,26.8,below(x)),.08)
+    b.group='Canopy | Standing seam roof and rolled fascia'
+    for j in range(80):
+        x=-20+j*.5;v=x+.5
+        a=[(x,-27,z(x)),(v,-27,z(v)),(v,27,z(v)),(x,27,z(x))]
+        top=[(p,q,h+.26) for p,q,h in a]
+        b.face('roof',top);b.face('dark',a[::-1])
+        for k in (0,2):b.face('silver',[a[k],a[k+1],top[k+1],top[k]])
+        if j==0:b.face('silver',[a[3],a[0],top[0],top[3]])
+        if j==79:b.face('silver',[a[1],a[2],top[2],top[1]])
+        box('silver',x+.02,0,z(x)+.29,.04,53.98,.071)
+    for k in range(16):
+        x=-18.75+k*2.5
+        b.solid(x,0,z(x)+.13,2.5,54,.39)
+    b.group='Canopy | Six skyline masts'
+    for k in range(6):
+        y=-20+k*8; x=-18.3; h=z(x)+.22
+        rod('steel',(x,y,h),(x,y,h+.86),.128,8)
+        rod('silver',(x,y,h+.83),(x,y,h+6.68),.061,8)
+        box('silver',x,y,h+.81,.54,.53,.12)
+        for sign in (-1,1):rod('steel',(x,y,h+1.26),(x+sign*1.2,y,z(x+sign*1.2)+.25),.034)
+    b.finish()
+north_stand()
+
 
 def fence(width,depth,h,openings=True):
     b.group='Fence | Mesh panels with entry gaps'
@@ -501,7 +636,8 @@ def camera(name,at,target,width):
     cams[name]=cam
 camera('EastComplex',(485,206,391),(398,478,0),396)
 camera('WestSports',(-354,-101,298),(-479,107,0),193)
-camera('Grandstand',(312,425,23),(245,487,1.45),-49)
+camera('Grandstand',(312,425,23),(245,487,7.2),-49)
+camera('NorthStand',(171.5,598,1.8),(220.3,484.2,10),-57)
 camera('Finish',(354,495,12),(323,518,1.5),-41)
 camera('Basketball',(-480,170,4.6),(-471,183,2),-38)
 camera('Goal',(262,452,3.1),(283,435,1.74),-47)
@@ -517,6 +653,7 @@ for screen in bpy.data.screens:
 bpy.ops.wm.save_as_mainfile(filepath=str(HERE/'CampusAthletics.blend'),compress=True)
 if '--render' in sys.argv:
     for key in cams:
+        if stand_only and key not in ('Grandstand','NorthStand','EastComplex'): continue
         scene.camera=cams[key];scene.render.filepath=str(PRE/(key+'.png'))
         scene.render.resolution_x,scene.render.resolution_y={'EastComplex':(1800,1060),'WestSports':(1100,1150)}.get(key,(1280,740))
         bpy.ops.render.render(write_still=True)

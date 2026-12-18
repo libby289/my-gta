@@ -62,7 +62,7 @@ namespace FeicuiCampus
             new CampusBuilding("welcome", "游客服务中心", "VISITOR CENTRE", 119, 467, 27, 18, 9, -90, CampusBuildingKind.Reception),
             new CampusBuilding("hall", "校园展厅", "CAMPUS GALLERY", -227, 303, 42, 24, 11, 0, CampusBuildingKind.Arts),
             new CampusBuilding("library", "翡翠湖图书馆", "FEICUI LIBRARY", -164, -139, 128, 126, 24, -90, CampusBuildingKind.Library),
-            new CampusBuilding("science", "翡翠科教楼", "SCIENCE CENTRE", 168, 210, 192, 55, 55, 0, CampusBuildingKind.Science),
+            new CampusBuilding("science", "翡翠科教楼", "SCIENCE CENTRE", 168, 210, 192, 55, 72.85f, 0, CampusBuildingKind.Science),
             new CampusBuilding("teach-a", "1号教学楼", "TEACHING BUILDING 01", 226, -121, 61, 18, 17.7f, 180, CampusBuildingKind.Lecture),
             new CampusBuilding("teach-b", "2号教学楼", "TEACHING BUILDING 02", 115, -119, 59, 18, 17.7f, 180, CampusBuildingKind.Lecture),
             new CampusBuilding("innovation", "工程培训中心", "ENGINEERING TRAINING", 469.602f, 119.7292f, 154.6166f, 82.877f, 18, 90, CampusBuildingKind.Science),

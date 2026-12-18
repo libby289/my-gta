@@ -1,7 +1,7 @@
 {
   "science": {
     "fbx": "FCX_science.fbx",
-    "sha256": "fd454a07615bf50105a458e6a470c0e0edd5a0ed73e0cdf56cf33b4fdf009500",
+    "sha256": "037ee5e502359c9c316411e2ae04e46384ce4fe2d4e7e90369b91d8535ae3228",
     "guid": "5d9a186ef3c557c3ed18a9374774153e",
     "center_xz": [
       168,
@@ -11,7 +11,7 @@
     "body_wdh": [
       192,
       55,
-      55
+      72.85
     ],
     "bounds_x_depth_height": [
       [
@@ -22,12 +22,12 @@
       [
         96.0,
         27.5,
-        55.0
+        72.85
       ]
     ],
     "triangles": {
-      "Fittings": 19858,
-      "Shell": 27410
+      "Fittings": 20546,
+      "Shell": 27486
     },
     "materials": [
       "FCX_Alloy",
@@ -59,7 +59,7 @@
   },
   "library": {
     "fbx": "FCX_library.fbx",
-    "sha256": "5544fe5b08ce7f2292f6868bbce1ebb84c441596aa42f82fadeba3c0a2493d4f",
+    "sha256": "b05364ac974c34d4d96cad1a441cdb3d16bfedc5139a011f213c149d55e497a5",
     "guid": "1229fdea567c6f074743d95e5d62debe",
     "center_xz": [
       -164,
@@ -84,9 +84,9 @@
       ]
     ],
     "triangles": {
-      "Canopy": 960,
-      "Fittings": 20988,
-      "Shell": 23420
+      "Canopy": 1200,
+      "Fittings": 25472,
+      "Shell": 29330
     },
     "materials": [
       "FCX_Alloy",
