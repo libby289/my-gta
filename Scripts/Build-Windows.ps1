@@ -87,7 +87,46 @@ function Test-PlayerLaunch([string]$Executable, [string]$Log) {
     }
 }
 
+function Get-UnitySettingSnapshot {
+    $snapshot = @{}
+    foreach ($path in @(
+        'FeicuiCampus/Assets/Settings/PC_RPAsset.asset'
+        'FeicuiCampus/Assets/Settings/UniversalRenderPipelineGlobalSettings.asset'
+        'FeicuiCampus/ProjectSettings/EditorBuildSettings.asset'
+        'FeicuiCampus/ProjectSettings/GraphicsSettings.asset'
+        'FeicuiCampus/ProjectSettings/ProjectAuditorSettings.asset'
+        'FeicuiCampus/ProjectSettings/ProjectSettings.asset'
+    )) {
+        $file = Join-Path $repository $path
+        if (!(Test-Path -LiteralPath $file -PathType Leaf)) { continue }
+        $indexHash = & $git -C $repository rev-parse --verify ":${path}" 2>$null
+        if ($LASTEXITCODE -ne 0) { continue }
+        $fileHash = & $git -C $repository hash-object --no-filters -- $file
+        if ($LASTEXITCODE -eq 0 -and $fileHash -eq $indexHash) {
+            $snapshot[$path] = $indexHash
+        }
+    }
+    return $snapshot
+}
+
+function Update-UnitySettingStatus([hashtable]$Snapshot) {
+    foreach ($path in $Snapshot.Keys) {
+        $status = & $git -C $repository --no-optional-locks status --porcelain=v1 -- $path
+        if ($LASTEXITCODE -ne 0 -or $status -cne " M $path") { continue }
+        $indexHash = & $git -C $repository rev-parse --verify ":${path}" 2>$null
+        if ($LASTEXITCODE -ne 0 -or $indexHash -ne $Snapshot[$path]) { continue }
+        $fileHash = & $git -C $repository hash-object --no-filters -- (Join-Path $repository $path)
+        if ($LASTEXITCODE -ne 0 -or $fileHash -ne $indexHash) {
+            Write-Warning "Unity setting has content changes and was kept: $path"
+            continue
+        }
+        & $git -C $repository restore --worktree -- $path
+        if ($LASTEXITCODE -ne 0) { Write-Warning "Could not refresh Git status for $path" }
+    }
+}
+
 $unity = (Get-Command unity -CommandType Application | Select-Object -First 1).Source
+$git = (Get-Command git -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
 $null = Get-VerifiedDirectory $repository
 $null = Get-VerifiedDirectory $project
 if (!(Test-Path -LiteralPath (Join-Path $project 'ProjectSettings\ProjectVersion.txt') -PathType Leaf)) {
@@ -105,7 +144,11 @@ $currentPath = Join-Path $outputRoot $current
 $pendingPath = Join-Path $outputRoot $pending
 $previousPath = Join-Path $outputRoot $previous
 $lock = [IO.File]::Open((Join-Path $logRoot 'WindowsBuild.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
+$settingSnapshot = @{}
 try {
+    if ($git -and (Test-Path -LiteralPath (Join-Path $repository '.git'))) {
+        $settingSnapshot = Get-UnitySettingSnapshot
+    }
     if (Test-Path -LiteralPath $previousPath) {
         if (Test-Path -LiteralPath $currentPath) { Remove-BuildDirectory $previous }
         else { Move-BuildDirectory $previous $current }
@@ -133,5 +176,9 @@ try {
 }
 finally {
     try { Remove-BuildDirectory $pending }
-    finally { $lock.Dispose() }
+    finally {
+        try { Update-UnitySettingStatus $settingSnapshot }
+        catch { Write-Warning "Could not refresh Unity settings in Git: $_" }
+        finally { $lock.Dispose() }
+    }
 }
