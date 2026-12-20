@@ -114,6 +114,13 @@ namespace FeicuiCampus
                 float angle = -building.Yaw * Mathf.Deg2Rad;
                 Rectangle(center, footprint + Vector2.one * 1.2f, angle, FeatureEdge);
                 Rectangle(center, footprint, angle, building.Kind == CampusBuildingKind.Residence ? Residence : Roof);
+                if (building.Id == "science")
+                {
+                    // Read the map at ground level: the two skywalks are not a solid podium.
+                    var axis = ProjectPoints(CampusSciencePassage.Axis);
+                    Polyline(axis, 2f * CampusSciencePassage.HalfWidth * Scale, FeatureEdge);
+                    Polyline(axis, CampusSciencePassage.WalkWidth * Scale, Plaza);
+                }
                 if (building.Kind == CampusBuildingKind.Residence)
                 {
                     var back = building.Position + building.Rotation * Vector3.forward * building.CourtSpan;

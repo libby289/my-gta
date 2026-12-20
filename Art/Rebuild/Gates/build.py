@@ -2,12 +2,12 @@
 from pathlib import Path
 import math,sys
 import bpy
-from mathutils import Matrix
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode=True
 from gate_mesh import Gate, HERE, palette
 from fittings import ball, barrier, booth, granite, hedge, lamp, planter, sliding, wicket
 from south import south
+from huancui import west
 
 
 def north_two():
@@ -96,45 +96,6 @@ def dormitory():
             hedge(g,s*9.4,y,1.2,5.83,.66)
     for i in range(-2,3):
         x=1.48*i; ball(g,x,edge(x)+.26,.292)
-    return g
-
-
-def west():
-    g=Gate('Huancui')
-    g.slab('Paver',[(-13,-25),(13,-25),(10,1),(-10,1)],-.023,.072)
-    g.slab('Asphalt',[(-6,-25),(6,-25),(5.77,1),(3.96,7.25),(-4.73,7.25),(-5.77,1)],-.02,.083)
-    g.taper('Asphalt',(-4.73,7.25),(3.96,7.25),(3.33,11.55),(-4.58,11.55),.083,.019)
-    g.taper('Asphalt',(-4.25,-28.5),(4.25,-28.5),(6,-25),(-6,-25),.019,.083)
-    g.group='02 Iron folding wings and stone hinge posts'
-    for s in (-1,1):
-        granite(g,s*10.1,0,.46,.53,2.39)
-        granite(g,s*5.38,0,.45,.55,2.36)
-        wicket(g,*sorted((s*9.87,s*5.58)),0,2.19,0,False)
-        for i in range(3):
-            x=s*(5.084-i*.12)
-            for z in (.22,.68,1.82,2.08):g.box('Iron',x,1.01,z,.045,1.95,.057)
-            for j in range(12):g.box('Iron',x,.056+1.92*j/11,1.105,.036,.037,2.1)
-        g.fixture('Stacked iron leaves',s*4.965,1.01,1.12,.32,2.11,2.24)
-        barrier(g,(s*4.73,-.68),(s*4.73,-7.75),4)
-        barrier(g,(s*4.73,-7.75),(s*11.87,-21.4),7)
-        for i in range(5):g.tree(s*(11.7+.55*sin_phase(i,s)),-19.17+i*6.6,8.7+1.21*math.sin(i+s))
-        for i in range(3):ball(g,s*(12.4-i*1.52),-22.6)
-        hedge(g,s*10.08,-6.15,1.22,8.7,.76)
-    g.group='03 Stainless kiosks, central island and separated lanes'
-    g.box('Ashlar',0,-.37,.147,1.71,4.36,.215,.29)
-    booth(g,0,-.14,1.34,2.07,2.64)
-    booth(g,8.68,2.46,2.21,2.59,2.78)
-    barrier(g,(0,-2.45),(0,-13.01),5,.66)
-    for s in (-1,1):
-        g.box('Ochre',s*.95,-1.73,.60,.235,.34,1.08,.061)
-        g.box('Shadow',s*.95,-1.73,.883,.251,.365,.38,.045)
-        g.box('Opal',s*.95,-1.927,.921,.14,.032,.051)
-        g.fixture('Reader',s*.95,-1.73,.60,.26,.37,1.16)
-        for i in range(15):g.box('Ochre' if i%2 else 'Basalt',s*(.39+i*.28),-4.575,.106,.274,.37,.051,.017)
-    g.group='04 Navy directional panel'
-    a=-math.atan2(13.65,7.14);rot=Matrix.Rotation(a,3,'Z');x,y=8.18,-15.24
-    g.box('Sign',x,y,.646,3.62,.067,.692,rot=rot)
-    g.letters('临时车辆出入口（西门）','Enamel',x+math.sin(a)*.05,y-math.cos(a)*.05,.696,3.29,.28,.016,a)
     return g
 
 

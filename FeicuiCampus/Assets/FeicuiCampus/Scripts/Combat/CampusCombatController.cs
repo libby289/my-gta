@@ -27,8 +27,11 @@ namespace FeicuiCampus.Combat
         private readonly RaycastHit[] contacts = new RaycastHit[40];
         private readonly AudioClip[] tones = new AudioClip[5];
         private CampusCombatVfx fx;
+        private CampusRocketLauncherModel rocketThirdPerson, rocketFirstPerson;
         private AudioSource audioSource;
         private CampusCombatHealth tagged;
+        private CampusRocketProjectile lastBlastRocket;
+        private int lastBlastFrame = -1;
         private float lastFire = -10f, lastTag = -10f, filledAt, nextFire;
         private bool refilling, fireOnPose, enabledInput;
 
@@ -36,6 +39,11 @@ namespace FeicuiCampus.Combat
         {
             for (int i = 0; i < supplies.Length; i++) supplies[i] = FestivalKit.All[i].Capacity;
             fx = new CampusCombatVfx(transform);
+            rocketThirdPerson = CampusRocketLauncherModel.Create(transform, false);
+            rocketFirstPerson = CampusRocketLauncherModel.Create(transform, true);
+            rocketThirdPerson.Hide(true);
+            rocketFirstPerson.Hide(true);
+            CampusRocketVfx.Prewarm(6, 8);
             audioSource = gameObject.AddComponent<AudioSource>();
             audioSource.spatialBlend = 0;
             audioSource.playOnAwake = false;
@@ -61,6 +69,7 @@ namespace FeicuiCampus.Combat
                 else if (keys.digit2Key.wasPressedThisFrame) Select(1);
                 else if (keys.digit3Key.wasPressedThisFrame) Select(2);
                 else if (keys.digit4Key.wasPressedThisFrame) Select(3);
+                else if (keys.digit5Key.wasPressedThisFrame) Select(4);
             }
             if (refilling && Time.time >= filledAt)
             {
@@ -96,9 +105,12 @@ namespace FeicuiCampus.Combat
         {
             if (fx == null || !camera) return;
             bool firstPerson = hands != null;
+            bool rocket = Slot == (int)CampusCombatWeaponType.RocketLauncher;
             if (!onFoot)
             {
                 fx.Pose(0, false, transform.position, transform.rotation, 0, 0);
+                rocketThirdPerson?.Hide(true);
+                rocketFirstPerson?.Hide(true);
                 fireOnPose = false;
                 return;
             }
@@ -115,20 +127,55 @@ namespace FeicuiCampus.Combat
                 float y = (IsAiming ? -.132f : -.19f) + breath;
                 float z = IsAiming ? .41f : .382f;
                 grip = view.TransformPoint(new Vector3(x, y - refill * .064f, z - Pulse * .011f));
-                hands.SetGrip(view, Slot == 0, IsAiming, LeftPunch, Punch, breath, grip);
+                if (rocket) hands.SetRocketGrip(view, IsAiming, Pulse);
+                else hands.SetGrip(view, false, IsAiming, LeftPunch, Punch, breath, grip);
             }
-            else grip = hand.position + transform.forward * .046f;
+            else grip = hand ? hand.position + transform.forward * .046f : transform.position + transform.forward * .2f;
 
-            Vector3 axis = aim - grip;
-            Quaternion direction = axis.sqrMagnitude < .001f || Vector3.Dot(axis, view.forward) < 0
-                ? view.rotation : Quaternion.LookRotation(axis);
-            if (!firstPerson && !IsAiming && !IsFiring)
-                direction = transform.rotation * Quaternion.Euler(24f, 0, 0);
-            fx.Pose(Slot, true, grip, direction * Quaternion.Euler(32f * refill, -18f * refill, 0), Pulse, Refill);
+            if (rocket)
+            {
+                fx.Pose(0, false, grip, view.rotation, 0f, 0f);
+                rocketFirstPerson?.Hide(!firstPerson);
+                rocketThirdPerson?.Hide(firstPerson);
+                CampusRocketLauncherModel launcher = firstPerson ? rocketFirstPerson : rocketThirdPerson;
+                // In third person the body root is the stable shoulder frame. The
+                // procedural hand bone is intentionally free to animate and can swing the
+                // launcher through the torso when the frog is turning or recovering.
+                Transform anchor = firstPerson ? view : transform;
+                launcher?.Pose(anchor, IsAiming || IsFiring, Pulse);
+            }
+            else
+            {
+                Vector3 axis = aim - grip;
+                Quaternion direction = axis.sqrMagnitude < .001f || Vector3.Dot(axis, view.forward) < 0
+                    ? view.rotation : Quaternion.LookRotation(axis);
+                if (!firstPerson && !IsAiming && !IsFiring)
+                    direction = transform.rotation * Quaternion.Euler(24f, 0, 0);
+                fx.Pose(Slot, true, grip, direction * Quaternion.Euler(32f * refill, -18f * refill, 0), Pulse, Refill);
+                rocketThirdPerson?.Hide(true);
+                rocketFirstPerson?.Hide(true);
+            }
 
             if (!fireOnPose || !enabledInput) return;
             fireOnPose = false;
-            audioSource.PlayOneShot(tones[Slot], Slot == 3 ? .16f : .31f);
+            audioSource.PlayOneShot(tones[Slot], rocket ? .45f : Slot == 3 ? .16f : .31f);
+            if (rocket)
+            {
+                CampusRocketLauncherModel launcher = firstPerson ? rocketFirstPerson : rocketThirdPerson;
+                Vector3 muzzle = launcher != null && launcher.Muzzle != null ? launcher.Muzzle.position : grip + view.forward * .75f;
+                Vector3 launchDirection = aim - muzzle;
+                if (launchDirection.sqrMagnitude < .001f) launchDirection = view.forward;
+                launcher?.Fire();
+                CampusRocketProjectile.Launch(gameObject, muzzle, launchDirection.normalized,
+                    new CampusRocketProjectile.LaunchSettings
+                    {
+                        Speed = 72f, Lifetime = 6.5f, ExplosionRadius = 7.2f, ExplosionImpulse = 920f,
+                        DirectDamage = 150f, SplashDamage = 105f, ProjectileRadius = .09f,
+                        UseGravity = false, EnergyColor = new Color(.98f, .22f, .035f),
+                        SmokeColor = new Color(.13f, .14f, .15f, .9f)
+                    }, OnRocketImpact);
+                return;
+            }
             if (Slot == 0) { PunchNearby(from, view); return; }
             int arc = Slot == 2 ? 2 : 0;
             for (int i = -arc; i <= arc; ++i)
@@ -136,7 +183,6 @@ namespace FeicuiCampus.Combat
                 Vector3 end = i == 0 ? aim : Aim(camera, i * (IsAiming ? 3.6f : 6f));
                 Vector3 normal = -view.forward;
                 bool taggedActor = false;
-                // Cast from inside the avatar as well, so an over-the-shoulder view cannot tag through a wall.
                 Vector3 ray = end - from;
                 if (Nearest(from, ray.normalized, Mathf.Min(Kit.Reach, ray.magnitude + .08f), out var hit))
                 {
@@ -207,9 +253,24 @@ namespace FeicuiCampus.Combat
             return true;
         }
 
+        private void OnRocketImpact(in CampusRocketProjectile.Impact impact)
+        {
+            // One projectile can report several colliders from the same overlap. Apply the
+            // campus blast once per rocket/frame, then let the manager fan it out to every
+            // registered object and nearby milk frog.
+            if (impact.Rocket == lastBlastRocket && lastBlastFrame == Time.frameCount) return;
+            lastBlastRocket = impact.Rocket;
+            lastBlastFrame = Time.frameCount;
+            CampusDestructionManager manager = CampusDestructionManager.Instance;
+            if (manager != null)
+                manager.ApplyBlast(impact.ExplosionCenter, 7.2f, 180f, gameObject, impact.Normal);
+        }
+
         private void OnDestroy()
         {
             fx?.Release();
+            rocketThirdPerson?.Release();
+            rocketFirstPerson?.Release();
             foreach (var tone in tones) if (tone) Destroy(tone);
         }
     }

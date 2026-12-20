@@ -22,6 +22,7 @@ namespace FeicuiCampus
         private CampusMaterials _materials;
         private Transform _outside, _interiors;
         private CampusStreetlights _streetlights;
+        private CampusDestructionManager _destruction;
         private Transform _beacon;
         private Transform _beaconCore;
         private CampusNpc _guide, _librarian, _host;
@@ -67,12 +68,15 @@ namespace FeicuiCampus
                 cameraObject.AddComponent<AudioListener>();
             }
             _materials = new CampusMaterials();
-            _lighting = new CampusLighting(transform, sceneCamera, _materials.Water, _materials.Lamp);
+            _lighting = new CampusLighting(transform, sceneCamera, _materials.Water, _materials.Lamp, _materials.InteriorPane);
             _outside = CampusEnvironment.Build(transform, _materials);
             CampusLakeReflection.Create(_outside, sceneCamera, _materials.Water);
             _streetlights = _outside.GetComponent<CampusStreetlights>();
             _interiors = CampusGeometry.Child(transform, "Building interiors").transform;
             PopulateExterior();
+            var destructionHost = CampusGeometry.Child(transform, "Campus destruction manager");
+            _destruction = destructionHost.AddComponent<CampusDestructionManager>();
+            _destruction.ScanHierarchy(_outside);
             _player = CampusGeometry.Child(transform, "Player · festival volunteer").AddComponent<CampusPlayer>();
             _player.transform.SetPositionAndRotation(CampusLayout.PlayerStart, CampusLayout.StartRotation);
             _player.Configure(sceneCamera);
@@ -237,11 +241,13 @@ namespace FeicuiCampus
             }
             if (keys != null && keys.bKey.wasPressedThisFrame) CycleCampusTime();
             Vector3 pos = _player.TrackedTransform.position;
-            // The playable lakes are shallower than two metres. A much earlier
-            // recovery prevents a missing collider from becoming a long free-fall.
-            if (pos.y < -12f || Mathf.Abs(pos.x) > CampusLayout.HalfWidth + 2f || Mathf.Abs(pos.z) > CampusLayout.HalfDepth + 2f)
+            // Interiors have their own floor datum, well below the outdoor lake bed.
+            bool outOfBounds = _inside != null ? _inside.NeedsRecovery(pos) :
+                pos.y < -12f || Mathf.Abs(pos.x) > CampusLayout.HalfWidth + 2f || Mathf.Abs(pos.z) > CampusLayout.HalfDepth + 2f;
+            if (outOfBounds)
             {
-                Warp(_inside != null ? _inside.Arrival : CampusLayout.PlayerStart, CampusLayout.StartRotation);
+                if (_inside != null) Warp(_inside.Arrival, _inside.Root.rotation);
+                else Warp(CampusLayout.PlayerStart, CampusLayout.StartRotation);
                 _hud.Toast("已回到安全位置", "已重新站稳，可以继续游览。", 3.1f);
             }
             if (_beacon)
@@ -398,8 +404,12 @@ namespace FeicuiCampus
             if (_player.IsMounted || _player.IsSwimming || _player.CombatHealth.IsDown || (position - previous).sqrMagnitude > 9f) return;
             if (_inside != null)
             {
-                if (CrossedDoor(previous - _inside.Root.position, position - _inside.Root.position, CampusInterior.ExitPlane,
+                Vector3 local = _inside.Root.InverseTransformPoint(position);
+                if (CrossedDoor(_inside.Root.InverseTransformPoint(previous), local, CampusInterior.ExitPlane,
                     0f, false, out float insideX)) Leave(insideX, true);
+                // A jump can cross above the threshold. Finish the exit on landing in the vestibule.
+                else if (local.z < CampusInterior.ExitPlane && Mathf.Abs(local.y) <= .24f && Mathf.Abs(local.x) <= DoorHalfWidth)
+                    Leave(local.x, true);
                 return;
             }
             foreach (var door in CampusCollegeDoor.All)
@@ -420,11 +430,12 @@ namespace FeicuiCampus
                     return;
                 }
                 if ((building.Entrance - position).sqrMagnitude > 49f) continue;
-                Quaternion local = Quaternion.Inverse(building.Rotation);
-                Vector3 now = local * (position - building.Position);
-                Vector3 before = local * (previous - building.Position);
-                if (!CrossedDoor(before, now, building.DoorLocalZ + .51f, building.DoorFloor, true, out float outsideX)) continue;
-                Enter(building, outsideX, building.Entrance, building.Rotation);
+                Quaternion faceIn = building.DoorRotation;
+                Quaternion local = Quaternion.Inverse(faceIn);
+                Vector3 origin = building.DoorOrigin;
+                if (!CrossedDoor(local * (previous - origin), local * (position - origin), .51f,
+                        building.DoorFloor, true, out float outsideX)) continue;
+                Enter(building, outsideX, building.Entrance, faceIn);
                 return;
             }
         }
@@ -515,6 +526,7 @@ namespace FeicuiCampus
                         welcome, CampusMaterials.Paint("AC8D64"), null, 28 + _rooms.Count);
                 }
                 AddUpperFloorResident(room, building);
+                _destruction?.ScanHierarchy(room.Root);
             }
             room.Root.gameObject.SetActive(true);
             _inside = room;
@@ -523,6 +535,7 @@ namespace FeicuiCampus
             _returnRotation = faceIn;
             _outside.gameObject.SetActive(false);
             _player.CanSwim = false;
+            _lighting.SetInterior(room);
             Transfer(room.Arrival + Vector3.right * doorwayX, Quaternion.Inverse(_returnRotation));
             string guide = building.Id switch
             {
@@ -576,6 +589,7 @@ namespace FeicuiCampus
             _inside = null;
             _outside.gameObject.SetActive(true);
             _player.CanSwim = true;
+            _lighting.SetInterior(null);
             Vector3 outside = _returnEntrance + _returnRotation * new Vector3(doorwayX, .025f, 0);
             if (walked) Transfer(outside, _returnRotation);
             else Warp(outside, _returnRotation * Quaternion.Euler(0, 180, 0));
@@ -613,6 +627,7 @@ namespace FeicuiCampus
             _ending = false;
             SetPause(false);
             _player.CombatHealth.ResetHealth();
+            _destruction?.ResetAll();
             _progress = 0;
             PlayerPrefs.SetInt(SaveKey, 0);
             PlayerPrefs.Save();
@@ -708,6 +723,7 @@ namespace FeicuiCampus
             }
             if (gateLabel != null) return "翡翠湖校区 · " + gateLabel;
             if (!CampusSitePlan.ContainsCampus(p)) return CampusSitePlan.RoadName(p) ?? "翡翠湖校区周边";
+            if (p.x is > 155.5f and < 180.5f && p.z is > 182.5f and < 237.5f) return "翡翠科教楼 · 双塔通道";
             if (p.x is > 46f and < 138f && p.z is > 382f and < 570f) return "综合楼 · 生活服务区";
             if (p.x is > 300f and < 414f && p.z is > 29f and < 266f) return "东部实验区";
             if (p.x is > 238f and < 382f && p.z is > -263f and < -92f) return "新工训大楼";

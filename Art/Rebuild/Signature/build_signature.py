@@ -52,7 +52,11 @@ def author(key):
     root['Campus center XZ']=center
     root['Campus yaw']=b.yaw
     root['Body width depth height']=(b.width,b.depth,b.height)
-    root['Threshold depth and floor']=(-62.4,1.2) if key=='library' else (-27.75,.56)
+    if key=='science':
+        root['Side threshold X, depth, floor']=(-science.HALF,science.DOOR_Z,science.FLOOR)
+        root['Side entrance yaw in Unity']=-90.
+    else:
+        root['Threshold depth and floor']=(-62.4,1.2)
     root['Orientation']='Blender -Y is Unity local -Z. Placement and doors supplied at runtime.'
     root['Source geometry']='OpenStreetMap contributors / ODbL 1.0, adapted. See Signature/README.md.'
     # Consolidate for runtime, leaving quads and split assemblies in the authoring source.

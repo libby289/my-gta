@@ -8,8 +8,7 @@ namespace FeicuiCampus
         {
             var b = new CampusMeshBatch(root);
             bool libraryAnnex = building.Id == "library" && floor >= 4;
-            bool noWindows = libraryAnnex || building.Id == "training" && floor == 3;
-            RoomEnvelope(root, b, m, building.Kind, sideWindows: !noWindows);
+            RoomEnvelope(root, b, m, building.Kind, sideWindows: Windowed(building.Id, floor));
             StairEntry(root, b, m, floor);
             if (libraryAnnex || building.Id == "dorm-m")
             {

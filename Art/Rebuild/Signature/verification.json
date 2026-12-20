@@ -1,7 +1,7 @@
 {
   "science": {
     "fbx": "FCX_science.fbx",
-    "sha256": "037ee5e502359c9c316411e2ae04e46384ce4fe2d4e7e90369b91d8535ae3228",
+    "sha256": "42bfeea3ac4c48255a42393c6acd6e5146607ba5c86197992dc1d49253cdd9d9",
     "guid": "5d9a186ef3c557c3ed18a9374774153e",
     "center_xz": [
       168,
@@ -16,7 +16,7 @@
     "bounds_x_depth_height": [
       [
         -96.0,
-        -30.53,
+        -27.657,
         -0.0
       ],
       [
@@ -26,8 +26,8 @@
       ]
     ],
     "triangles": {
-      "Fittings": 20546,
-      "Shell": 27486
+      "Fittings": 24246,
+      "Shell": 27868
     },
     "materials": [
       "FCX_Alloy",
@@ -36,7 +36,6 @@
       "FCX_Gilt",
       "FCX_Glass",
       "FCX_GlassDark",
-      "FCX_GlassMid",
       "FCX_GlassSmoke",
       "FCX_Glow",
       "FCX_GraniteCool",
@@ -52,10 +51,17 @@
       2.4,
       2.3
     ],
-    "threshold_depth": -27.75,
-    "landing_m": 0.56,
-    "approach": "3.2 m clear for runtime ramp",
-    "step_heights_m": []
+    "threshold_depth": -22.0,
+    "landing_m": 0.078,
+    "approach": "level west door from N-S passage",
+    "step_heights_m": [],
+    "threshold_x": -6.25,
+    "door_yaw": -90,
+    "tested_passage_width_height_m": [
+      11.8,
+      5.2
+    ],
+    "deck_samples": 275
   },
   "library": {
     "fbx": "FCX_library.fbx",

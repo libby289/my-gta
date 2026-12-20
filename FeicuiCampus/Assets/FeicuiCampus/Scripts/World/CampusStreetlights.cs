@@ -20,7 +20,7 @@ namespace FeicuiCampus
         {
             if (period == _period && Time.unscaledTime < _nextUpdate) return;
             _period = period;
-            _nextUpdate = Time.unscaledTime + .24f;
+            _nextUpdate = Time.unscaledTime + .12f;
             for (int i = 0; i < PoolSize; ++i)
             {
                 _nearest[i] = -1;
@@ -70,7 +70,9 @@ namespace FeicuiCampus
                 }
                 Light source = _lights[slot];
                 source.transform.position = _positions[candidate];
-                source.intensity = period == 2 ? 54f : 27f;
+                // Taper the last part of the pool's reach instead of popping a cone into view.
+                float fade = Mathf.InverseLerp(51f, 24f, Mathf.Sqrt(_distance[slot]));
+                source.intensity = (period == 2 ? 62f : 31f) * Mathf.SmoothStep(0f, 1f, fade);
                 source.enabled = true;
                 ++LitCount;
             }

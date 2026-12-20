@@ -65,7 +65,13 @@ namespace FeicuiCampus
             }
             var root = CampusGeometry.Child(parent, data.Name).transform;
             root.SetPositionAndRotation(data.Position, data.Rotation);
-            if (CampusAuthoredExteriors.TryAttach(root, data))
+            bool authored = CampusAuthoredExteriors.TryAttach(root, data);
+            if (data.Id == "science")
+            {
+                CampusSciencePassage.Build(root, data, m, authored);
+                return;
+            }
+            if (authored)
             {
                 BuildAuthoredEntrance(root, data, m);
                 return;
@@ -175,29 +181,14 @@ namespace FeicuiCampus
             float masonryBack = vestibuleBack + VestibuleLiningThickness;
             float openingHalf = DoorHalfWidth + VestibuleLiningThickness;
             float openingTop = data.DoorFloor + DoorClearHeight + VestibuleLiningThickness;
-            if (data.Id != "innovation")
-                BuildEntryWall(root, null, null, "Building collision", halfWidth,
-                    0, data.Id == "science" ? 16.62f : data.Height, front, masonryBack, openingHalf, openingTop);
-            if (data.Id == "science")
-            {
-                // Preserve the recessed rear court between the two towers and the overhead link.
-                foreach (int side in new[] { -1, 1 })
-                {
-                    CampusGeometry.Collider(root, "Science wing", new Vector3(side * 54.25f, 8.08f, 0),
-                        new Vector3(83.5f, 16.16f, 54.7f));
-                    float upper = data.Height - 16.16f;
-                    CampusGeometry.Collider(root, "Science tower", new Vector3(side * 34.45f, 16.16f + upper / 2, 11.735f),
-                        new Vector3(42.4f, upper, 30.97f));
-                }
-                CampusGeometry.Collider(root, "Glazed hall", new Vector3(0, 5, -20.5f), new Vector3(25, 10, 7.9f));
-                CampusGeometry.Collider(root, "North skywalk", new Vector3(0, 11.5f, 20), new Vector3(26.6f, 7, 13.1f));
-            }
-            else if (data.Id == "innovation")
+            if (data.Id == "innovation")
             {
                 CampusWorkshop.BuildColliders(root, data);
             }
             else
             {
+                BuildEntryWall(root, null, null, "Building collision", halfWidth,
+                    0, data.Height, front, masonryBack, openingHalf, openingTop);
                 EntryBox(root, null, null, "Building collision · rear",
                     new Vector3(-halfWidth, 0, masonryBack), new Vector3(halfWidth, data.Height, -front));
             }

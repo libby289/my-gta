@@ -182,7 +182,8 @@ namespace FeicuiCampus
                 }
             }
             foreach (CampusBuilding building in CampusLayout.Buildings)
-                b.Strip(m.Paving, building.Entrance - building.Outward * 1f, building.Entrance + building.Outward * 19f, 4.45f, .052f);
+                if (building.Id != "science") // paved by the through-court, not a spur through the far wall
+                    b.Strip(m.Paving, building.Entrance - building.Outward * 1f, building.Entrance + building.Outward * 19f, 4.45f, .052f);
             CampusBuilding library = CampusLayout.Building("library");
             Vector3 forecourt = library.Entrance + library.Outward * 8.5f;
             forecourt.y = .024f;

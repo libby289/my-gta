@@ -21,7 +21,16 @@ namespace FeicuiCampus
 
         public Quaternion Rotation => Quaternion.Euler(0, Yaw, 0);
         internal float DoorLocalZ => -Depth * .5f + (Id == "library" ? .60f : -.25f);
-        internal float DoorFloor => Id == "library" ? CampusLayout.LibraryLandingHeight : .56f;
+        internal float DoorFloor => Id switch
+        {
+            "library" => CampusLayout.LibraryLandingHeight,
+            "science" => CampusSciencePassage.Floor,
+            _ => CampusArchitecture.FacadeThresholdFloor
+        };
+        // Each crossing is tested relative to its actual door, not necessarily the facade axis.
+        internal Quaternion DoorRotation => Id == "science" ? Rotation * CampusSciencePassage.DoorFacing : Rotation;
+        internal Vector3 DoorOrigin => Position + Rotation * (Id == "science"
+            ? CampusSciencePassage.Door : new Vector3(0, 0, DoorLocalZ));
         // Same dimensions as Art/Rebuild/Survey/residence.py. The south bar
         // carries the main entrance, with a passage under the recessed east link.
         internal bool HasEastCourtWing => Kind == CampusBuildingKind.Residence && Id != "dorm-m";
@@ -32,8 +41,8 @@ namespace FeicuiCampus
         internal float CourtOuterX => Width * .5f - (Id == "dorm-l" ? 7.3f : 5.3f);
         internal float CourtInnerX => CourtOuterX - 11.1f;
         internal float CourtCoreX => CourtInnerX - 6.95f;
-        public Vector3 Entrance => Position + Rotation * new Vector3(0, DoorFloor + .045f, DoorLocalZ - 1.28f);
-        public Vector3 Outward => Rotation * Vector3.back;
+        public Vector3 Entrance => DoorOrigin + DoorRotation * new Vector3(0, DoorFloor + .045f, -1.28f);
+        public Vector3 Outward => DoorRotation * Vector3.back;
         public Vector3 InteriorOrigin(int index) => new Vector3(-210 + index % 6 * 72, -36, -125 + index / 6 * 71);
     }
 

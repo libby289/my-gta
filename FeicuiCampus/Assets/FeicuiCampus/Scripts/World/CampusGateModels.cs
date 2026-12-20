@@ -208,6 +208,54 @@ namespace FeicuiCampus
             public Vector3[] trees = System.Array.Empty<Vector3>(); // Y holds height in metres.
             public Vector3[] lights = System.Array.Empty<Vector3>();
             public WallWash[] washes = System.Array.Empty<WallWash>();
+            public int deckColumns = 0;
+            public Vector3[] deck = System.Array.Empty<Vector3>();
+        }
+
+        // One continuous skin over the fan and its two bevels. The visual saw cuts and
+        // the rubber speed strips must not turn into dozens of separate wheel contacts.
+        private static void AddDeck(Transform root, GateLayout layout)
+        {
+            int stride = layout.deckColumns;
+            if (stride < 2) return;
+            int rows = layout.deck.Length / stride;
+            var triangles = new int[(rows - 1) * (stride - 1) * 6];
+            int n = 0;
+            for (int row = 0; row < rows - 1; ++row)
+            for (int col = 0; col < stride - 1; ++col)
+            {
+                int a = row * stride + col, b = a + stride;
+                // Prefer the short diagonal across each end of the dropped kerb.
+                bool leftHigh = layout.deck[b].y > layout.deck[b + 1].y;
+                triangles[n++] = a;
+                triangles[n++] = b;
+                triangles[n++] = leftHigh ? a + 1 : b + 1;
+                triangles[n++] = leftHigh ? b : a;
+                triangles[n++] = b + 1;
+                triangles[n++] = a + 1;
+            }
+            root.gameObject.AddComponent<MeshCollider>().sharedMesh = new Mesh
+            {
+                name = "Gate · apron surface", vertices = layout.deck, triangles = triangles
+            };
+        }
+
+        // Understorey outside the concrete fan and behind the return fences. Never
+        // populate the walk-through, even when the road graph has no pedestrian spur.
+        private static void WestPlanting(Transform root)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            for (int row = 0; row < 2; ++row)
+            for (int i = 0; i < 15; ++i)
+            {
+                float z = -17.8f + 1.46f * i + row * .62f;
+                float phase = 1.71f * i + side + 4.8f * row;
+                float x = side * (10.87f + row * 1.63f + .24f * Mathf.Sin(phase));
+                Vector3 at = root.TransformPoint(new Vector3(x, .015f, z));
+                if (CampusLayout.InBuildingPlot(at, 1f) || CampusSitePlan.OnRoute(at, .65f, true)) continue;
+                float size = .79f + row * .51f + .18f * Mathf.Cos(phase);
+                CampusRebuiltNature.TryAdd(root, CampusRebuiltNature.Kind.Shrub, at, size);
+            }
         }
 
         internal static void BuildSideGates(Transform parent, CampusMaterials materials, CampusStreetlights lights)
@@ -254,6 +302,8 @@ namespace FeicuiCampus
                     if (CampusRebuiltNature.TryAdd(root, CampusRebuiltNature.Kind.Broadleaf, world, tree.y))
                         CampusGeometry.Collider(root, "Gate tree trunk", foot + Vector3.up * 1.35f, new(.32f, 2.7f, .32f));
                 }
+                AddDeck(root, layout);
+                if (site.Model == "Huancui") WestPlanting(root);
                 foreach (var bulb in layout.lights) lights.Add(root.TransformPoint(bulb));
                 foreach (var bank in layout.washes)
                 {

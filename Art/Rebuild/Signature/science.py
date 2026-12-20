@@ -1,6 +1,5 @@
 """East and west main blocks, lower teaching wings and the two glazed cross-links."""
 from fabric import S,D,UV,Face,perimeter,sub
-from facade_designs import portal
 
 
 def main_block(g,side,height):
@@ -145,7 +144,7 @@ def wing(g,side):
         g.box(D+'roof drains','RoofZinc',x0+1,x1-1,-15.5+i*2.55,-15.42+i*2.55,16.16,16.19)
 
 
-def bridges(g,building,sign):
+def bridges(g):
     g.section='05 Cross links'
     for idx,(a,b,near,far,lo,hi,n) in enumerate(((-12.6,12.6,-27.31,-16.6,9.55,16.62,20),
                                                (-13.3,13.3,13.4,26.52,8.0,15.13,16))):
@@ -160,42 +159,103 @@ def bridges(g,building,sign):
                 f.bar(g,S+'link frames','TowerStone',t-.14,t+.14,lo+.82,hi-1.1,-.46,.08)
             f.bar(g,S+'crossbar','Alloy',0,f.length,lo+3.26,lo+3.42,-.41,.09)
             f.bar(g,S+'central pier','StoneMid',f.length*.5-.63,f.length*.5+.63,lo+.76,hi-1.13,-.42,.085)
-    # Dark recessed glazing behind the pedestrian portal keeps the central axis legible.
-    g.section='06 Entry hall'
+
+# The south link spans two separate lobbies, not a glazed wall across the axis.
+# Coordinates shared with CampusSciencePassage. The west lobby opens into the arcade.
+FLOOR=.078
+HALF=6.25
+DOOR_Z=-22.
+
+
+def paving(g):
+    g.section='06 Paved court'
+    g.box(S+'granite slab','StoneMid',-12.5,12.5,-27.5,27.5,0,FLOOR)
+    # One continuous slab carries the controller. The slightly raised inlays are visual only.
+    def inset(name,mat,x0,x1,y0,y1,h):
+        g.face(D+name,mat,[(x0,y0,h),(x1,y0,h),(x1,y1,h),(x0,y1,h)])
+    for i in range(-9,10):
+        x=i*1.25
+        inset('bed joints','Foundation',x-.009,x+.009,-27.5,27.5,.081)
+    for i in range(-21,22):
+        y=i*1.25
+        inset('cross joints','Foundation',-12.5,12.5,y-.009,y+.009,.082)
     for side in (-1,1):
-        a,b=sorted((side*3.78,side*12.51))
-        f=Face((a,-27.5),(b,-27.5))
-        f.wall(g,S+'footing','Foundation',0,.56)
-        g.ribbon(f,.56,9.55,6,depth=.38,glass='GlassDark',frame='Frame',transom=.63,spandrel=.25)
-        for p in (0,2,4,6):
-            x=a+p*(b-a)/6
-            g.box(S+'lobby ribs','Frame',x-.085,x+.085,-27.54,-27.02,.52,9.6)
-        for h in (2.95,4.8,7.31):
-            f.bar(g,S+'lobby rails','Frame',0,f.length,h,h+.12,-.44,.035)
-    g.ribbon(Face((-3.78,-27.5),(3.78,-27.5)),2.965,9.55,6,depth=.38,glass='GlassDark',frame='Frame')
-    # Back of the lobby is visible under the north link. Neither face crosses the vestibule.
-    rear=Face((12.5,-16.72),(-12.5,-16.72))
-    g.ribbon(rear,.42,9.58,16,depth=.2,glass='GlassDark',frame='Frame',transom=.55)
-    rear.wall(g,S+'back plinth','Foundation',0,.42)
-    # Runtime creates the ramp, landing, door leaves, jambs and inner liner.
-    def canopy_label(geo,text,origin,height,material,**kw):
-        if text=='SCIENCE CENTRE':
-            sign(geo,'S C I E N C E   C E N T R E',(0,-30.49,3.66),.306,material,max_span=7.2)
-    portal(g,building,canopy_label,material='Frame',accent='TowerStone',title=('翡翠科教楼','SCIENCE CENTRE'))
+        g.box(S+'tower plinth','GraniteCool',*sorted((side*12.5,side*13.25)),-3.66,27.32,0,FLOOR)
+        for x,w,mat in [(3.75,.18,'Foundation'),(4.04,.032,'TowerStone'),(4.35,.05,'Foundation')]:
+            inset('parallel borders',mat,side*x-w,side*x+w,-27.5,27.5,.085)
+        for i in range(-5,6):
+            y=i*5
+            inset('court bands','Foundation',*sorted((side*4.4,side*12.5)),y-.14,y+.14,.084)
+        for i in range(-11,11):
+            y=i*2.5
+            inset('drains','Frame',side*5.62-.08,side*5.62+.08,y+.03,y+2.47,.086)
+            for j in range(1,16):
+                t=y+j*.15625
+                inset('drain slots','Alloy',side*5.62-.08,side*5.62+.08,t-.018,t+.018,.089)
+
+
+def arcade(g,sign):
+    g.section='07 South undercroft'
+    # Retain the clerestory and inscription, with the lowest structure well above pedestrians.
+    g.box(S+'south transfer beam','TowerStone',-12.5,12.5,-27.5,-16.5,5.88,6.54)
+    for f in (Face((-12.5,-27.5),(12.5,-27.5)),Face((12.5,-16.5),(-12.5,-16.5))):
+        g.ribbon(f,6.54,9.56,18,depth=.32,glass='GlassDark',frame='Frame',transom=.62)
+        f.bar(g,S+'beam trim','GraniteCool',0,25,5.91,6.03,-.04,.05)
+    g.box(S+'inscription bed','Frame',-6.2,6.2,-27.56,-27.08,6.04,7.89)
+    sign(g,'翡 翠 科 教 楼',(0,-27.606,7.08),1.04,'Gilt',max_span=11.7)
+    sign(g,'S C I E N C E   C E N T R E',(0,-27.61,6.32),.212,'SignIvory',max_span=6.15)
     for side in (-1,1):
         x=side*18.3
         g.box(S+'wayfinding totem','Frame',x-1,x+1,-27.58,-27.48,7.3,9.28,.03)
         sign(g,'A' if side<0 else 'B',(x,-27.635,8.29),1.45,'SignIvory')
-        for j in range(3):
-            a,b=sorted((side*1.66,side*12.41))
-            g.box(S+'side treads','StoneMid',a,b,-30.5+j*.78,-27.47,.04,.125+(j+1)*.145)
-            g.box(D+'stair trim','Alloy',a,b,-30.51+j*.78,-30.43+j*.78,.105+(j+1)*.145,.126+(j+1)*.145)
-    g.box(S+'inscription bed','Frame',-6.2,6.2,-27.55,-27.1,6.02,7.88)
-    sign(g,'翡 翠 科 教 楼',(0,-27.606,6.98),1.22,'Gilt',max_span=11.7)
+        a,b=sorted((side*HALF,side*12.5))
+        for f in (Face((a,-27.5),(b,-27.5)),Face((b,-16.5),(a,-16.5))):
+            f.wall(g,S+'skirting','Foundation',0,.46)
+            g.ribbon(f,.46,5.9,5,depth=.25,glass='GlassDark',frame='Frame',transom=.6)
+        for y in (-27.,-17.):
+            pier(g,side*6.79,y,5.9)
+        # Face normals point into the passage. Leave the west doorway clear down to grade.
+        x=side*HALF
+        f=Face((x,-27.5),(x,-16.5)) if side<0 else Face((x,-16.5),(x,-27.5))
+        for lo,hi in ([(0,4.2),(6.8,11)] if side<0 else [(0,11)]):
+            edge=sub(f,lo,hi)
+            edge.wall(g,S+'sill','Foundation',0,.35)
+            g.ribbon(edge,.35,3.3,3 if side<0 else 8,depth=.16,glass='GlassDark',frame='Frame',transom=.7)
+        g.ribbon(f,3.71,5.90,8,depth=.16,glass='GlassSmoke',frame='Frame',transom=0)
+        f.bar(g,S+'fascia','StoneMid',0,11,3.3,3.71,-.20,.016)
+        if side<0:
+            f.bar(g,S+'entry header','Frame',2.76,8.24,2.49,3.54,-.24,.076)
+            # The door leaves, vestibule and their collision shapes are generated in Unity.
+            f.bar(g,D+'light strip','Glow',2.83,8.17,2.47,2.51,.08,.12)
+    for idx,(near,far,h,w) in enumerate(((-27.5,-16.5,5.88,6.25),(13.4,26.52,8.,13.25))):
+        g.section='08 South soffit' if idx==0 else '09 North soffit'
+        for i in range(1,15):
+            t=near+(far-near)*i/15
+            g.box(D+'ceiling joints','Foundation',-w,w,t-.018,t+.018,h-.023,h)
+        for x in (-4.5,-2.25,0,2.25,4.5):
+            g.box(D+'recessed channels','Frame',x-.115,x+.115,near+.18,far-.18,h-.069,h-.012)
+            for j in range(3):
+                t=near+.56+j*(far-near-1.12)/3
+                g.box(D+'linear lighting','Glow',x-.062,x+.062,t,t+(far-near-1.12)/3-.18,h-.088,h-.067)
+        for y in (near+.28,far-.28):
+            g.box(S+'architrave','TowerStone',-w,w,y-.22,y+.22,h-.44,h)
+            g.box(D+'architrave reveal','GraniteCool',-w,w,y-.235,y+.235,h-.39,h-.335)
+    for s in (-1,1):
+        for y in (14.1,25.82):pier(g,s*9.3,y,8.)
+
+
+def pier(g,x,y,top):
+    g.box(S+'limestone piers','TowerStone',x-.49,x+.49,y-.49,y+.49,FLOOR,top,.06)
+    g.box(S+'granite plinths','Foundation',x-.54,x+.54,y-.54,y+.54,FLOOR,.55,.06)
+    for i in range(1,int(top)):
+        g.box(D+'pier joints','GraniteCool',x-.496,x+.496,y-.496,y+.496,i,i+.025,.06)
+    g.box(D+'base reveal','Alloy',x-.52,x+.52,y-.52,y+.52,.55,.59,.06)
 
 
 def build(g,b,sign):
     for s in (-1,1):
         main_block(g,s,b.height)
         wing(g,s)
-    bridges(g,b,sign)
+    bridges(g)
+    paving(g)
+    arcade(g,sign)

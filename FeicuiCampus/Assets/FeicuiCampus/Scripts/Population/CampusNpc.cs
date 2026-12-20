@@ -47,6 +47,7 @@ namespace FeicuiCampus
         public string Greeting { get; private set; }
         public bool Moving => _speed > .1f;
         public CampusCombatHealth CombatHealth => _combatHealth;
+        internal bool TryBlast(Vector3 contact, Vector3 heading, float force) => _impact != null && _impact.BeginBlast(contact, heading, force);
         internal CampusFrogActor FrogActor => _frog;
         internal bool CanInteract => isActiveAndEnabled && _impact?.Active != true && _combatHealth &&
             !_combatHealth.IsDown && Time.time - _combatHealth.LastHit > .96f;
@@ -188,6 +189,7 @@ namespace FeicuiCampus
             _yieldRemaining = Mathf.Max(0f, _yieldRemaining - dt);
 
             Vector3 position = transform.position;
+            float yawBefore = transform.eulerAngles.y;
             Vector3 toPlayer = _pedestrianPosition - position;
             bool playerNearby = _hasPedestrian && Mathf.Abs(toPlayer.y) < NearbyHeight
                 && Flat(toPlayer).sqrMagnitude < 4.1f * 4.1f;
@@ -247,7 +249,8 @@ namespace FeicuiCampus
                     transform.rotation = Quaternion.RotateTowards(transform.rotation, _initialRotation, dt * 75f);
             }
 
-            Animate(dt, gaze);
+            Vector3 velocity = transform.InverseTransformDirection(Flat(transform.position - position)) / dt;
+            Animate(dt, gaze, velocity, Mathf.DeltaAngle(yawBefore, transform.eulerAngles.y) / dt);
         }
 
         private void ApplyPeriod()
@@ -675,9 +678,9 @@ namespace FeicuiCampus
             _ => repeat ? "就在这儿聊几句吧。" : "我刚好在这儿歇会儿。"
         };
 
-        private void Animate(float dt, Vector3 gaze)
+        private void Animate(float dt, Vector3 gaze, Vector3 velocity, float turning)
         {
-            _frog.NpcPose(dt, _speed, CurrentActivity, gaze);
+            _frog.NpcPose(dt, velocity, turning, CurrentActivity, gaze);
             bool phone = _frog.CurrentMotion == CampusFrogActor.Motion.Phone;
             bool book = _frog.CurrentMotion == CampusFrogActor.Motion.Read;
             ShowProp(_phone, phone);

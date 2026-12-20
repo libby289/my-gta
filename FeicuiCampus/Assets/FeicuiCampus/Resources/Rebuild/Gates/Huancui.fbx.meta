@@ -7,13 +7,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: RoadWalkSlabs
-    second: {fileID: 2100000, guid: fae97c3e30c45701bf9d890d47512bbf, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: RoadAsphalt
-    second: {fileID: 2100000, guid: cb466fb2db745275b80a97f95610a525, type: 2}
+      name: DanxiaRoad
+    second: {fileID: 2100000, guid: 542926841e8c57c69c25c2edbe09d1cb, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -22,13 +17,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: DanxiaBasalt
-    second: {fileID: 2100000, guid: a6465fafb7e05b4fa3fb84ce2e3ed532, type: 2}
+      name: HuancuiConcrete
+    second: {fileID: 2100000, guid: f993417dc771590383402db8b58f7bde, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: GateIron
-    second: {fileID: 2100000, guid: 7b33b1ecd2c852309c66bc71270f9eef, type: 2}
+      name: DanxiaBasalt
+    second: {fileID: 2100000, guid: a6465fafb7e05b4fa3fb84ce2e3ed532, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -42,18 +37,38 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: DanxiaAshlar
-    second: {fileID: 2100000, guid: cd1fdad57978505e971fb0cb8c0f44ca, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: GateLeaves
-    second: {fileID: 2100000, guid: 5d7f035825915d1fb6ba91f45c6650c6, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: DanxiaAlloy
     second: {fileID: 2100000, guid: 3ac1450ea2045170ae0421a32932b592, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GateIron
+    second: {fileID: 2100000, guid: 7b33b1ecd2c852309c66bc71270f9eef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DanxiaOchre
+    second: {fileID: 2100000, guid: b6a34fdccb905d9b991abdc79d4f271e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DanxiaFlame
+    second: {fileID: 2100000, guid: d3450b964847510eaa784f1570c936d5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GateGarnet
+    second: {fileID: 2100000, guid: 7011fdde426a5d4fa2c1e2280d1f6624, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DanxiaGilt
+    second: {fileID: 2100000, guid: 229fb8e0e1d6560d8aff80964bff5996, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DanxiaAshlar
+    second: {fileID: 2100000, guid: cd1fdad57978505e971fb0cb8c0f44ca, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -67,18 +82,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: DanxiaTransom
-    second: {fileID: 2100000, guid: 2762089d7a565a12882c1449448069e2, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: DanxiaOpal
     second: {fileID: 2100000, guid: 46308ea9bc3c5b71b667db40c491c20e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: DanxiaOchre
-    second: {fileID: 2100000, guid: b6a34fdccb905d9b991abdc79d4f271e, type: 2}
+      name: GateLeaves
+    second: {fileID: 2100000, guid: 5d7f035825915d1fb6ba91f45c6650c6, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0
@@ -153,7 +163,7 @@ ModelImporter:
   tangentSpace:
     normalSmoothAngle: 60
     normalImportMode: 0
-    tangentImportMode: 2
+    tangentImportMode: 3
     normalCalculationMode: 4
     legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
     blendShapeNormalImportMode: 1

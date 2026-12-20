@@ -7,10 +7,19 @@
 | `FeicuiCampus/` | Unity 工程、脚本、场景和游戏资源 |
 | `Art/VELA_GT/` | VELA GT 的 Blender 源文件，带车门和车轮绑定的文件为 `VELA_GT_Rigged.blend` |
 | `Art/Rebuild/` | 本轮校园重建的可编辑 Blender 源文件和导出脚本 |
+| `Previews/Cinema/` | Unity 实时 4K 截图、Blender 离线 4K 成片与本轮通行测试 |
 | `Previews/Survey/` | 0.11.0 校园总平面、Unity 运行截图、通行测试和模型细节 |
 | `Previews/Rebuild/` | 角色、建筑、室内、地标、道路和载具预览 |
 | `Scripts/` | 本地构建脚本 |
 | `Builds/FeicuiCampus/Windows/` | 最近一次成功的 Windows 游戏包 |
+
+## 双子楼通道与实时光影
+
+从北门方向到达翡翠科教楼，沿“教学区”箭头走过北连廊、露天中庭、南连廊和广场，就能到 11、12 号教学楼之间。直行不切场景，向南时右手边的玻璃侧门可以进入科教楼。放大地图 `M` 可见贯通的步道和单独的入口标记。[实机画面与测试](Previews/Cinema/) · [模型和通行尺寸](Art/Rebuild/Signature/README.md)
+
+`B` 在午后、蓝调和夜间切换。高画质增加逆光空气散射、傍晚及夜间湿地面反射、玻璃窗投影和角色、植被透光表现。跑跳按移动速度、转向、起落阶段调整步幅、手臂和身体重心。`F6` 可切换到均衡档。[实时画质说明](FeicuiCampus/Assets/FeicuiCampus/Scripts/World/Visual/README.md) · [独立的 Blender 摄影场景](Art/Rebuild/Cinema/README.md)
+
+室内采用自己的高度基准和防坠落范围，避免在地下室内场景中每帧重置角色。环翠路西门已按历史实景调整入口和分流设施，详见[校门资料](Art/Rebuild/Gates/README.md)。
 
 ## 翡翠湖校区 0.11.0
 
@@ -18,7 +27,7 @@
 
 本版把 OSM 校界、校内路网、图书馆南广场、东西步行轴、南湖步行区和西侧翡翠湖的公开轮廓接入同一坐标系。新增的翡翠湖景观区包含水面、湖岸步道、岛屿通行桥和远景植被。工培中心按 OSM 的多翼轮廓重建，院落和入口使用独立碰撞边界。图书馆东门、西北侧门、地铁出口、泳池和桥梁继续使用统一的步行检测。
 
-驾驶、步行、游泳和室内移动共用同一套安全回收逻辑。`V` 切换第一或第三人称，`M` 放大地图，`F1` 查看右下角键鼠指南，`F6` 切换画质，`F11` 切换全屏。高画质默认使用 ACES、TAA、软阴影、屏幕空间环境光遮蔽和湖面反射，DX11 在当前机器上通过启动检查。
+室外驾驶、步行和游泳共用校园边界与防坠落检查。`V` 切换第一或第三人称，`M` 放大地图，`F1` 查看右下角键鼠指南，`F6` 切换画质，`F11` 切换全屏。高画质默认使用 ACES、TAA、软阴影、屏幕空间环境光遮蔽和湖面反射，DX11 在当前机器上通过启动检查。
 
 地表、湖岸、道路和步道统一在 [CampusSurvey.blend](Art/Rebuild/Survey/CampusSurvey.blend) 中生成。分区模型包括 [校园楼群](Art/Rebuild/Survey/CampusBlocks.blend)、[北门](Art/Rebuild/Portal/DanxiaNorthGate.blend)、[学院及实验楼](Art/Rebuild/Colleges/Colleges.blend)、[体育场](Art/Rebuild/Athletics/CampusAthletics.blend)、[图书馆与科教楼](Art/Rebuild/Signature/)、[东风广场](Art/Rebuild/Survey/Dongfeng.blend)和[城市远景](Art/Rebuild/Survey/District.blend)。
 

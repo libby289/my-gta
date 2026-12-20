@@ -155,7 +155,8 @@ namespace FeicuiCampus
             }
             foreach (var route in CityRoutes)
                 if (NearPolyline(route.Points, point, route.Width * .5f + 2.2f + margin, false)) return true;
-            if (!pavedOnly && NearStation(point, margin)) return true;
+            if (!pavedOnly && (NearStation(point, margin) || NearPolyline(CampusSciencePassage.Axis,
+                    point, CampusSciencePassage.WalkWidth * .5f + margin, false))) return true;
             if (!pavedOnly)
                 foreach (var square in CampusOsmShoreline.PedestrianSquares)
                 {

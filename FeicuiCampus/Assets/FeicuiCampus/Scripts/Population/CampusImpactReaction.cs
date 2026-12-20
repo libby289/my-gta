@@ -153,6 +153,71 @@ namespace FeicuiCampus
             return true;
         }
 
+        internal bool BeginBlast(Vector3 contact, Vector3 heading, float force)
+        {
+            if (Active || Time.time < nextImpact || force <= 0f) return false;
+            age = 0f;
+            releasedCar = true;
+            strikingCar = null;
+            strikingHulls = null;
+            beforeImpact = owner.position;
+            standingCollider.enabled = false;
+            proxies = new GameObject("Blast pose · " + owner.name).transform;
+            proxies.SetParent(owner, true);
+
+            Vector3 axis = heading.sqrMagnitude > .001f ? heading.normalized : Vector3.up;
+            Vector3 launch = axis * force + Vector3.up * (force * .46f + 2.8f);
+            Vector3 twist = Vector3.Cross(Vector3.up, axis) * Mathf.Lerp(3.6f, 10.5f, Mathf.InverseLerp(5f, 18f, force));
+            for (int i = 0; i < limbs.Length; i++)
+            {
+                Limb limb = limbs[i];
+                Vector3 pivot = limb.Bone.position;
+                Vector3 limbAxis = limb.End ? limb.End.position - pivot : limb.Bone.up * limb.Length;
+                Quaternion rotation = Quaternion.FromToRotation(Vector3.up, limbAxis.normalized);
+                var segment = new GameObject(limb.Bone.name + " · blast physics");
+                segment.transform.SetParent(proxies, true);
+                segment.transform.SetPositionAndRotation(pivot, rotation);
+                visualOffsets[i] = Quaternion.Inverse(rotation) * limb.Bone.rotation;
+
+                var shape = segment.AddComponent<CapsuleCollider>();
+                shape.height = Mathf.Max(limb.Radius * 2f, limbAxis.magnitude);
+                shape.radius = limb.Radius;
+                shape.center = Vector3.up * (limb.End ? limbAxis.magnitude * .49f : limb.Lift);
+                colliders[i] = shape;
+                var body = segment.AddComponent<Rigidbody>();
+                body.mass = limb.Mass;
+                body.linearDamping = .20f;
+                body.angularDamping = .60f;
+                body.maxDepenetrationVelocity = 4f;
+                body.maxAngularVelocity = 12f;
+                body.solverIterations = 12;
+                body.solverVelocityIterations = 5;
+                body.interpolation = RigidbodyInterpolation.Interpolate;
+                body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+                bodies[i] = body;
+
+                for (int j = 0; j < i; j++) Physics.IgnoreCollision(shape, colliders[j]);
+                if (limb.Parent >= 0)
+                {
+                    var joint = segment.AddComponent<CharacterJoint>();
+                    joint.connectedBody = bodies[limb.Parent];
+                    joint.axis = Vector3.up;
+                    joint.swingAxis = Vector3.right;
+                    joint.lowTwistLimit = new SoftJointLimit { limit = -26f };
+                    joint.highTwistLimit = new SoftJointLimit { limit = 26f };
+                    joint.swing1Limit = new SoftJointLimit { limit = limb.End ? 43f : 30f };
+                    joint.swing2Limit = new SoftJointLimit { limit = limb.End ? 41f : 30f };
+                    joint.enableProjection = true;
+                    joint.projectionDistance = .10f;
+                    joint.projectionAngle = 24f;
+                    joint.enablePreprocessing = false;
+                }
+                body.linearVelocity = launch + Vector3.Cross(twist, Vector3.ClampMagnitude(shape.bounds.center - contact, .65f)) * .35f;
+                body.angularVelocity = twist;
+            }
+            return true;
+        }
+
         internal void Tick()
         {
             if (Time.deltaTime <= 0f) return;

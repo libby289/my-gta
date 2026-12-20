@@ -38,7 +38,7 @@ namespace FeicuiCampus
         private Text areaText, objectiveText, progressText, hintText, speedText, toastTitle, toastBody, finishSummary;
         private RectTransform guidePanel, compactGuide, footControls, mountedControls, swimControls;
         private Text guideContext, dismountAction, refillAction;
-        private readonly (Image cap, Text glyph, Text action)[] slots = new (Image, Text, Text)[4];
+        private readonly (Image cap, Text glyph, Text action)[] slots = new (Image, Text, Text)[5];
         private enum Travel { Walking, Cycling, Driving, Swimming }
         private (Travel travel, bool firstPerson, int slot) lastControls = (Travel.Walking, false, -1);
         private CanvasGroup toastGroup;
@@ -266,7 +266,7 @@ namespace FeicuiCampus
             guideContext = Label(guidePanel, "Mode", "", 16, 184, 8, 184, 30, Jade, TextAnchor.MiddleRight);
             Block(guidePanel, "Divider", 16, 42, 352, 1, Edge);
 
-            footControls = Top(guidePanel, "Walking", 0, 52, GuideWidth, 170);
+            footControls = Top(guidePanel, "Walking", 0, 52, GuideWidth, 204);
             Shortcut(footControls, 16, 0, "WASD", "移动", 60);
             Shortcut(footControls, 136, 0, "Shift", "奔跑", 52);
             Shortcut(footControls, 256, 0, "空格", "跳跃", 44);
@@ -281,6 +281,7 @@ namespace FeicuiCampus
             slots[1] = Shortcut(footControls, 94, 110, "2", "泡泡枪", 26, 54);
             slots[2] = Shortcut(footControls, 188, 110, "3", "彩喷枪", 26, 54);
             slots[3] = Shortcut(footControls, 282, 110, "4", "连发枪", 26, 54);
+            slots[4] = Shortcut(footControls, 16, 178, "5", "火箭炮", 26, 70);
             Shortcut(footControls, 16, 144, "左键", "攻击", 44);
             Shortcut(footControls, 136, 144, "右键", "瞄准", 44);
             refillAction = Shortcut(footControls, 256, 144, "R", "补充").action;

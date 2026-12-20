@@ -1,0 +1,121 @@
+1 boot NVIDIA GeForce RTX 4060 Laptop GPU PC_RPAsset pp=True hdr=True effects=Tonemapping:True,ColorAdjustments:True,Bloom:True,Vignette:True
+141 frame interval 1440x810 ms median 16.6613 p95 17.1186 camera=(150.11, 2.32, 600.23) frame=0.0166765
+141 Player: 1.56/0.325; hull count=2
+141 NorthTwo washes=0 vertices=13768
+141 NorthTwo (34.90, 0.00, 599.91), mesh center=(0.00, 1.34, 1.55), materials=9, colliders=18, trees=10
+141 Guangyulan washes=0 vertices=39638
+141 Guangyulan (-273.92, 0.00, 396.50), mesh center=(-0.21, 2.20, -18.33), materials=17, colliders=35, trees=8
+141 Huancui washes=0 vertices=61103
+141 Huancui (-570.09, 0.00, -2.80), mesh center=(-0.65, 2.14, -12.43), materials=17, colliders=42, trees=12
+141 EastTrack washes=0 vertices=18936
+141 EastTrack (561.50, 0.00, 371.90), mesh center=(0.00, 1.30, -8.22), materials=7, colliders=22, trees=10
+141 FeicuiWall washes=3 vertices=46667
+141 FeicuiWall (435.50, 0.00, -4.13), mesh center=(1.04, 2.49, -22.05), materials=16, colliders=26, trees=8
+141 Jinxiu washes=3 vertices=56807
+141 Jinxiu (130.04, 0.00, -410.32), mesh center=(0.00, 8.89, -12.50), materials=21, colliders=54, trees=19
+141 North washes=0 vertices=93396
+141 North (171.50, 0.00, 580.80), mesh center=(0.00, 1.71, -11.23), materials=16, colliders=70, trees=31
+141 Gate sweeps 124, failures=0
+141 Frog FeicuiCampus/Living surfaces foliage FeicuiCampus/Living surfaces
+178 tower entry=(163.03, 0.12, 188.00) rot=(0.00, 270.00, 0.00)
+178 mesh=94766
+178 Through sweeps=46 blocked=0
+1020 PASS walk -1 first=False from=(168.50, 0.18, 253.00) to=(168.50, 0.03, 93.86) lohi=0.03197825/0.11 lateral=1.525879E-05 floor=0 frames=833
+1873 PASS walk 1 first=True from=(168.50, 0.18, 94.00) to=(168.50, 0.08, 253.14) lohi=0.03197825/0.11 lateral=0 floor=0 frames=833
+2042 PASS side entry from centre/right 0.5 m, return=(163.14, 0.11, 188.50) continue=(166.07, 0.11, 188.50)
+2302 PASS west walk y=0.1130001 end=(2.83, 0.03, 16.12)
+2336 Shot ScienceNorth 1440 camera=(168.15, 2.22, 248.00) 44 resets=False
+2356 Shot Twins 1440 camera=(171.00, 14.00, 318.00) 47 resets=False
+2376 Shot SciencePassage 1440 camera=(169.84, 1.30, 230.24) 42 resets=False
+2396 Shot Arcade 1440 camera=(166.20, 1.72, 205.00) 47 resets=False
+2416 Shot Lobby 1440 camera=(170.00, 1.64, 192.00) 48 resets=False
+2436 Shot Teaching 1440 camera=(166.75, 1.62, 186.25) 52 resets=False
+2456 Shot ScienceSouth 1440 camera=(164.35, 1.70, 160.90) 44 resets=False
+2456 passage done
+2465 Rest Idle height=0.032 left=(-0.220, 0.091, -0.048) right=(0.220, 0.091, -0.048) hips=(0.000, 0.482, -0.040)
+2475 Walk Walk height=0.032 left=(-0.220, 0.091, 0.083) right=(0.220, 0.185, -0.115) hips=(-0.032, 0.458, -0.040)
+2493 Run Walk height=0.032 left=(-0.220, 0.152, -0.211) right=(0.220, 0.169, 0.103) hips=(0.009, 0.507, -0.040)
+2496 Pass Walk height=0.032 left=(-0.220, 0.283, -0.073) right=(0.220, 0.091, 0.037) hips=(0.032, 0.445, -0.040)
+2499 Stride Walk height=0.032 left=(-0.220, 0.201, 0.082) right=(0.220, 0.126, -0.225) hips=(-0.001, 0.503, -0.040)
+2502 Takeoff Jump height=0.550 left=(-0.221, 0.149, -0.111) right=(0.221, 0.151, -0.123) hips=(-0.003, 0.505, -0.040)
+2509 Apex Jump height=0.904 left=(-0.242, 0.231, -0.129) right=(0.242, 0.290, 0.033) hips=(0.000, 0.486, -0.040)
+2515 Fall Jump height=0.254 left=(-0.222, 0.107, -0.057) right=(0.222, 0.113, -0.039) hips=(0.000, 0.488, -0.040)
+2519 Land Walk height=0.032 left=(-0.220, 0.090, 0.059) right=(0.223, 0.198, -0.106) hips=(-0.017, 0.418, -0.040)
+2523 Brake Walk height=0.032 left=(-0.220, 0.101, -0.237) right=(0.220, 0.171, 0.083) hips=(-0.002, 0.465, -0.040)
+2537 Settle Idle height=0.032 left=(-0.220, 0.091, -0.048) right=(0.220, 0.091, -0.048) hips=(0.000, 0.492, -0.040)
+2553 balanced=True aa=SubpixelMorphologicalAntiAliasing
+2565 high=True aa=TemporalAntiAliasing
+2586 OK drive action=Drive position=(162.00, 0.00, 592.10)
+2596 OK drive FP action=Drive position=(162.00, 0.00, 592.10)
+2605 OK get out action=Drive position=(163.86, 0.04, 592.72)
+2629 OK ride action=Bicycle position=(187.60, 0.99, 590.24)
+2653 OK swim action=Swim position=(-43.00, -1.54, 114.00)
+2687 weapon t+4 firing=True punch=0.7980087 active=Attack
+2687 OK slot=0 fire Digit1 action=Attack position=(150.70, 0.03, 596.30)
+2723 weapon t+4 firing=True punch=0 active=Attack
+2723 OK slot=1 fire Digit2 action=Attack position=(150.70, 0.03, 596.30)
+2759 weapon t+4 firing=True punch=0 active=Attack
+2759 OK slot=2 fire Digit3 action=Attack position=(150.70, 0.03, 596.30)
+2795 weapon t+4 firing=True punch=0 active=Attack
+2795 OK slot=3 fire Digit4 action=Attack position=(150.70, 0.03, 596.30)
+2843 impact threshold40=False at53=True heightDelta=1.218686
+3023 OK impact recovered action=Idle position=(150.70, 0.03, 596.30)
+3108 PASS welcome inside=(0.00, 0.00, 1.89) exit=(0.10, -0.01, 0.00) outside=(0.73, -0.03, 0.00) floor=0
+3193 PASS hall inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.11) outside=(0.00, -0.03, -0.73) floor=0
+3267 W45 (0.00, 0.00, 4.83)
+3288 inside fp=True lateral=(1.23, 0.00, 0.00)
+3302 recover in (0.00, -0.04, 0.00) facing=(0.00, 0.00, 1.00)
+3320 moved after recover (0.00, -0.04, 1.23)
+3352 PASS library inside=(0.00, 0.00, 4.83) exit=(0.11, -0.01, 0.00) outside=(0.73, -0.04, 0.00) floor=0
+3438 PASS side inside=(0.00, 0.00, 1.89) exit=(-0.08, -0.01, 0.07) outside=(-0.56, 0.00, 0.47) floor=0
+3523 PASS science inside=(0.00, 0.00, 1.89) exit=(0.10, -0.01, 0.00) outside=(0.73, 0.00, 0.00) floor=0
+3608 PASS teach-a inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, 0.11) outside=(0.00, -0.03, 0.73) floor=0
+3693 PASS teach-b inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, 0.11) outside=(0.00, -0.03, 0.73) floor=0
+3778 PASS innovation inside=(0.00, 0.00, 1.89) exit=(-0.11, -0.01, 0.00) outside=(-0.73, -0.03, 0.00) floor=0
+3863 PASS east-cafe inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.11) outside=(0.00, -0.03, -0.73) floor=0
+3948 PASS sport inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.11) outside=(0.00, -0.03, -0.73) floor=0
+4033 PASS west-cafe inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.11) outside=(0.00, -0.03, -0.73) floor=0
+4118 PASS lakeside inside=(0.00, 0.00, 1.89) exit=(0.10, -0.01, 0.00) outside=(0.73, -0.03, 0.00) floor=0
+4203 PASS studio inside=(0.00, 0.00, 1.89) exit=(0.10, -0.01, 0.00) outside=(0.73, -0.03, 0.00) floor=0
+4288 PASS teach-c inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.11) outside=(0.00, -0.03, -0.73) floor=0
+4373 PASS dorm-a inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.11) outside=(0.00, -0.03, -0.73) floor=0
+4458 PASS dorm-b inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.11) outside=(0.00, -0.03, -0.73) floor=0
+4543 PASS dorm-c inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.11) outside=(0.00, -0.03, -0.73) floor=0
+4628 PASS dorm-d inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.11) outside=(0.00, -0.03, -0.73) floor=0
+4713 PASS dorm-e inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.10) outside=(0.00, -0.03, -0.73) floor=0
+4798 PASS north inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, 0.11) outside=(0.00, -0.03, 0.73) floor=0
+4883 PASS cafe-five inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, 0.11) outside=(0.00, -0.03, 0.73) floor=0
+4968 PASS teach-4 inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.11) outside=(0.00, -0.03, -0.73) floor=0
+5053 PASS teach-5 inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, 0.10) outside=(0.00, -0.03, 0.73) floor=0
+5138 PASS teach-6 inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, 0.10) outside=(0.00, -0.03, 0.73) floor=0
+5223 PASS teach-7 inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.11) outside=(0.00, -0.03, -0.73) floor=0
+5308 PASS teach-8 inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.11) outside=(0.00, -0.03, -0.73) floor=0
+5393 PASS teach-9 inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, 0.11) outside=(0.00, -0.03, 0.73) floor=0
+5478 PASS teach-10 inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, 0.11) outside=(0.00, -0.03, 0.73) floor=0
+5563 PASS teach-11 inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.11) outside=(0.00, -0.03, -0.73) floor=0
+5648 PASS teach-12 inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.11) outside=(0.00, -0.03, -0.73) floor=0
+5733 PASS dorm-f inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.11) outside=(0.00, -0.03, -0.73) floor=0
+5818 PASS dorm-g inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.10) outside=(0.00, -0.03, -0.73) floor=0
+5903 PASS dorm-h inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.11) outside=(0.00, -0.03, -0.73) floor=0
+5988 PASS dorm-i inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.10) outside=(0.00, -0.03, -0.73) floor=0
+6073 PASS dorm-j inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.10) outside=(0.00, -0.03, -0.73) floor=0
+6158 PASS dorm-k inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.10) outside=(0.00, -0.03, -0.73) floor=0
+6243 PASS dorm-l inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.10) outside=(0.00, -0.03, -0.73) floor=0
+6311 STAIRS up 10 of 10 (15.65, 45.03, -6.60)
+6329 STAIRS down 1
+6372 PASS dorm-m inside=(0.00, 0.00, 1.89) exit=(0.00, -0.03, -0.11) outside=(0.00, -0.14, -0.73) floor=0
+6457 PASS training inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.11) outside=(0.00, -0.03, -0.73) floor=0
+6535 PASS college-Design inside=(0.00, 0.00, 1.89) exit=(0.10, -0.01, 0.00) outside=(0.73, 0.00, 0.00) floor=0
+6613 PASS college-Lab01 inside=(0.00, 0.00, 1.89) exit=(-0.11, -0.01, 0.00) outside=(-0.73, 0.00, 0.00) floor=0
+6691 PASS college-Lab02 inside=(0.00, 0.00, 1.89) exit=(-0.11, -0.01, 0.00) outside=(-0.73, 0.00, 0.00) floor=0
+6769 PASS college-Lab05 inside=(0.00, 0.00, 1.89) exit=(-0.10, -0.01, 0.00) outside=(-0.73, 0.00, -0.01) floor=0
+6847 PASS college-Food inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, 0.10) outside=(0.00, 0.00, 0.73) floor=0
+6925 PASS college-CollegeA inside=(0.00, 0.00, 1.89) exit=(-0.10, -0.01, 0.00) outside=(-0.73, 0.00, 0.01) floor=0
+7003 PASS college-CollegeB inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, 0.10) outside=(0.01, 0.00, 0.73) floor=0
+7081 PASS college-Fitness inside=(0.00, 0.00, 1.89) exit=(0.00, -0.01, -0.10) outside=(-0.01, 0.00, -0.73) floor=0
+7159 PASS college-Lab03 inside=(0.00, 0.00, 1.89) exit=(-0.11, -0.01, 0.00) outside=(-0.73, 0.00, 0.01) floor=0
+7237 PASS college-Lab04 inside=(0.00, 0.00, 1.89) exit=(-0.11, -0.01, 0.00) outside=(-0.73, 0.00, 0.00) floor=0
+7243 outdoor recovery delta (0.00, -0.09, 0.00)
+7261 moved after outdoor recovery (0.00, -0.09, -1.23)
+7261 DOORS 49/49 no false recovery levels=156
+7261 done

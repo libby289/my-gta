@@ -98,6 +98,7 @@ class Gate:
         self.parts = defaultdict(list)
         self.group = '01 Ground'
         self.fixtures, self.trees, self.lights, self.washes = [], [], [], []
+        self.deck = []
 
     def mesh(self,m,points,faces,smooth=False):
         self.parts[self.group].append((m,list(points),list(faces),smooth))
@@ -243,7 +244,12 @@ class Gate:
         template=(OUT.parent/'Site/NorthGateway.fbx.meta').read_text('utf8').split('ModelImporter:',1)[1]
         meta(path,'ModelImporter:'+template.replace('  externalObjects: {}','  externalObjects:\n'+mappings.rstrip()).replace('animationType: 2','animationType: 0'))
         p=OUT/(self.name+'Layout.json')
-        write(p,json.dumps(dict(fixtures=self.fixtures,trees=self.trees,lights=self.lights,washes=self.washes),ensure_ascii=False,indent=1))
+        layout=dict(fixtures=self.fixtures,trees=self.trees,lights=self.lights,washes=self.washes)
+        if self.deck:
+            columns=len(self.deck[0])
+            assert columns>1 and all(len(r)==columns for r in self.deck)
+            layout.update(deckColumns=columns,deck=[xyz(*v) for row in self.deck for v in row])
+        write(p,json.dumps(layout,ensure_ascii=False,indent=1))
         meta(p,'TextScriptImporter:\n  externalObjects: {}')
         mesh=o.data;mesh.calc_loop_triangles()
         print(self.name,len(mesh.loop_triangles),'triangles',len(self.fixtures),'colliders',len(self.trees),'trees',flush=True)

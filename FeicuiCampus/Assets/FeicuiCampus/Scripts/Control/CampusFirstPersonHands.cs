@@ -110,6 +110,18 @@ namespace FeicuiCampus
                     (striking ? new Vector3(-side * .102f, .116f, .31f) * punch : Vector3.zero));
         }
 
+        internal void SetRocketGrip(Transform view, bool aiming, float recoil)
+        {
+            Show(true, true);
+            float y = aiming ? -.14f : -.19f;
+            float z = aiming ? .37f : .34f;
+            float kick = Mathf.Clamp01(recoil);
+            Vector3 leftPoint = view.TransformPoint(new Vector3(-.205f, y + .018f * kick, z - .018f * kick));
+            Vector3 rightPoint = view.TransformPoint(new Vector3(.205f, y - .014f * kick, z + .008f));
+            left.SetPositionAndRotation(leftPoint, view.rotation * Quaternion.Euler(-12f, -18f, -20f));
+            right.SetPositionAndRotation(rightPoint, view.rotation * Quaternion.Euler(-12f, 18f, 20f));
+        }
+
         internal void SwimHands(Transform view, float phase, float effort)
         {
             // Follow the water plane instead of pitching the swimmer's arms into the sky.

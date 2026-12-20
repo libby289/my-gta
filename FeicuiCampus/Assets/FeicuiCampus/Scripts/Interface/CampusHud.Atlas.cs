@@ -299,6 +299,7 @@ namespace FeicuiCampus
                     _ => building.Name
                 };
                 Vector3 anchor = building.Position;
+                if (building.Id == "science") anchor += Vector3.right * 48f;
                 if (numbered)
                 {
                     int end = name.IndexOf('号');

@@ -16,13 +16,35 @@ namespace FeicuiCampus
         internal const float ExitPlane = -8.58f;
         public int FloorCount { get; }
 
-        private CampusInterior(Transform root, int floorCount)
+        private readonly string _id;
+
+        private CampusInterior(Transform root, int floorCount, string id)
         {
             Root = root;
+            _id = id;
             FloorCount = floorCount;
             Arrival = root.position + new Vector3(0, .07f, -7.84f);
             Exit = root.position + new Vector3(0, .09f, -8.43f);
             Service = root.position + new Vector3(0, .09f, 3.65f);
+        }
+
+        private static bool Windowed(string id, int floor) =>
+            !(id == "library" && floor >= 4 || id == "training" && floor == 3);
+
+        // Only project light from an actual pane on the camera's floor, not through the slab.
+        internal Vector3? WindowBank(Vector3 eye)
+        {
+            int floor = 1 + Mathf.Clamp(Mathf.FloorToInt(Root.InverseTransformPoint(eye).y / StoreyHeight), 0, FloorCount - 1);
+            return Windowed(_id, floor) ? Root.TransformPoint(new Vector3(-11.34f, (floor - 1) * StoreyHeight + 2.71f, 0)) : null;
+        }
+
+        internal bool NeedsRecovery(Vector3 worldPosition)
+        {
+            // Include the two-flight stair annex and the vestibule beyond the end wall.
+            const float margin = 3f;
+            Vector3 local = Root.InverseTransformPoint(worldPosition);
+            return local.y < -StoreyHeight || local.x < -SideWallX - margin ||
+                   local.x > StairMaxX + margin || Mathf.Abs(local.z) > SideWallHalfLength + margin;
         }
 
         /// <summary>Returns the one-based storey nearest the position's local height.</summary>
@@ -92,7 +114,7 @@ namespace FeicuiCampus
 
             // Capture the ground floor before adding upper children or host-owned NPCs.
             FloorView view = null;
-            if (tall && Application.isPlaying)
+            if (floorCount > 1 && Application.isPlaying)
             {
                 view = root.gameObject.AddComponent<FloorView>();
                 view.Initialize(floorCount);
@@ -106,7 +128,7 @@ namespace FeicuiCampus
                 BuildStairLevel(level, m, floor, floorCount);
                 if (view) view.Capture(level, floor);
             }
-            return new CampusInterior(root, floorCount);
+            return new CampusInterior(root, floorCount, data.Id);
         }
 
         // This runtime-only component owns rendering flags, never active state, physics,
@@ -188,7 +210,7 @@ namespace FeicuiCampus
                 b.Box(m.DarkTrim, new Vector3(side * 1.67f, 1.21f, -9.04f), new Vector3(.79f, 2.39f, .14f));
                 b.Box(m.BrightGlass, new Vector3(side * 1.67f, 1.22f, -8.955f), new Vector3(.66f, 2.18f, .055f));
             }
-            b.Box(m.Floorwood, new Vector3(0, -.09f, -10.05f), new Vector3(2.40f, .18f, 2.2f));
+            SolidBox(root, b, m.Floorwood, "Entry vestibule floor", new Vector3(0, -.09f, -10.05f), new Vector3(2.40f, .18f, 2.2f));
             SolidBox(root, b, m.BrightGlass, "Entry vestibule back panel", new Vector3(0, 1.34f, -10.89f), new Vector3(2.36f, 2.73f, .06f));
             b.Box(m.Curbs, new Vector3(0, 2.48f, -9.77f), new Vector3(2.60f, .22f, 1.90f));
             b.Box(m.RoadReflector, new Vector3(0, 2.84f, -8.97f), new Vector3(1.15f, .26f, .07f));
@@ -255,7 +277,7 @@ namespace FeicuiCampus
                     if (stairs && side == 1 && i == -2 || groundFloor && side == -1 && i == 0) continue;
                     float z = i * 2.94f;
                     b.Box(m.WoodDark, new Vector3(side * 11.64f, 2.32f, z), new Vector3(.10f, 2.05f, 2.48f));
-                    b.Box(m.BrightGlass, new Vector3(side * 11.57f, 2.32f, z), new Vector3(.041f, 1.79f, 2.22f));
+                    b.Box(m.InteriorPane, new Vector3(side * 11.57f, 2.32f, z), new Vector3(.041f, 1.79f, 2.22f));
                     b.Box(m.Metal, new Vector3(side * 11.52f, 2.32f, z), new Vector3(.07f, 1.81f, .055f));
                     b.Box(m.Metal, new Vector3(side * 11.52f, 2.31f, z), new Vector3(.07f, .056f, 2.24f));
                 }

@@ -13,17 +13,20 @@ bool high = CampusRuntimeVisualQuality.High;
 
 默认高档。可用 `-feicui-quality=balanced` 或 `-feicui-quality=high` 指定启动档位。切换只保留在本次运行期间，场景重载沿用当前档位。旧脚本的常驻对象、公开预设方法和 PlayerPrefs 读写已移除。
 
-`CampusLighting(parent, camera, water, lamp)` 在校园根节点下创建一盏主光。主光对象同时挂载画质组件和一个全局 Volume，用传入的游戏相机和私有运行时 Profile。无需再挂组件。保留 `CampusLighting.Toggle()`、`Period`、`TimeLabel` 和 `CampusLakeReflection.Create(outside, view, water)`。
+`CampusLighting(parent, camera, water, lamp, pane)` 在校园根节点下创建一盏主光。主光对象同时挂载画质组件和一个全局 Volume，用传入的游戏相机和私有运行时 Profile。无需再挂组件。保留 `CampusLighting.Toggle()`、`Period`、`TimeLabel` 和 `CampusLakeReflection.Create(outside, view, water)`。
 
 ## 两档的差异
 
 | 项目 | 高 | 均衡 |
 | --- | --- | --- |
-| 主相机抗锯齿 | TAA Very High，历史权重 0.84，锐化 0.19 | SMAA Medium |
+| 主相机抗锯齿 | TAA Very High，历史权重 0.79，锐化 0.23 | SMAA Medium |
 | 主光软阴影过滤 | High | Medium |
 | 主相机不透明颜色拷贝 | 跟随 PC 管线 | 关闭 |
 | Bloom | Gaussian，半尺寸，最多 6 级 | Dual，四分之一尺寸，最多 4 级 |
 | 四种铺装 | 光滑度随石粒、接缝和磨损变化 | 沿用原材质的固定光滑度 |
+| 室外空气散射 | 午后、蓝调 | 关闭 |
+| 湿铺装屏幕空间反射 | 蓝调、夜间 | 关闭 |
+| 室内窗光 | 可见楼层有窗时，午后及蓝调使用两盏投影灯 | 保留漫射玻璃，不投影 |
 | 镜面目标 | 主视口宽高各 1/2，上限 1152 × 720 | 各 1/3，上限 672 × 420 |
 | 镜面刷新预算 | 移动 24 Hz，静止 4 Hz | 移动 12 Hz，静止 2 Hz |
 | 镜面范围 | 最近可见水面格心 38–80 米渐隐，剔除远面 460 米 | 25–54 米渐隐，远面 310 米 |
@@ -38,6 +41,13 @@ bool high = CampusRuntimeVisualQuality.High;
 - `CampusSurfaceFinishes.cs` 在 `Start` 时遍历一次校园根节点下的 MeshRenderer，只按确切的源材质引用替换对应槽位。五种 FCX 玻璃和四种道路各共享一份运行时副本。销毁时只还原仍由它持有的槽位。原 FBX、材质、颜色图和法线图保持不变。
 - 四张 `Resources/CampusFinish_Road*.png` 是 512² 线性数据图。按原道路颜色与法线的颗粒、接缝和坡度生成，红通道为 0，Alpha 是绝对光滑度。高档使用项目已有的 Lit 变体 `_NORMALMAP` + `_METALLICSPECGLOSSMAP`。若重新生成道路纹理，应同步核对四张遮罩的 UV 对齐。256² 的 `CampusWindowLight.png` 利用现有单窗 UV 表现顶灯、暗窗框和室内漫射，五类玻璃分档点亮。它不改变白天玻璃的底图。
 - `PC_RPAsset` 引用的 `SampleSceneProfile` 使用 HQ Bloom 合成。项目会裁剪未用的后处理变体，默认 Profile 中低质量 Bloom 的强度为 0。两档都继承 HQ 合成，均衡档降低模糊开销。
+
+## 室外与室内分流
+
+- `CampusAirLight.cs` 在高档且主相机位于室外时按时段加入两个 RenderGraph Pass。天空之后在观察射线上取 10 个主光阴影样点，表现树荫与建筑遮光。透明物之前读取 URP 不透明色和深度，使用 16 步屏幕空间射线和 3 次交点细化表现湿铺装。限距 39 m，地面高度筛选为 14–96 mm，仅对近水平面生效。屏幕边缘、遮挡和无交点处退回雾色近似。湿斑随世界坐标固定，不代表动态下雨、光追或完整材质分类。
+- `CampusLiving.shader` 分别由奶蛙皮肤和校园植被材质引用，强化角色轮廓光、眼部高光和树叶背光。`CampusSky.shader` 处理暖色云层、月光与星点。`CampusStreetlights` 按玩家位置复用附近灯源，双子楼檐下也使用这个灯池。
+- `CampusLighting.SetInterior` 随进出切换。`CampusInterior.WindowBank` 从相机所在楼层选择有窗的投影位置。窗框遮罩在运行时生成，夜间或无窗楼层停用。`CampusDaylight.png` 是由本项目树冠画面制成的低频磨砂透光贴图，不是窗外实时视图。
+- [实机截图与验证方法](../../../../../../Previews/Cinema/README.md)。
 
 ## 励人湖
 

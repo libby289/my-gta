@@ -27,7 +27,28 @@ namespace FeicuiCampus
         private Transform hips, chest, head, leftArm, leftElbow, leftHand, rightArm, rightElbow, rightHand;
         private Transform leftLeg, leftKnee, leftFoot, rightLeg, rightKnee, rightFoot;
         private Motion motion, clipMotion;
-        private float blend, clock, phase, clipSpeed, gazeYaw, land;
+        private float blend, clock, phase, gazeYaw;
+        private float leftPhase;
+        private Pose leftAnkle, rightAnkle;
+        private Gait gait;
+        private int lastGaitFrame;
+
+        // Distances for the pose layer are in body heights, relative to the actor, never the map.
+        private struct Plant
+        {
+            internal bool planted;
+            internal Vector3 point, correction;
+            internal float yaw;
+        }
+
+        private struct Gait
+        {
+            internal Vector3 direction;
+            internal float pace, pivot, speed, run, lean, bank;
+            internal float airTime, air, rise, fall, impact, impactTime;
+            internal Plant left, right;
+        }
+
         private int seed;
         private bool initialized, hidden;
         private SkinnedMeshRenderer[] skins;
@@ -125,10 +146,17 @@ namespace FeicuiCampus
                 (leftLeg, rightLeg) = (rightLeg, leftLeg);
                 (leftKnee, rightKnee) = (rightKnee, leftKnee);
                 (leftFoot, rightFoot) = (rightFoot, leftFoot);
+                leftPhase = .5f; // Blender's R foot is half a Walk cycle behind L.
             }
-            for (int i = 0; i < 2; i++) times[i] = durations[i] * phase;
+            // The graph has just evaluated Idle. Preserve the imported ankle axes and toe-out.
+            leftAnkle = RestAnkle(leftFoot);
+            rightAnkle = RestAnkle(rightFoot);
+            times[0] = durations[0] * phase;
             Sample(Motion.Idle, .01f);
         }
+
+        private Pose RestAnkle(Transform foot) => new Pose(transform.InverseTransformPoint(foot.position) / height,
+            Quaternion.Inverse(transform.rotation) * foot.rotation);
 
         private Transform Find(params string[] names)
         {
@@ -170,7 +198,8 @@ namespace FeicuiCampus
             AnimationPlayableOutput.Create(graph, "Milk Frog Animator", animator).SetSourcePlayable(mixer);
             graph.Play();
             graph.Evaluate(0f);
-            blend = .2f;
+            weights[0] = 1f;
+            blend = 1f;
         }
 
 
@@ -184,7 +213,7 @@ namespace FeicuiCampus
 
         // The clip mixer writes the entire rest-relative pose before procedural layers.
         // Never assign raw local Euler angles to a bone imported with its own bind axes.
-        private void Sample(Motion desired, float dt, float speed = 1f)
+        private void Sample(Motion desired, float dt)
         {
             motion = desired;
             Motion next = desired == Motion.Wave || desired == Motion.Laugh || desired == Motion.Walk
@@ -197,16 +226,19 @@ namespace FeicuiCampus
                 blend = 0f;
             }
             clock += dt;
-            blend = Mathf.MoveTowards(blend, 1f, dt * 6.4f);
-            clipSpeed = Mathf.MoveTowards(clipSpeed, speed, dt * 9f);
+            float fade = desired == Motion.Walk ? .13f : desired == Motion.Jump ? .09f :
+                desired == Motion.Idle && weights[(int)Motion.Walk] > 0f ? .22f : .156f;
+            blend = Mathf.MoveTowards(blend, 1f, dt / fade);
             float mix = Mathf.SmoothStep(0f, 1f, blend);
             for (int i = 0; i < ClipCount; i++)
             {
                 float weight = Mathf.Lerp(weights[i], i == (int)clipMotion ? 1f : 0f, mix);
                 mixer.SetInputWeight(i, weight);
                 if (weight <= .00001f) continue;
-                times[i] += dt * (i == 1 ? clipSpeed : 1f);
-                times[i] = i < 2 ? Mathf.Repeat(times[i], durations[i]) : Mathf.Min(times[i], durations[i]);
+                // A fading Walk must not keep ticking when the controller is blocked or airborne.
+                if (i == (int)Motion.Walk) times[i] = phase * durations[i];
+                else if (i == (int)Motion.Idle) times[i] = Mathf.Repeat(times[i] + dt, durations[i]);
+                else times[i] = Mathf.Min(times[i] + dt, durations[i]);
                 clips[i].SetTime(times[i]);
             }
             graph.Evaluate(0f);
@@ -241,12 +273,19 @@ namespace FeicuiCampus
             Reach(side < 0 ? leftArm : rightArm, side < 0 ? leftElbow : rightElbow, side < 0 ? leftHand : rightHand,
                 goal, new Vector3(side * .8f, -1f, -.3f));
 
-        private void FootTo(int side, Vector3 goal)
+        private void FootTo(int side, Vector3 goal, float influence = 1f)
         {
             Transform foot = side < 0 ? leftFoot : rightFoot;
             Quaternion level = foot.rotation;
-            Reach(side < 0 ? leftLeg : rightLeg, side < 0 ? leftKnee : rightKnee, foot, goal,
-                new Vector3(side * .48f, .16f, 1f));
+            Transform leg = side < 0 ? leftLeg : rightLeg;
+            Transform knee = side < 0 ? leftKnee : rightKnee;
+            Vector3 pole = new Vector3(side * .48f, .16f, 1f);
+            if (influence < 1f)
+            {
+                Vector3 bend = Vector3.ProjectOnPlane(knee.position - leg.position, foot.position - leg.position);
+                pole = Vector3.Lerp(transform.InverseTransformDirection(bend.normalized), pole, influence);
+            }
+            Reach(leg, knee, foot, goal, pole);
             foot.rotation = level;
         }
 
@@ -261,30 +300,160 @@ namespace FeicuiCampus
                 new Vector3(side * .10f, .69f, .41f) * height), amount));
         }
 
-        internal void PlayerPose(float dt, float speed, bool grounded, float verticalSpeed, float impact, float turning,
-            float lookAngle, Motion gesture, CampusCombatController combat, CampusCombatHealth health)
+        private static float Ease(float low, float high, float value) =>
+            Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(low, high, value));
+
+        private const float WalkContact = .62f; // build_milk_frog.py: +/- .126 during stance
+        private const float HalfStep = .126f;
+        private const float WalkStride = 2f * HalfStep / WalkContact;
+
+        private float JumpEnvelope(float dt, bool grounded, float verticalSpeed, float impact)
         {
-            if (!initialized) return;
-            if (React(dt, health, 0f)) return;
-            bool running = speed > 4.2f;
-            Motion movement = !grounded ? Motion.Jump : speed > .15f ? Motion.Walk : gesture;
-            Sample(movement, dt, Mathf.Clamp(.68f + speed * .47f, .86f, 3.25f));
-            land = Mathf.MoveTowards(Mathf.Max(land, Mathf.InverseLerp(4.5f, 12f, impact)), 0f, dt * 5f);
-            hips.position -= transform.up * (land * .09f);
-            float bank = Mathf.Clamp(-turning * .009f, -6f, 6f);
-            Twist(chest, (running ? 10f : 0f) + land * 14f, 0f, bank);
-            Twist(head, running ? -7f : 0f, Mathf.Clamp(lookAngle * .4f, -31f, 31f), -bank * .5f);
             if (!grounded)
             {
-                float rising = Mathf.Clamp(verticalSpeed * .12f, -1, 1);
-                foreach (int side in Sides)
-                {
-                    Arm(side, new Vector3(side * .42f, .68f + .14f * rising, .075f));
-                    FootTo(side, transform.TransformPoint(new Vector3(side * .14f, .16f + side * rising * .034f, -.047f) * height));
-                }
+                gait.airTime += dt;
+                gait.rise = Ease(.3f, 5.7f, verticalSpeed);
+                gait.fall = Ease(.3f, 5.4f, -verticalSpeed);
+                gait.impact = 0f;
             }
+            else
+            {
+                if (gait.airTime > .055f && impact > 4.2f)
+                {
+                    gait.impact = Mathf.InverseLerp(4.2f, 8.2f, impact);
+                    gait.impactTime = 0f;
+                }
+                gait.airTime = 0f;
+            }
+            // A positive launch responds immediately; ignore a lost ground flag on a shallow step.
+            bool jumping = !grounded && (verticalSpeed > 0f || gait.airTime > .055f || gait.air > 0f);
+            gait.air = Mathf.MoveTowards(gait.air, jumping ? 1f : 0f, dt / (jumping ? .09f : .075f));
+            if (gait.impact <= 0f) return 0f;
+            gait.impactTime += dt;
+            if (gait.impactTime >= .26f) gait.impact = 0f;
+            return gait.impact * Ease(0f, .065f, gait.impactTime) * (1f - Ease(.065f, .26f, gait.impactTime));
+        }
+
+        // All three callers supply post-collision velocity in the actor's current facing frame.
+        private Motion TravelPose(Motion rest, float dt, Vector3 velocity, float turning, bool jog = false,
+            bool grounded = true, float verticalSpeed = 0f, float impact = 0f)
+        {
+            // Riding, swimming, hit reactions and physics proxies bypass this layer entirely.
+            if (Time.frameCount - lastGaitFrame > 1) gait = default;
+            lastGaitFrame = Time.frameCount;
+            float compression = JumpEnvelope(dt, grounded, verticalSpeed, impact);
+            float air = Mathf.SmoothStep(0f, 1f, gait.air);
+            float speed = velocity.magnitude;
+            float pivot = Mathf.Clamp(turning, -540f, 540f) * Mathf.Deg2Rad * .142f * Ease(40f, 110f, Mathf.Abs(turning));
+            if (rest != Motion.Idle && rest != Motion.Walk) pivot = 0f;
+            float pace = Mathf.Max(speed / height, Mathf.Abs(pivot));
+            bool moving = pace > (clipMotion == Motion.Walk ? .045f : .085f);
+            Motion act = !grounded && air > 0f ? Motion.Jump : moving ? Motion.Walk :
+                rest == Motion.Walk ? Motion.Idle : rest;
+
+            // Increase travel per cycle as the gait opens up. Never integrate the requested speed.
+            if (grounded && moving)
+            {
+                float follow = clipMotion != Motion.Walk && mixer.GetInputWeight((int)Motion.Walk) < .01f
+                    ? 1f : 1f - Mathf.Exp(-22f * dt);
+                gait.direction = Vector3.Lerp(gait.direction, velocity / (height * pace), follow);
+                gait.pivot = Mathf.Lerp(gait.pivot, pivot / pace, follow);
+                // Filter stride length, not the distance travelled. A hard brake must not
+                // instantly widen the contact window around a foot that is still in flight.
+                gait.pace = Mathf.Lerp(gait.pace, pace, follow);
+            }
+            float stride = WalkStride + .36f * Mathf.Max(0f, gait.pace - .34f);
+            if (grounded && moving) phase = Mathf.Repeat(phase + dt * pace / stride, 1f);
+            float run = jog ? .7f * Ease(.8f, 1.55f, speed / height) : Ease(2f, 3.55f, speed / height);
+            gait.run = Mathf.Lerp(gait.run, run, 1f - Mathf.Exp(-12f * dt));
+            float load = grounded ? Mathf.Clamp((speed - gait.speed) / (dt * 18f), -1f, 1f) : 0f;
+            gait.speed = speed;
+            gait.lean = Mathf.Lerp(gait.lean, load, 1f - Mathf.Exp(-13f * dt));
+            gait.bank = Mathf.Lerp(gait.bank, Mathf.Clamp(turning / 410f, -1f, 1f), 1f - Mathf.Exp(-12f * dt));
+
+            Sample(act, dt);
+            float walk = mixer.GetInputWeight((int)Motion.Walk);
+            float drive = 9f * gait.run * walk + 7f * gait.lean;
+            float pitch = drive * gait.direction.z + compression * 15f + air * (7f - 6f * gait.rise - 4f * gait.fall);
+            float roll = -(2f + 3.5f * walk) * gait.bank - drive * gait.direction.x * .65f;
+            Twist(chest, pitch, 5f * gait.bank, roll);
+            Twist(head, -.68f * pitch, 3f * gait.bank, -.58f * roll);
+            if (walk + air + compression <= .0001f) return act;
+
+            float beat = Mathf.Sin((phase - .5f * WalkContact) * 2f * Mathf.PI);
+            float bob = walk * (-.01f + (.011f + .029f * gait.run) * beat * beat);
+            Vector3 hipOffset = transform.up * (height * (bob + air * .013f * gait.rise - compression * .066f));
+            hips.position += hipOffset;
+            Vector3 step = velocity * (dt / height);
+            float yaw = turning * dt;
+            PoseSide(-1, leftAnkle, ref gait.left, phase + leftPhase, stride, step, yaw, walk, air, compression, hipOffset);
+            PoseSide(1, rightAnkle, ref gait.right, phase + leftPhase + .5f, stride, step, yaw, walk, air, compression, hipOffset);
+            return act;
+        }
+
+        private void PoseSide(int side, Pose ankle, ref Plant plant, float cycle, float stride, Vector3 step,
+            float yaw, float walk, float air, float compression, Vector3 hipOffset)
+        {
+            // Centre each support interval on the loaded hip of the baked Walk. Shorten support,
+            // not the leg, at high cadence; the recovery arc fills the rest of the stride.
+            float p = Mathf.Repeat(cycle + .5f - .5f * WalkContact, 1f) - .5f;
+            Vector3 track = gait.direction - Vector3.forward * (side * gait.pivot);
+            float reach = (HalfStep - .04f * Mathf.Abs(track.x)) / Mathf.Max(1f, track.magnitude);
+            float halfContact = reach / stride;
+            float swing = Mathf.InverseLerp(halfContact, .5f, Mathf.Abs(p));
+            float arc = Mathf.Sin(swing * Mathf.PI * .5f);
+            float along = swing > 0f ? -Mathf.Sign(p) * reach * Mathf.Cos(swing * Mathf.PI * .5f) : -p * stride;
+            Vector3 target = ankle.position + track * along;
+            bool planted = swing <= 0f && walk > .5f && air <= 0f;
+            if (planted && plant.planted)
+            {
+                // Undo this frame's translation and rotation in local space; never cache a world
+                // foot position across a change of parent, a doorway, or a physics reaction.
+                Vector3 held = Quaternion.Euler(0f, -yaw, 0f) * plant.point - step;
+                plant.correction = Vector3.ClampMagnitude(held - target, .045f);
+                plant.yaw = Mathf.Clamp(plant.yaw - yaw, -22f, 22f);
+            }
+            else if (planted || swing >= .7f || air > 0f || walk <= .5f)
+            {
+                plant.correction = Vector3.zero;
+                plant.yaw = 0f;
+            }
+            // Release by swing phase, not by multiplying the correction once per render frame.
+            float hold = (1f - Ease(0f, .7f, swing)) * Ease(.5f, .85f, walk) * (1f - air);
+            plant.planted = planted;
+            plant.point = target + plant.correction * hold;
+            target = plant.point + Vector3.up * (arc * arc * (.068f + .058f * gait.run));
+            float toe = Mathf.Sign(p) * Mathf.Sin(swing * Mathf.PI) * (10f + 13f * gait.run) * track.z;
+
+            // Push off, tuck through the apex, then extend before impact. No change to the capsule.
+            float tuck = 1f - gait.rise - gait.fall;
+            Vector3 jump = ankle.position + new Vector3(side * .014f * tuck,
+                .043f * gait.rise + (.109f + side * .019f) * tuck, -.055f * gait.rise + side * .052f * tuck);
+            Transform foot = side < 0 ? leftFoot : rightFoot;
+            Vector3 goal = Vector3.Lerp(foot.position - hipOffset, transform.TransformPoint(target * height), walk);
+            goal = Vector3.Lerp(goal, transform.TransformPoint(jump * height), air);
+            float influence = Mathf.Clamp01(walk + air + compression * 2f);
+            FootTo(side, goal, influence);
+            float tip = Mathf.Lerp(toe * walk, 19f * gait.rise + 9f * tuck - 4f * gait.fall, air);
+            Quaternion level = transform.rotation * Quaternion.Euler(tip, plant.yaw * hold, 0f) * ankle.rotation;
+            foot.rotation = Quaternion.Slerp(foot.rotation, level, influence);
+
+            float counter = -Mathf.Sin(2f * Mathf.PI * p) * gait.direction.z;
+            Twist(side < 0 ? leftArm : rightArm,
+                walk * (23f * gait.run + (6f + 25f * gait.run) * counter), 0f,
+                side * (air * (54f + 24f * gait.rise + 10f * tuck) + 9f * compression));
+            Twist(side < 0 ? leftElbow : rightElbow, -51f * gait.run * walk - 12f * air);
+        }
+
+        internal void PlayerPose(float dt, Vector3 velocity, bool grounded, float verticalSpeed, float impact, float turning,
+            float lookAngle, Motion gesture, CampusCombatController combat, CampusCombatHealth health)
+        {
+            if (!initialized || dt <= 0f || React(dt, health, 0f)) return;
+            Motion movement = TravelPose(gesture, dt, velocity, turning, false, grounded, verticalSpeed, impact);
+            gazeYaw = Mathf.Lerp(gazeYaw, Mathf.Clamp(lookAngle * .4f, -31f, 31f), 1f - Mathf.Exp(-14f * dt));
+            Twist(head, 0f, gazeYaw);
             if (movement == Motion.Dance) Dance();
-            if (gesture != Motion.Idle && grounded && speed <= .15f) return;
+            if (gesture != Motion.Idle && movement == gesture) return;
             if (combat.Slot == 0)
             {
                 if (combat.IsAiming || combat.IsFiring)
@@ -358,10 +527,10 @@ namespace FeicuiCampus
             }
         }
 
-        internal void NpcPose(float dt, float speed, CampusNpc.Activity activity, Vector3 gaze)
+        internal void NpcPose(float dt, Vector3 velocity, float turning, CampusNpc.Activity activity, Vector3 gaze)
         {
-            if (!initialized) return;
-            Motion act = speed > .13f ? Motion.Walk : activity switch
+            if (!initialized || dt <= 0f) return;
+            Motion rest = activity switch
             {
                 CampusNpc.Activity.Phone => Motion.Phone,
                 CampusNpc.Activity.Read or CampusNpc.Activity.CheckList => Motion.Read,
@@ -371,7 +540,7 @@ namespace FeicuiCampus
                 CampusNpc.Activity.Yield => Motion.Wave,
                 _ => Motion.Idle
             };
-            Sample(act, dt, Mathf.Clamp(speed * 1.27f, .68f, 2.9f));
+            Motion act = TravelPose(rest, dt, velocity, turning, activity == CampusNpc.Activity.Jog);
             float look = gaze.sqrMagnitude > .001f ? Vector3.Dot(gaze.normalized, transform.right) : 0f;
             gazeYaw = Mathf.Lerp(gazeYaw, look * 33f, 1f - Mathf.Exp(-dt * 8f));
             float bob = Mathf.Sin(clock * 3.1f);
@@ -392,11 +561,11 @@ namespace FeicuiCampus
             {
                 Twist(head, act == Motion.Talk ? 5f * Mathf.Sin(clock * 5f) : 0, gazeYaw);
                 if (act == Motion.Talk) Arm(1, new(.276f, .647f + .06f * bob, .215f));
-                if (activity == CampusNpc.Activity.Jog) Twist(chest, 7f);
             }
         }
 
-        internal void MascotPose(Motion act, float dt, float speed) => Sample(act, dt, speed);
+        internal void MascotPose(Motion act, float dt, Vector3 velocity, float turning) =>
+            TravelPose(act, dt, velocity, turning);
 
         internal void SwimPose(float beat, float moving)
         {

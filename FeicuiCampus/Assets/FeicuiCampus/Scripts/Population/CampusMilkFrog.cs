@@ -24,6 +24,7 @@ namespace FeicuiCampus
         private float _idleDuration = 3.1f;
 
         internal bool IsPerforming => _motion == Motion.Laugh;
+        internal bool TryBlast(Vector3 contact, Vector3 heading, float force) => _impact != null && _impact.BeginBlast(contact, heading, force);
 
         internal static CampusMilkFrog Create(Transform parent, CampusPlayer player)
         {
@@ -76,7 +77,8 @@ namespace FeicuiCampus
             if (near && !_playerNear && _motion != Motion.Laugh) Play(Motion.Wave);
             _playerNear = near;
 
-            float walkRate = 0f;
+            Vector3 before = transform.position;
+            float yawBefore = transform.eulerAngles.y;
             if (_motion is Motion.Wave or Motion.Laugh)
             {
                 if (near) Face(_player.transform.position, 240f * delta);
@@ -98,7 +100,7 @@ namespace FeicuiCampus
                 float angle = Face(target, 270f * delta);
                 if (angle < 46f)
                 {
-                    walkRate = Mathf.Clamp01(_motionTime / BlendSeconds) * Mathf.InverseLerp(46f, 12f, angle);
+                    float walkRate = Mathf.Clamp01(_motionTime / BlendSeconds) * Mathf.InverseLerp(46f, 12f, angle);
                     transform.position = Vector3.MoveTowards(transform.position, target, WalkSpeed * walkRate * delta);
                 }
                 if ((target - transform.position).sqrMagnitude < .0004f)
@@ -108,7 +110,10 @@ namespace FeicuiCampus
                     Play(Motion.Idle);
                 }
             }
-            _frog.MascotPose(_motion, delta, walkRate);
+            Vector3 step = transform.position - before;
+            step.y = 0f;
+            _frog.MascotPose(_motion, delta, transform.InverseTransformDirection(step) / delta,
+                Mathf.DeltaAngle(yawBefore, transform.eulerAngles.y) / delta);
         }
 
         private float Face(Vector3 point, float turn)

@@ -10,6 +10,7 @@ Shader "FeicuiCampus/CampusSky"
         _Exposure ("Cloud exposure", Float) = 1
         _Halo ("Scattered light", Float) = .5
         _Disc ("Disc intensity", Float) = 6
+        _Night ("Night sky", Float) = 0
     }
 
     SubShader
@@ -28,7 +29,7 @@ Shader "FeicuiCampus/CampusSky"
             SAMPLER(sampler_Clouds);
             CBUFFER_START(UnityPerMaterial)
                 float4 _CloudTint, _Horizon, _LightTint, _LightDirection;
-                float _Exposure, _Halo, _Disc;
+                float _Exposure, _Halo, _Disc, _Night;
             CBUFFER_END
 
             struct Varyings
@@ -44,6 +45,20 @@ Shader "FeicuiCampus/CampusSky"
                 o.positionCS.z = UNITY_RAW_FAR_CLIP_VALUE * o.positionCS.w;
                 o.direction = positionOS;
                 return o;
+            }
+
+            // Zenith-centred projection avoids a star seam at the panorama wrap.
+            float Stars(float3 dir)
+            {
+                float2 p = 155.0 * dir.xz / (1.0 + max(0, dir.y));
+                float3 h = frac(floor(p).xyx * float3(.1031, .1030, .0973));
+                h += dot(h, h.yzx + 33.33);
+                float3 r = frac((h.xxy + h.yzz) * h.zyx);
+                float2 delta = frac(p) - .18 - .64 * r.xy;
+                float width = max(.034, length(fwidth(p)) * .39);
+                float lobe = exp2(-dot(delta, delta) / (width * width));
+                return lobe * saturate(.058 / width) * smoothstep(.965, 1, r.z)
+                    * smoothstep(.10, .42, dir.y);
             }
 
             half4 Frag(Varyings i) : SV_Target
@@ -64,13 +79,22 @@ Shader "FeicuiCampus/CampusSky"
                 float haze = exp2(-12.0 * abs(dir.y));
                 float3 sky = lerp(clouds, _Horizon.rgb, haze);
                 float radius = length(dir - _LightDirection.xyz);
+                float cloudCover = smoothstep(.17, .86, raw.r);
+                if (_Night > .5)
+                {
+                    // Moonlit silver edges; city haze and opaque cloud suppress the stars.
+                    sky += float3(.58, .72, .98) * (1 - cloudCover) * Stars(dir) * .46;
+                    sky += _LightTint.rgb * cloudCover * exp2(-5.6 * radius) * .048;
+                }
                 float edge = max(fwidth(radius) * .6, .0005);
                 float disc = 1.0 - smoothstep(.0047 - edge, .0047 + edge, radius);
                 float aureole = exp2(-6.0 * radius) + .6 * exp2(-36.0 * radius);
                 // A low sun lights a wider band of haze along the horizon.
                 float lowSun = saturate(1.0 - 2.2 * _LightDirection.y);
+                float amber = lowSun * exp2(-1.9 * radius - 5.5 * abs(dir.y - .165));
+                sky += _LightTint.rgb * amber * (.12 + .55 * cloudCover) * (1.0 - haze);
                 aureole += lowSun * exp2(-2.7 * radius - 9.0 * abs(dir.y - .076));
-                sky += _LightTint.rgb * (_Halo * aureole + _Disc * disc);
+                sky += _LightTint.rgb * (_Halo * aureole + _Disc * disc * (1.0 - .68 * cloudCover));
                 return half4(sky, 1);
             }
             ENDHLSL

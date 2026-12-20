@@ -7,6 +7,7 @@ namespace FeicuiCampus
 {
     // CampusLighting supplies the actual game camera and key light. No scene search,
     // persistent bootstrap, or writes to the active URP asset or its renderer features.
+    [DefaultExecutionOrder(320)]
     [DisallowMultipleComponent]
     internal sealed class CampusRuntimeVisualQuality : MonoBehaviour
     {
@@ -22,6 +23,11 @@ namespace FeicuiCampus
         private ColorAdjustments _grade;
         private Bloom _bloom;
         private int _period;
+        private Material _air;
+        private CampusAirLight _airPass, _rainPass;
+        private readonly Light[] _windowLights = new Light[2];
+        private Texture2D _mullions;
+        internal CampusInterior Room { get; set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetSession()
@@ -70,8 +76,77 @@ namespace FeicuiCampus
             vignette.intensity.Override(.085f);
             vignette.smoothness.Override(.33f);
 
+            var scatter = Resources.Load<Shader>("CampusAirLight");
+            if (scatter && scatter.isSupported)
+            {
+                _air = CoreUtils.CreateEngineMaterial(scatter);
+                _airPass = new CampusAirLight(_air);
+                _rainPass = new CampusAirLight(_air, pavement: true);
+                RenderPipelineManager.beginCameraRendering += BeforeCamera;
+            }
             _active = this;
             ApplyQuality();
+        }
+
+        private void BeforeCamera(ScriptableRenderContext context, Camera camera)
+        {
+            if (camera != _view || !High || Room != null || !isActiveAndEnabled) return;
+            if (_period != 2) _data.scriptableRenderer.EnqueuePass(_airPass);
+            if (_period != 0) _data.scriptableRenderer.EnqueuePass(_rainPass);
+        }
+
+        // Reuse two sun projections across every building. Nothing is allocated per floor or frame.
+        private void LateUpdate()
+        {
+            Vector3? bank = High && _period != 2 && Room != null ? Room.WindowBank(_view.transform.position) : null;
+            for (int i = 0; i < _windowLights.Length; ++i)
+            {
+                Light light = _windowLights[i];
+                if (!bank.HasValue)
+                {
+                    if (light && light.enabled) light.enabled = false;
+                    continue;
+                }
+                if (!light)
+                {
+                    if (!_mullions) _mullions = WindowCookie();
+                    light = _windowLights[i] = CampusGeometry.Child(transform, "Window daylight").AddComponent<Light>();
+                    light.type = LightType.Spot;
+                    light.range = 13.25f;
+                    light.innerSpotAngle = 35f;
+                    light.spotAngle = 44f;
+                    light.cookie = _mullions;
+                    light.shadows = LightShadows.Soft;
+                    light.shadowStrength = .8f;
+                    light.shadowNormalBias = .27f;
+                }
+                light.enabled = true;
+                var direction = new Vector3(1f, _period == 0 ? -.49f : -.32f, .15f);
+                light.transform.SetPositionAndRotation(bank.Value + Room.Root.forward * (i == 0 ? -2.94f : 2.94f),
+                    Room.Root.rotation * Quaternion.LookRotation(direction));
+                light.color = RenderSettings.sun.color;
+                light.intensity = _period == 0 ? 105f : 71f;
+            }
+        }
+
+        private static Texture2D WindowCookie()
+        {
+            const int size = 128;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false, true)
+                { name = "Daylight · soft window cross", wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color32[size * size];
+            float Pane(float t, float extent) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.008f, .065f, t)) *
+                Mathf.SmoothStep(1, 0, Mathf.InverseLerp(extent - .12f, extent, t));
+            for (int y = 0; y < size; ++y)
+            for (int x = 0; x < size; ++x)
+            {
+                float u = Mathf.Abs((x + .5f) * 2f / size - 1f), v = Mathf.Abs((y + .5f) * 2f / size - 1f);
+                byte mask = (byte)(255 * Pane(u, .74f) * Pane(v, .58f));
+                pixels[y * size + x] = new Color32(mask, mask, mask, 255);
+            }
+            tex.SetPixels32(pixels);
+            tex.Apply(false, true);
+            return tex;
         }
 
         private void Start()
@@ -96,11 +171,11 @@ namespace FeicuiCampus
                 ref var taa = ref _data.taaSettings;
                 taa.quality = TemporalAAQuality.VeryHigh;
                 // URP 17.6 exposes history weight, i.e. 1 - current frame influence.
-                taa.baseBlendFactor = .84f;
+                taa.baseBlendFactor = .79f;
                 taa.jitterScale = .9f;
-                taa.varianceClampScale = .88f;
+                taa.varianceClampScale = .82f;
                 taa.mipBias = -.18f;
-                taa.contrastAdaptiveSharpening = .19f;
+                taa.contrastAdaptiveSharpening = .23f;
             }
             else
             {
@@ -121,11 +196,11 @@ namespace FeicuiCampus
         {
             _period = period;
             bool night = period == 2, dusk = period == 1;
-            _grade.postExposure.Override(night ? .24f : dusk ? .09f : .06f);
-            _grade.contrast.Override(night ? -2f : dusk ? 3f : 5f);
-            _grade.saturation.Override(night ? -5f : dusk ? 1f : -2f);
-            _bloom.threshold.Override(night ? .94f : dusk ? 1.04f : 1.22f);
-            _bloom.intensity.Override(night ? .32f : dusk ? .23f : .12f);
+            _grade.postExposure.Override(night ? .38f : dusk ? .16f : .10f);
+            _grade.contrast.Override(night ? -3f : dusk ? 4f : 5f);
+            _grade.saturation.Override(night ? -3f : dusk ? 3f : -4f);
+            _bloom.threshold.Override(night ? .91f : dusk ? 1.01f : 1.16f);
+            _bloom.intensity.Override(night ? .35f : dusk ? .27f : .16f);
             _finishes?.SetPeriod(period);
             ResetHistory();
         }
@@ -139,6 +214,9 @@ namespace FeicuiCampus
 
         private void OnDestroy()
         {
+            RenderPipelineManager.beginCameraRendering -= BeforeCamera;
+            if (_air) CoreUtils.Destroy(_air);
+            if (_mullions) Destroy(_mullions);
             if (_active == this) _active = null;
             _finishes?.Release();
             if (_sky)
