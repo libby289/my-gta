@@ -4,3 +4,11 @@
 *.png binary
 *.jpg binary
 *.hdr binary
+
+# Keep Unity's serialized text in LF on every platform.
+FeicuiCampus/**/*.asset text=auto eol=lf
+FeicuiCampus/**/*.mat text=auto eol=lf
+FeicuiCampus/**/*.meta text=auto eol=lf
+FeicuiCampus/**/*.prefab text=auto eol=lf
+FeicuiCampus/**/*.unity text=auto eol=lf
+FeicuiCampus/ProjectSettings/ProjectVersion.txt text eol=lf
