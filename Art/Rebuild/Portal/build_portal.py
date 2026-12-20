@@ -256,26 +256,86 @@ class Model:
         self.layer.objects.link(obj)
         return obj
 
-    def export(self):
+    def export(self, split=False):
+        part_objects = {}
         for part in self.parts:
-            self.object(part,[part]).location.y = self.offset
+            part_objects[part] = self.object(part,[part])
+            part_objects[part].location.y = self.offset
         obj = self.object(self.name,self.parts)
         data = obj.data
         data.calc_loop_triangles()
         self.layer['Triangle count'] = len(data.loop_triangles)
         print(self.name,len(data.loop_triangles),'triangles',len(data.materials),'surfaces')
-        bpy.ops.object.select_all(action='DESELECT')
-        obj.select_set(True)
-        bpy.context.view_layer.objects.active = obj
         path = OUT/(self.name+'.fbx')
-        bpy.ops.export_scene.fbx(filepath=str(path), use_selection=True, object_types={'MESH'},
-            apply_scale_options='FBX_SCALE_UNITS', bake_space_transform=True, axis_forward='-Z',axis_up='Y',
-            bake_anim=False, path_mode='STRIP', mesh_smooth_type='OFF', use_triangles=True)
+        if split:
+            # The gate is one photogrammetry-style asset, but its playable parts must not
+            # share one damage owner. Group the authored parts into four spatial objects:
+            # the inscription wall, the two porter lodges with their canopies, and the
+            # static forecourt paving / railings. The side names on the canopy are split
+            # by which side of the wall their faces sit on.
+            def region_of(label):
+                if label in ('Lettering • 北门', 'Lettering • NORTH GATE'): return 'split'
+                if label.startswith('E • '): return 'LodgeE'
+                if label.startswith('W • '): return 'LodgeW'
+                if label.startswith(('01 • ','02 • ','03 • ','Lettering • 合肥工业大学',
+                                     'Lettering • HEFEI','Lettering • 厚德')): return 'NameWall'
+                if label.startswith(('04 • ','05 • ','06 • ','07 • ','08 • ')): return 'Forecourt'
+                raise ValueError('Unclassified gate part: '+label)
+            buckets = defaultdict(list)
+            for label, original in part_objects.items():
+                region = region_of(label)
+                signs = ((-1,'LodgeE'),(1,'LodgeW')) if region == 'split' else ((0,region),)
+                for sign, target in signs:
+                    cp = original.copy()
+                    cp.data = original.data.copy()
+                    self.layer.objects.link(cp)
+                    if sign:
+                        bm = bmesh.new()
+                        bm.from_mesh(cp.data)
+                        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().x*sign < 0],
+                                         context='FACES')
+                        bm.to_mesh(cp.data)
+                        bm.free()
+                        if not len(cp.data.polygons):
+                            bpy.data.objects.remove(cp, do_unlink=True)
+                            continue
+                    buckets[target].append(cp)
+            region_objects = []
+            for region in ('NameWall','LodgeE','LodgeW','Forecourt'):
+                copies = buckets[region]
+                bpy.ops.object.select_all(action='DESELECT')
+                for cp in copies: cp.select_set(True)
+                bpy.context.view_layer.objects.active = copies[0]
+                bpy.ops.object.join()
+                joined = bpy.context.view_layer.objects.active
+                joined.name = region
+                joined.data.name = region
+                region_objects.append(joined)
+            bpy.ops.object.select_all(action='DESELECT')
+            for cp in region_objects: cp.select_set(True)
+            bpy.context.view_layer.objects.active = region_objects[0]
+            bpy.ops.export_scene.fbx(filepath=str(path), use_selection=True, object_types={'MESH'},
+                apply_scale_options='FBX_SCALE_UNITS', bake_space_transform=True, axis_forward='-Z',axis_up='Y',
+                bake_anim=False, path_mode='STRIP', mesh_smooth_type='OFF', use_triangles=True)
+        else:
+            bpy.ops.object.select_all(action='DESELECT')
+            obj.select_set(True)
+            bpy.context.view_layer.objects.active = obj
+            bpy.ops.export_scene.fbx(filepath=str(path), use_selection=True, object_types={'MESH'},
+                apply_scale_options='FBX_SCALE_UNITS', bake_space_transform=True, axis_forward='-Z',axis_up='Y',
+                bake_anim=False, path_mode='STRIP', mesh_smooth_type='OFF', use_triangles=True)
         mappings = ''.join('  - first:\n      type: UnityEngine:Material\n      assembly: UnityEngine.CoreModule\n      name: '+mat.name+
                            '\n    second: {fileID: 2100000, guid: '+guid(mat.name+'.mat')+', type: 2}\n' for mat in data.materials)
         template = (OUT.parent/'Site/NorthGateway.fbx.meta').read_text('utf8').split('ModelImporter:',1)[1]
         template = template.replace('  externalObjects: {}','  externalObjects:\n'+mappings.rstrip()).replace('animationType: 2','animationType: 0')
         meta(path,'ModelImporter:'+template)
+        keep = set(part_objects.values()) | {obj}
+        for extra in list(self.layer.objects):
+            if extra not in keep:
+                extra_mesh = extra.data
+                bpy.data.objects.remove(extra, do_unlink=True)
+                if extra_mesh is not None and extra_mesh.users == 0:
+                    bpy.data.meshes.remove(extra_mesh)
         bpy.data.objects.remove(obj,do_unlink=True)
         bpy.data.meshes.remove(data)
 
@@ -570,7 +630,7 @@ sculpture()
 # Keep its real centreline and reduce the original 7.23 m study as one assembly.
 for vertices,_,_ in epoch.parts.values():
     vertices[:] = [tuple(.38*c for c in v) for v in vertices]
-port.export()
+port.export(split=True)
 epoch.export()
 
 

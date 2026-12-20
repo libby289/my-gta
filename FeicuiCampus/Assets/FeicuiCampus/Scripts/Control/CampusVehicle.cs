@@ -45,6 +45,7 @@ namespace FeicuiCampus
         private Pose stepStart;
         private bool wheelStepPending;
         private bool parkedPose;
+        private CampusVehicleAudio engineAudio;
 
         public static CampusVehicle Create(Transform parent, Vector3 position, Quaternion rotation, Color paint, string label)
         {
@@ -76,6 +77,9 @@ namespace FeicuiCampus
         private bool Initialized => body != null && wheels[0].Contact != null;
         private bool CanImpact => stepSpeed > ImpactThreshold;
         internal float Handwheel => vela ? vela.Handwheel : 0f;
+        internal bool IsCombustion => vela != null;
+        internal float ThrottleInput => throttle;
+        internal bool EngineAudible => Driver != null && Driver.ControlsEnabled && (!IsCombustion || vela.DoorsClosed);
         internal bool HasOpeningDoors => vela != null;
         internal float SpeedometerLimitKph => vela != null ? VelaTopSpeedKph : ShuttleForwardLimit * 3.6f;
         internal bool Boardable => isActiveAndEnabled && Initialized && Driver == null && SpeedKph < 3f;
@@ -143,6 +147,8 @@ namespace FeicuiCampus
             }
 
             body.centerOfMass = vela != null ? new Vector3(0f, 0.35f, 0.015f) : new Vector3(0f, 0.48f, -0.064f);
+            engineAudio = gameObject.AddComponent<CampusVehicleAudio>();
+            engineAudio.Bind(this);
         }
 
         private static WheelFrictionCurve TireCurve(float stiffness)

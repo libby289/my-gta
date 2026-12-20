@@ -267,6 +267,9 @@ namespace FeicuiCampus.Combat
             collisionSphere.enabled = false;
             CampusRocketVfx.PlayExplosion(point, normal, Mathf.Clamp(settings.ExplosionRadius / 5f, 1.45f, 2.6f),
                 settings.FireColor, settings.SmokeColor);
+            // Explosion audio is tied to the detonation itself, so a shell that lands on ground,
+            // water or any collider is just as loud as one that hits a destructible building.
+            CampusCombatAudio.PlayExplosion(point, settings.ExplosionRadius);
 
             VisitedBodies.Clear();
             VisitedColliders.Clear();

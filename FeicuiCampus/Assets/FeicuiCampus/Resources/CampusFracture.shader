@@ -8,6 +8,16 @@ Shader "FeicuiCampus/Fracture"
         _EmissionMap("Window mask", 2D) = "white" {}
         [HDR] _EmissionColor("Window light", Color) = (0,0,0,0)
         [HideInInspector] _Slice("Section", Vector) = (0,0,0,0)
+        // (world cut Y, mode 1 = standing shell / 2 = fallen chunk, ground Y, jag amplitude). Zero = off.
+        [HideInInspector] _Cut("Section cut", Vector) = (0,0,0,0)
+        // 2D cell grid overrides, written per renderer through a MaterialPropertyBlock.
+        [HideInInspector] _Axis("Long axis (xyz), chunk upper cut (w)", Vector) = (0,0,0,0)
+        [HideInInspector] _Wave("Fall wave", Vector) = (0,0,0,0)
+        [HideInInspector] _Envelope("Standing / chunk envelope", Vector) = (0,0,0,0)
+        [HideInInspector] _Grid("Cell grid (tiers, bays, minY, tierHeight)", Vector) = (0,0,0,0)
+        [HideInInspector] _Span("Chunk bay strip S range", Vector) = (0,0,0,0)
+        [HideInInspector] _DeadA("Collapsed cells 0..31", Vector) = (0,0,0,0)
+        [HideInInspector] _DeadB("Collapsed cells 32..63", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -18,7 +28,19 @@ Shader "FeicuiCampus/Fracture"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         CBUFFER_START(UnityPerMaterial)
         float4 _BaseMap_ST, _BaseColor, _EmissionColor;
-        float4 _StrikeA, _StrikeB, _StrikeC, _Axis, _Wave, _Slice, _Envelope;
+        float4 _StrikeA, _StrikeB, _StrikeC, _Axis, _Wave, _Slice, _Envelope, _Cut;
+        // ---- 2D cell grid (zero everywhere on a one-cell building: legacy behaviour) ----
+        // _Grid  = (tierCount, bayCount, boundsMinY, tierHeight); cell c = tier * bayCount + bay.
+        // _DeadA = collapsed bitmap, cells 0..31 packed as 4 byte-valued floats (word = c >> 3,
+        //          bit = c & 7; byteVal = sum of bit * 2^bit). _DeadB holds cells 32..63 (unused
+        //          while cells <= 32 but defined).
+        // _Axis  = world long-axis unit vector (1,0,0) or (0,0,1) in xyz; w = chunk upper cut Y.
+        // Standing shell (multi-cell): _DeadA/_DeadB = bitmap, _Cut = 0, _Slice = 0,
+        //          _Envelope = (longLowS, longExtent, boundsMinY, height), so bayWidth = y / _Grid.y.
+        // Fallen chunk: _Cut = (cutY, 2, ground, jag), _Slice = (slice, count, sign, jitter),
+        //          _Envelope = (bayLowS, bayWidth, cutY, stripHeight),
+        //          _Span = (bayLowS, bayHighS) bay strip in world S (zero = whole building, legacy).
+        float4 _Grid, _DeadA, _DeadB, _Span;
         float _Smoothness, _StrikeTime;
         CBUFFER_END
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
@@ -42,16 +64,23 @@ Shader "FeicuiCampus/Fracture"
             float t = 0;
             if (_Slice.y > .5)
             {
-                float mid = (_Slice.x + .5) / _Slice.y;
-                float localTime = _Time.y - _Wave.x - abs(mid - _Wave.w) * _Wave.z - _Slice.w;
-                t = saturate(localTime / _Wave.y);
-                float d = t * t, height = p.y - _Envelope.z;
-                float side = dot(p, _Axis.xyz) - (_Envelope.x + mid * _Envelope.y);
-                float angle = _Slice.z * (.29 * d + .09 * sin(3.1416 * t));
-                float si, co; sincos(angle, si, co);
-                p += _Axis.xyz * (side * (co - 1) - height * si + _Slice.z * t * .74);
-                p += _Axis.zyx * (_Slice.z * d * (1.15 + height * .067));
-                p.y = _Envelope.z + (height * co + side * si) * (1 - .45 * d) - d * (_Envelope.w + 3);
+                // A broken chunk only animates vertices above its cut plane; the rest stay put
+                // at rest and are discarded by Fracture().
+                if (_Cut.y < 1.5 || p.y >= _Cut.x)
+                {
+                    float mid = (_Slice.x + .5) / _Slice.y;
+                    float localTime = _Time.y - _Wave.x - abs(mid - _Wave.w) * _Wave.z - _Slice.w;
+                    t = saturate(localTime / _Wave.y);
+                    float d = t * t, height = p.y - _Envelope.z;
+                    float side = dot(p, _Axis.xyz) - (_Envelope.x + mid * _Envelope.y);
+                    float angle = _Slice.z * (.29 * d + .09 * sin(3.1416 * t));
+                    float si, co; sincos(angle, si, co);
+                    p += _Axis.xyz * (side * (co - 1) - height * si + _Slice.z * t * .74);
+                    p += _Axis.zyx * (_Slice.z * d * (1.15 + height * .067));
+                    // A raised section falls from the break line to below the building's base.
+                    float drop = _Cut.y > 1.5 ? _Envelope.z + _Envelope.w : _Envelope.w;
+                    p.y = _Envelope.z + (height * co + side * si) * (1 - .45 * d) - d * (drop + 3);
+                }
             }
             o.world = p;
             o.p = TransformWorldToHClip(p);
@@ -70,16 +99,101 @@ Shader "FeicuiCampus/Fracture"
             return lerp(lerp(hash(a),hash(a+float2(1,0)),f.x),lerp(hash(a+float2(0,1)),hash(a+1),f.x),f.y);
         }
         float metric(float3 p,float4 s) { float3 d=p-s.xyz;return dot(d,d) / max(.0001,s.w*s.w) + (s.w<.001 ? 999 : 0); }
+        // One collapsed-cell bit (c = tier * bayCount + bay). Byte-packed in float4s so no
+        // integer bit operations or >2^24 precision are needed.
+        float DeadBit(float c)
+        {
+            float w = floor(c * .125), bit = c - w * 8.0;
+            float byteVal = w < .5 ? _DeadA.x : (w < 1.5 ? _DeadA.y : (w < 2.5 ? _DeadA.z : (w < 3.5 ? _DeadA.w
+                          : (w < 4.5 ? _DeadB.x : (w < 5.5 ? _DeadB.y : (w < 6.5 ? _DeadB.z : _DeadB.w))))));
+            return fmod(floor(byteVal / exp2(bit)), 2.0);
+        }
+        float DeadAny()
+        {
+            return _DeadA.x + _DeadA.y + _DeadA.z + _DeadA.w + _DeadB.x + _DeadB.y + _DeadB.z + _DeadB.w;
+        }
+        // The standing shell of a multi-cell building: a collapsed-cell bitmap is present and
+        // neither the chunk slice (_Slice) nor the legacy global cut (_Cut) is active.
+        bool StandingGrid()
+        {
+            return DeadAny() > .5 && _Slice.y < .5 && _Cut.y < .5;
+        }
+        // x = 1 when this fragment's cell has collapsed (clipped), y = exposed-slab band mask
+        // where the cell borders a collapsed tier above or a collapsed bay beside it.
+        float2 StandingCell(float3 p, float2 a)
+        {
+            float bays = max(1.0, _Grid.y), tiers = max(1.0, _Grid.x);
+            float bw = max(.01, _Envelope.y / bays), th = max(.01, _Grid.w);
+            // Break lines wobble so clipped cell edges read as jagged concrete instead of ruler cuts.
+            float wobS = ((rough(a * 1.05) - .5) * 1.15 + (rough(a * 3.4) - .5) * .36) * .44;
+            float wobY = ((rough(a * .93 + float2(19.1, 7.3)) - .5) * 1.15 + (rough(a * 3.3 + float2(5.9, 13.7)) - .5) * .36) * .44;
+            float s = dot(p, _Axis.xyz);
+            float2 cu = float2((s + wobS - _Envelope.x) / bw, (p.y + wobY - _Grid.z) / th);
+            float2 cid = clamp(floor(cu), 0.0, float2(bays - 1.0, tiers - 1.0));
+            float dead = DeadBit(cid.y * bays + cid.x);
+            float2 fr = clamp(cu - cid, 0.0, 1.0);
+            float band = 0.0;
+            if (dead < .5)
+            {
+                // Ceiling edge: the tier directly above this cell has fallen.
+                if (cid.y + 1.0 < tiers && DeadBit((cid.y + 1.0) * bays + cid.x) > .5)
+                    band = max(band, 1.0 - smoothstep(.12, 1.0, (1.0 - fr.y) * th + (rough(a * 2.7 + 3.3) - .5) * .42));
+                // Side edges: the same tier of the neighbouring bay has fallen.
+                if (cid.x > .5 && DeadBit(cid.y * bays + cid.x - 1.0) > .5)
+                    band = max(band, 1.0 - smoothstep(.08, .96, fr.x * bw + (rough(a * 2.1 + 8.4) - .5) * .42));
+                if (cid.x < bays - 1.5 && DeadBit(cid.y * bays + cid.x + 1.0) > .5)
+                    band = max(band, 1.0 - smoothstep(.08, .96, (1.0 - fr.x) * bw + (rough(a * 2.4 + 4.6) - .5) * .42));
+            }
+            return float2(dead, band);
+        }
+        // Exposed slab / crushed aggregate palette shared by every fresh break line.
+        half3 SlabTone(float2 a)
+        {
+            float grit = saturate(rough(a * 7.1) * .55 + rough(a * 23.0) * .45);
+            return lerp(half3(.39,.355,.31), half3(.15,.135,.12), grit * .8);
+        }
         float3 Fracture(Varyings i)
         {
             float3 p = i.rest;
             float2 a = float2(p.x + p.z * .91, p.y + p.x*.28 - p.z*.39);
+            if (_Cut.y > .5)
+            {
+                // The standing shell keeps everything under the break; the fallen chunk keeps
+                // everything above it. Both share the same jagged line in rest space.
+                float cutJag = ((rough(a * 1.05) - .5) * 1.15 + (rough(a * 3.4) - .5) * .36) * _Cut.w;
+                float cutEdge = _Cut.x + cutJag;
+                if (_Cut.y < 1.5) clip(cutEdge - p.y);
+                else
+                {
+                    clip(p.y - cutEdge);
+                    // A later collapse only animates storeys that were still standing: nothing
+                    // above the earlier break line (_Axis.w) comes back for a second fall.
+                    clip(_Axis.w + cutJag - p.y);
+                }
+            }
             if (_Slice.y > .5)
             {
-                clip(i.world.y - _Envelope.z + .08);
+                float s = dot(p, _Axis.xyz);
+                // A grid chunk belongs to one bay strip: trim it inward at the strip edges (small
+                // jag, never outward so it cannot overlap a standing neighbouring bay). A one-cell
+                // building writes a zero _Span and keeps the whole building width as before.
+                if (_Span.y > _Span.x + .001)
+                {
+                    float stripJag = max(0.0, rough(a * 1.05) - .32) * .6;
+                    clip(s - _Span.x - stripJag);
+                    clip(_Span.y - s - stripJag);
+                }
+                float groundY = _Cut.y > 1.5 ? _Cut.z : _Envelope.z;
+                clip(i.world.y - groundY + .08);
                 float jag = (rough(a * .64)-.5)*1.64 + (rough(a * 3.81)-.5)*.43;
-                float cell = saturate((dot(p, _Axis.xyz) - _Envelope.x + jag) / _Envelope.y) * _Slice.y;
+                float cell = saturate((s - _Envelope.x + jag) / _Envelope.y) * _Slice.y;
                 clip(.49999 - abs(min(cell, _Slice.y - .001) - (_Slice.x + .5)) - i.progressFog.x * .018);
+            }
+            if (StandingGrid())
+            {
+                // A standing shell drops every fragment that belongs to an already collapsed cell.
+                float2 sc = StandingCell(p, a);
+                clip(.5 - sc.x);
             }
             float3 scores = float3(metric(p, _StrikeA),metric(p, _StrikeB),metric(p, _StrikeC));
             float d2 = min(scores.x,min(scores.y,scores.z));
@@ -116,6 +230,25 @@ Shader "FeicuiCampus/Fracture"
                 float ember = exp(-max(0,_Time.y-_StrikeTime)*.96) * edge * smoothstep(.45,.93,f.z);
                 half3 albedo=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.uv).rgb * _BaseColor.rgb;
                 albedo=lerp(albedo,half3(.20,.158,.12)*(.44+1.46*f.z),edge);
+                // Exposed slab and crushed aggregate along a partial collapse break line.
+                if (_Cut.y > .5)
+                {
+                    float2 ca = float2(i.rest.x + i.rest.z * .91, i.rest.y + i.rest.x*.28 - i.rest.z*.39);
+                    float slabJag = ((rough(ca * 1.05) - .5) * 1.15 + (rough(ca * 3.4) - .5) * .36) * _Cut.w;
+                    float dy = _Cut.y < 1.5 ? (_Cut.x + slabJag - i.rest.y) : (i.rest.y - _Cut.x - slabJag);
+                    float cutBand = 1 - smoothstep(0, 1.05, max(dy, 0));
+                    half3 slab = SlabTone(ca);
+                    slab *= .58 + .42 * smoothstep(0, .32, max(dy, 0));
+                    albedo = lerp(albedo, slab, cutBand * .94);
+                }
+                // 2D grid: standing cells beside a collapsed tier / bay expose their slab edge.
+                if (StandingGrid())
+                {
+                    float2 ca = float2(i.rest.x + i.rest.z * .91, i.rest.y + i.rest.x*.28 - i.rest.z*.39);
+                    float band = StandingCell(i.rest, ca).y;
+                    half3 slab = SlabTone(ca) * (.62 + .38 * (1 - band));
+                    albedo = lerp(albedo, slab, band * .94);
+                }
                 albedo*= (1-.84*soot)*(1-.89*f.y)*(1-.58*i.progressFog.x);
                 half3 n=NormalizeNormalPerPixel(i.n);
                 Light sun=GetMainLight(TransformWorldToShadowCoord(i.world), i.world, half4(1,1,1,1));

@@ -254,6 +254,7 @@ namespace FeicuiCampus.Combat
 
             CampusRocketVfx.PlayExplosion(point, normal, Mathf.Clamp(settings.ExplosionRadius / 5f, .65f, 2.4f),
                 settings.EnergyColor, settings.SmokeColor);
+            CampusCombatAudio.PlayExplosion(point, settings.ExplosionRadius);
 
             VisitedRigidbodies.Clear();
             VisitedColliders.Clear();

@@ -1,0 +1,59 @@
+2026-12-20 20:54 · Windows 包自动路线（-batchmode -feicui-verify -feicui-route -feicui-quality=high）
+本机该次运行使用 Intel Iris Xe（非 RTX 4060），帧耗时仅作通过记录，不进入性能表。
+Route camera 1920x1080 | automatic=False active=True renders=8
+Route spawn | frames=55 rendered=55 mean=45.59 p95=49.22 worst=51.61 ms at 1.67s late=53 speed=0.0 fp=False fly=False grounded=True
+Route run | frames=68 rendered=68 mean=44.37 p95=47.78 worst=53.10 ms at 0.05s late=68 speed=0.0 fp=False fly=False grounded=True
+Route distance=16.90
+Route drive | frames=84 rendered=84 mean=48.12 p95=50.63 worst=57.89 ms at 3.99s late=84 speed=53.6 fp=False fly=False grounded=True
+Route vela-audio playing=2/2 peak=0.40 speed=54 Vela V8 engine loop:0.40@1.45 Vela road and wind loop:0.02@0.89 
+Route driver-view | frames=39 rendered=39 mean=51.55 p95=55.80 worst=60.99 ms at 0.71s late=39 speed=84.3 fp=True fly=False grounded=True
+Route welcome grid bays=2 tiers=1 cells=2 cellMax=210
+Route fire-probe welcome-left at=(141.5, 4.7, 460.0) -> Building collision · left d=13.5 y=4.7 owner=welcome
+Route fire-cells welcome-left 0/(210)x 210/(210) | 
+Route welcome-left | frames=16 rendered=16 mean=76.25 p95=82.17 worst=83.10 ms at 0.46s late=16 speed=0.0 fp=False fly=False grounded=True
+Route welcome-left leftDown=True rightUp=True health=210 standing=1/2 destroyed=False
+Route fire-probe welcome-right at=(141.5, 4.7, 474.0) -> Building collision · right d=13.5 y=4.7 owner=welcome
+Route fire-cells welcome-right 0/(210)x 0/(210)x | 
+Route welcome-right | frames=20 rendered=20 mean=62.49 p95=68.99 worst=71.95 ms at 0.14s late=20 speed=0.0 fp=False fly=False grounded=True
+Route welcome-right destroyed=True health=0
+Route welcome reset restored=True standing=2/2 health=420
+Route teach-a grid bays=4 tiers=2 alongX=True cells=8 cellMax=212
+Route fire-probe teach-top-left at=(202.9, 13.2, -98.5) -> Building collision · right d=13.5 y=13.2 owner=teach-a
+Route fire-cells teach-top-left 212/(212) 212/(212) 212/(212) 212/(212) | 0/(212)x 212/(212) 212/(212) 212/(212) | 
+Route teach-top-left | frames=17 rendered=17 mean=70.99 p95=82.78 worst=83.88 ms at 0.67s late=17 speed=0.0 fp=False fly=False grounded=True
+Route teach-top-left topOnly=True othersFull=True baseIntact=True standing=7/8 destroyed=False
+Route fire-probe teach-base-right at=(233.7, 4.4, -98.5) -> Building collision · left d=13.5 y=4.4 owner=teach-a
+Route fire-cells teach-base-right 212/(212) 212/(212) 0/(212)x 212/(212) | 0/(212)x 212/(212) 0/(212)x 212/(212) | 
+Route teach-base-right | frames=21 rendered=21 mean=57.18 p95=64.30 worst=65.45 ms at 0.31s late=21 speed=0.0 fp=False fly=False grounded=True
+Route teach-base-right bay=2 rightGone=True untouchedBay=1 middleStanding=True standing=5/8 destroyed=False
+Route fire-probe teach-base-left at=(202.9, 4.4, -98.5) -> Cell collider d=13.5 y=4.4 owner=teach-a
+Route fire-cells teach-base-left 0/(212)x 212/(212) 0/(212)x 212/(212) | 0/(212)x 212/(212) 0/(212)x 212/(212) | 
+Route teach-base-left | frames=22 rendered=22 mean=54.94 p95=59.08 worst=59.85 ms at 0.68s late=22 speed=0.0 fp=False fly=False grounded=True
+Route teach-base-left leftGone=True untouchedBay=1:2/2 standing=4/8 destroyed=False
+Route teach reset allBack=True standing=8/8 health=1699
+Route gate-lodge | frames=48 rendered=48 mean=31.28 p95=38.50 worst=39.91 ms at 0.16s late=17 speed=0.0 fp=False fly=False grounded=True
+Route north-gate lodgeE destroyed=True lodgeW=False nameWall=False health E/W/wall=0/280/280
+Route north-gate reset lodgeE=280 lodgeW=280 wall=280
+Route taxi | frames=27 rendered=27 mean=37.97 p95=45.05 worst=47.03 ms at 0.34s late=27 speed=38.8 fp=False fly=True grounded=True
+Route taxi-turn | frames=18 rendered=18 mean=33.56 p95=36.33 worst=36.72 ms at 0.35s late=10 speed=62.6 fp=False fly=True grounded=True
+Route taxi grounded=True speed=38.8 turned=31.5
+Route lift | frames=114 rendered=114 mean=26.38 p95=29.89 worst=33.92 ms at 1.65s late=1 speed=297.1 fp=False fly=True grounded=False
+Route boost | frames=72 rendered=72 mean=16.68 p95=18.21 worst=19.62 ms at 0.25s late=0 speed=545.6 fp=False fly=True grounded=False
+Route jet-audio playing=4/5 peak=0.41 boost=True Jet turbine loop:0.41@1.32 Jet exhaust roar:0.37@1.24 Jet afterburner loop:0.38@1.10 Jet slipstream loop:0.11@1.07 
+Route bank-turn | frames=61 rendered=61 mean=16.67 p95=17.97 worst=19.38 ms at 0.29s late=0 speed=657.8 fp=False fly=True grounded=False
+Route level | frames=60 rendered=60 mean=16.67 p95=17.48 worst=19.59 ms at 0.35s late=0 speed=666.0 fp=False fly=True grounded=False
+Route airbrake | frames=49 rendered=49 mean=16.66 p95=17.97 worst=18.78 ms at 0.27s late=0 speed=507.6 fp=False fly=True grounded=False
+Route dive | frames=48 rendered=48 mean=16.81 p95=20.33 worst=23.21 ms at 0.63s late=0 speed=590.0 fp=False fly=True grounded=False
+Route air grounded=False turn=31.0 bank=-29.8 level=-0.2 brake=666->508 dive=True pitchY=-0.19
+Route cockpit | frames=90 rendered=90 mean=16.67 p95=17.86 worst=25.62 ms at 0.03s late=0 speed=846.0 fp=True fly=True grounded=False
+Route flight=True boost=True retracted=True released=True
+Route hover-stop | frames=270 rendered=270 mean=16.67 p95=17.97 worst=21.77 ms at 1.97s late=0 speed=0.0 fp=True fly=True grounded=False
+Route hover-hold | frames=48 rendered=48 mean=16.70 p95=17.80 worst=18.94 ms at 0.54s late=0 speed=0.0 fp=True fly=True grounded=False
+Route hover speedAfterBrake=0.0 now=0.0 grounded=False flying=True alt=293
+Route shell-audio playing=1 launchClip=True
+Route aim-shell dotWanted=1.0000 dotFwd=1.00 aimDist=1502 dir=(0.11, 0.00, 0.99)
+Route ammo afterQ=Nuke name=核弹 cd=4
+Route nuke-blast | frames=151 rendered=151 mean=16.66 p95=17.81 worst=25.08 ms at 0.43s late=0 speed=0.0 fp=True fly=True grounded=False
+Route nuke active=0->1 fall=8.3s nuked=True library=True science=True teach=True
+Route nuke reset restored=True
+Route complete | passed=True

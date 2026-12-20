@@ -104,7 +104,22 @@ public class CampusDestructionManager : MonoBehaviour
             bool gate = key == "North Gate · Blender" || key.StartsWith("Gate_", StringComparison.Ordinal);
             if (gate || key.StartsWith("Campus woodland,", StringComparison.Ordinal) || key == "City avenues · verges")
                 IndexPlanting(group);
-            if (gate) Add(group, key, true);
+            if (!gate) continue;
+            if (key == "North Gate · Blender")
+            {
+                // The north gate is a complex: its inscription wall and two porter lodges are
+                // separate damage owners built by CampusGateModels. The group itself is only
+                // registered as a fallback for an older single-mesh FBX without those parts.
+                bool parts = false;
+                foreach (Transform part in group)
+                {
+                    if (!part.name.StartsWith("Gate_", StringComparison.Ordinal)) continue;
+                    Add(part, part.name, true);
+                    parts = true;
+                }
+                if (!parts) Add(group, key, true);
+            }
+            else Add(group, key, true);
         }
         CampusBreakableProps.Bind(exterior, Add);
         Effects.gameObject.AddComponent<CampusRubbleRuntime>().Prewarm();
@@ -226,6 +241,56 @@ public class CampusDestructionManager : MonoBehaviour
         if (target && Registered.Contains(target)) target.ApplyDamage(damage, hitPoint, hitNormal, blastRadius, instigator);
     }
 
+    /// <summary>Nuclear strike: one full pass over every registered owner. Multi-cell buildings
+    /// fall whole through CampusDestructibleBuilding.DemolishAll, every other destructible is
+    /// broken outright, every indexed plant is felled and every civilian combat actor is knocked
+    /// down. BlastApplied is raised once with a campus-wide radius for the visual-only prop
+    /// splash. ResetAll / F8 restores everything through the usual reset path.</summary>
+    public void ApplyNuke(Vector3 center, GameObject instigator = null)
+    {
+        int broken = 0, felledCount = 0, downed = 0;
+        foreach (var target in Registered)
+        {
+            if (!target || target.IsProtected || target.IsDestroyed) continue;
+            if (target is CampusDestructibleBuilding building)
+                building.DemolishAll(center);
+            else
+                target.ApplyDamage(1e9f, target.ClosestPoint(center), Vector3.up, 0f, instigator);
+            broken++;
+        }
+        // Every planting tile, not only the ones inside a blast radius.
+        if (exterior)
+        {
+            exterior.GetComponent<CampusSceneryBudget>()?.Invalidate();
+            foreach (var patch in planting.Values)
+                foreach (var plant in patch)
+                {
+                    if (!plant || !plant.gameObject.activeInHierarchy) continue;
+                    felled.Add(plant);
+                    plant.gameObject.SetActive(false);
+                    felledCount++;
+                }
+        }
+        // Civilians only: the player's own health is never touched.
+        foreach (var health in FindObjectsByType<CampusCombatHealth>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        {
+            if (!health || health.Team != CampusCombatTeam.Civilian || health.IsDown) continue;
+            Vector3 point = health.AimPoint;
+            Vector3 away = point - center;
+            away.y = 0f;
+            away = away.sqrMagnitude > .01f ? (away.normalized + Vector3.up * .35f).normalized : Vector3.up;
+            if (!health.TakeHit(new CampusCombatDamage(CampusCombatTeam.Player, away, 1e9f))) continue;
+            downed++;
+            var npc = health.GetComponent<CampusNpc>();
+            if (npc) npc.TryBlast(point, away, 17.8f);
+            else if (health.GetComponent<CampusMilkFrog>() is { } milkFrog) milkFrog.TryBlast(point, away, 17.8f);
+        }
+        // Decorative props without colliders listen here; a campus-wide radius catches all of them.
+        float reach = Mathf.Sqrt(CampusLayout.HalfWidth * CampusLayout.HalfWidth + CampusLayout.HalfDepth * CampusLayout.HalfDepth) * 2f;
+        BlastApplied?.Invoke(center, reach, 1e7f);
+        Debug.Log($"Nuclear blast at {center}: {broken} structures demolished, {felledCount} plants felled, {downed} civilians down");
+    }
+
     public void ResetAll(bool playVfx = false)
     {
         if (rubble && rubble.TryGetComponent<CampusRubbleRuntime>(out var fx)) fx.ClearSites();
@@ -235,6 +300,6 @@ public class CampusDestructionManager : MonoBehaviour
         // An exterior temporarily hidden during an interior visit is absent from Registered.
         var targets = new HashSet<CampusDestructibleObject>(Registered);
         targets.UnionWith(byId.Values);
-        foreach (var t in targets) if (t && t.CurrentHealth < t.maxHealth) t.ResetState(playVfx);
+        foreach (var t in targets) if (t && !t.IsPristine) t.ResetState(playVfx);
     }
 }

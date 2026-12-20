@@ -32,9 +32,10 @@ namespace FeicuiCampus
         private Canvas _canvas;
         private Font _font, _osFont;
         private RectTransform _root, _marker, _flight, _speedFill, _cooldownFill, _boostBadge;
-        private Text _distanceText, _approachText, _speedText, _altitudeText, _cooldownText, _flightModeText;
+        private Text _distanceText, _approachText, _speedText, _altitudeText, _cooldownText, _flightModeText, _ammoText;
         private Mode _mode;
-        private int _meters = -1, _speed = -1, _altitude = -1, _tenths = -1;
+        private int _meters = -1, _speed = -1, _altitude = -1, _tenths = -1, _cooldownAmmo = -1;
+        private string _ammo = "";
         private float _nextReadout;
 
         internal static CampusFighterHud Create(CampusPlayer player)
@@ -179,8 +180,7 @@ namespace FeicuiCampus
 
             Metric(panel, "SPEED", "KM/H", 18, 70, out _speedText);
             Metric(panel, "ALTITUDE", "M", 190, 70, out _altitudeText);
-            Metric(panel, "BOMBS", "LOAD", 18, 121, out var load);
-            load.text = "∞"; // This jet limits release by cooldown, not by inventory.
+            Metric(panel, "AMMO", "LOAD", 18, 121, out _ammoText); // Shows the selected round: 炮弹 / 核弹.
             Metric(panel, "COOLDOWN", "SEC", 190, 121, out _cooldownText);
 
             var speedTrack = Block(panel, "SpeedTrack", 18, 183, 330, 4, KeyFill);
@@ -199,19 +199,21 @@ namespace FeicuiCampus
 
         private void BuildControls(RectTransform parent)
         {
-            var panel = Card(parent, "Flight controls", new Vector2(.5f, 0), 0, 28, 420, 204, Jade);
+            var panel = Card(parent, "Flight controls", new Vector2(.5f, 0), 0, 28, 420, 239, Jade);
             Label(panel, "Title", "飞行控制", 18, 18, 10, 160, 26, Ivory, bold: true);
-            Label(panel, "Takeoff", "W + 空格  ·  加速抬头起飞", 15, 182, 12, 218, 22, Jade, TextAnchor.MiddleRight);
+            Label(panel, "Takeoff", "地面 W 加速到速 + 空格起飞", 15, 182, 12, 218, 22, Jade, TextAnchor.MiddleRight);
             Block(panel, "Divider", 18, 43, 384, 1, Edge);
 
-            Keycap(panel, "W / S", "油门 / 制动", 18, 58, 82, 26);
-            Keycap(panel, "A / D", "滚转 / 转向", 222, 58, 82, 26);
-            Keycap(panel, "空格", "抬头", 18, 93, 82, 26);
-            Keycap(panel, "Ctrl", "低头 / 制动", 222, 93, 82, 26);
-            Keycap(panel, "Shift", "加力", 18, 128, 82, 26);
-            Keycap(panel, "鼠标左键", "投放炸弹", 222, 128, 82, 26);
-            Keycap(panel, "E", "离机", 18, 163, 82, 26);
-            Keycap(panel, "V", "切换视角", 222, 163, 82, 26);
+            Keycap(panel, "W", "油门 / 前进", 18, 58, 82, 26);
+            Keycap(panel, "S", "刹车倒车 / 空中减速", 222, 58, 82, 26);
+            Keycap(panel, "A / D", "地面转向 / 空中转向", 18, 93, 82, 26);
+            Keycap(panel, "空格", "抬头 / 起飞", 222, 93, 82, 26);
+            Keycap(panel, "Ctrl", "低头俯冲", 18, 128, 82, 26);
+            Keycap(panel, "Shift", "加力", 222, 128, 82, 26);
+            Keycap(panel, "B / 左键", "开火投弹", 18, 163, 82, 26);
+            Keycap(panel, "Q", "切换弹药", 222, 163, 82, 26);
+            Keycap(panel, "E", "离机", 18, 198, 82, 26);
+            Keycap(panel, "V", "切换视角", 222, 198, 82, 26);
         }
 
         private void Metric(RectTransform parent, string caption, string unit, float x, float y, out Text value)
@@ -226,12 +228,24 @@ namespace FeicuiCampus
         private void UpdateFlight(CampusFighterJet jet)
         {
             bool boosting = jet.Boosting;
+            bool nuke = jet.Ammo == CampusFighterJet.AmmoMode.Nuke;
             bool boostChanged = _boostBadge.gameObject.activeSelf != boosting;
-            if (boostChanged)
+            if (boostChanged) _boostBadge.gameObject.SetActive(boosting);
+            string mode = (jet.Grounded ? "GROUND  ·  TAXI" :
+                boosting ? "FLIGHT  ·  AFTERBURNER" : "FLIGHT  ·  READY") + (nuke ? "  ·  核弹" : "");
+            if (_flightModeText.text != mode)
             {
-                _boostBadge.gameObject.SetActive(boosting);
-                _flightModeText.text = boosting ? "FLIGHT  ·  AFTERBURNER" : "FLIGHT  ·  READY";
-                _flightModeText.color = boosting ? Amber : Mist;
+                _flightModeText.text = mode;
+                _flightModeText.color = jet.Grounded ? Jade : boosting || nuke ? Amber : Mist;
+                boostChanged = true; // refresh the speed bar on a mode change too
+            }
+
+            string ammo = jet.AmmoDisplayName;
+            if (_ammo != ammo)
+            {
+                _ammo = ammo;
+                _ammoText.text = ammo;
+                _ammoText.color = nuke ? Amber : Ivory;
             }
 
             int speed = Mathf.RoundToInt(jet.SpeedKph);
@@ -248,13 +262,17 @@ namespace FeicuiCampus
                 _altitudeText.text = altitude.ToString("000", CultureInfo.InvariantCulture);
             }
 
+            // The cooldown readout follows the selected round (shell .62 s, nuke 4 s).
             float remaining = jet.BombCooldownRemaining;
+            int ammoIndex = (int)jet.Ammo;
             int tenths = remaining > 0f ? Mathf.Max(1, Mathf.RoundToInt(remaining * 10f)) : 0;
-            if (_tenths != tenths)
+            if (_tenths != tenths || _cooldownAmmo != ammoIndex)
             {
                 _tenths = tenths;
+                _cooldownAmmo = ammoIndex;
                 _cooldownText.text = tenths == 0 ? "READY" : (tenths * .1f).ToString("0.0", CultureInfo.InvariantCulture);
-                _cooldownFill.anchorMax = new Vector2(Mathf.Clamp01(1f - remaining / CampusFighterJet.BombCooldown), 1f);
+                _cooldownFill.anchorMax = new Vector2(Mathf.Clamp01(1f - remaining / jet.CurrentCooldownSeconds), 1f);
+                _cooldownFill.GetComponent<UnityEngine.UI.Image>().color = nuke ? Amber : Jade;
             }
         }
 

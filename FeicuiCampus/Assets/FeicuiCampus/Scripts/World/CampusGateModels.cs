@@ -47,15 +47,41 @@ namespace FeicuiCampus
             var gate = Resources.Load<GameObject>("Rebuild/Portal/DanxiaNorthGate");
             if (gate)
             {
-                Object.Instantiate(gate, root, false);
-                CampusGeometry.Collider(root, "Name wall footing", new Vector3(0, .095f, 0), new Vector3(7.64f, .19f, .60f));
-                CampusGeometry.Collider(root, "Red granite name wall", new Vector3(0, 1.06f, 0), new Vector3(7.55f, 1.74f, .42f));
+                Transform gateInstance = Object.Instantiate(gate, root, false).transform;
+                // The gate FBX exports four spatial parts. The inscription wall and each
+                // porter lodge become their own damage owners (Gate_* ids) so two rockets on
+                // one lodge never drop the opposite lodge or the name wall; the forecourt
+                // paving and railings stay static under the group root.
+                Transform Part(string name)
+                {
+                    foreach (var node in gateInstance.GetComponentsInChildren<Transform>(true))
+                        if (node.name == name) return node;
+                    return null;
+                }
+                Transform nameWallPart = Part("NameWall"), eastPart = Part("LodgeE"), westPart = Part("LodgeW");
+                bool split = nameWallPart && eastPart && westPart;
+                Transform nameWallOwner = root, eastOwner = root, westOwner = root;
+                if (split)
+                {
+                    nameWallOwner = CampusGeometry.Child(root, "Gate_North_NameWall").transform;
+                    eastOwner = CampusGeometry.Child(root, "Gate_North_LodgeE").transform;
+                    westOwner = CampusGeometry.Child(root, "Gate_North_LodgeW").transform;
+                    nameWallPart.SetParent(nameWallOwner, true);
+                    eastPart.SetParent(eastOwner, true);
+                    westPart.SetParent(westOwner, true);
+                }
+                Transform nameWallBase = split ? nameWallOwner : root;
+                CampusGeometry.Collider(nameWallBase, "Name wall footing", new Vector3(0, .095f, 0), new Vector3(7.64f, .19f, .60f));
+                CampusGeometry.Collider(nameWallBase, "Red granite name wall", new Vector3(0, 1.06f, 0), new Vector3(7.55f, 1.74f, .42f));
                 NorthForecourtColliders(root);
                 for (int side = -1; side <= 1; side += 2)
                 {
+                    // A lodge's colliders live under its own owner; before the split every
+                    // box was a child of the whole gate group.
+                    Transform owner = split ? (side < 0 ? eastOwner : westOwner) : root;
                     // Recess the lights just below turf level, facing up at the raised
                     // lettering. A source above the lawn leaves a spurious pool on it.
-                    var wash = CampusGeometry.Child(root, "Name wall · recessed wash").AddComponent<Light>();
+                    var wash = CampusGeometry.Child(nameWallBase, "Name wall · recessed wash").AddComponent<Light>();
                     wash.transform.SetLocalPositionAndRotation(new Vector3(side * 2.04f, .105f, -3.66f), Quaternion.Euler(-16f, 0, 0));
                     wash.type = LightType.Spot;
                     wash.range = 5.9f;
@@ -66,7 +92,7 @@ namespace FeicuiCampus
                     wash.shadows = LightShadows.None;
 
                     void Box(string name, float x, float y, float z, float width, float height, float depth) =>
-                        CampusGeometry.Collider(root, name, new Vector3(side * x, y, z), new Vector3(width, height, depth));
+                        CampusGeometry.Collider(owner, name, new Vector3(side * x, y, z), new Vector3(width, height, depth));
 
                     Box("Stone return", 4.44f, .78f, .04f, 1.38f, 1.48f, .44f);
                     Box("Porter lodge", 16, 1.5f, 0, 3.14f, 3, 3.9f);

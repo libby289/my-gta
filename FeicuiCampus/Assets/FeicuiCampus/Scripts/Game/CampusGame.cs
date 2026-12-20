@@ -340,7 +340,9 @@ namespace FeicuiCampus
                 }
             }
             _lastFoot = pos;
-            _sound.Drive(_player.IsDriving, _player.SpeedKph);
+            // The Vela GT has its own synthesised combustion engine; the quiet electric motor
+            // cue only belongs to the campus shuttles.
+            _sound.Drive(_player.IsDriving && !(_player.CurrentVehicle && _player.CurrentVehicle.IsCombustion), _player.SpeedKph);
             if (_inside == null) _streetlights.UpdateLights(_lighting.Period, _player.TrackedTransform.position);
         }
 

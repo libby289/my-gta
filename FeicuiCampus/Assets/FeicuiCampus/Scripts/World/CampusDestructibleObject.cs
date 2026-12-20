@@ -33,9 +33,12 @@ public class CampusDestructibleObject : MonoBehaviour
     [Min(.1f)] public float blastVfxScale = 1f;
     public DamageStageEvent onDamageStageChanged = new DamageStageEvent();
 
-    public float CurrentHealth { get; private set; }
-    public DamageStage CurrentStage { get; private set; } = DamageStage.Intact;
+    public float CurrentHealth { get; protected set; }
+    public DamageStage CurrentStage { get; protected set; } = DamageStage.Intact;
     public bool IsDestroyed => CurrentStage == DamageStage.Destroyed;
+    /// <summary>Untouched since the last reset. Split buildings override this because their
+    /// summed cell health can stay at or above maxHealth after a local collapse.</summary>
+    public virtual bool IsPristine => CurrentStage == DamageStage.Intact && CurrentHealth >= maxHealth;
 
     protected readonly List<RendererState> rendererStates = new List<RendererState>();
     protected readonly List<ColliderState> colliderStates = new List<ColliderState>();
@@ -181,7 +184,7 @@ public class CampusDestructibleObject : MonoBehaviour
         }
     }
 
-    private DamageStage StageFromHealth(float health01)
+    protected DamageStage StageFromHealth(float health01)
     {
         if (health01 <= 0f) return DamageStage.Destroyed;
         if (health01 <= criticalHealth) return DamageStage.Critical;

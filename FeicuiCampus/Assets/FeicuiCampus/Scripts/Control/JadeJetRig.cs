@@ -14,6 +14,7 @@ namespace FeicuiCampus
         internal bool GearDown => gear.activeSelf;
 
         private GameObject gear;
+        private Transform modelFrame;
         private SphereCollider[] wheels;
         private Light landingLight;
         private Elevator left, right;
@@ -31,6 +32,7 @@ namespace FeicuiCampus
 
             var frame = new GameObject("JadeJet · metres").transform;
             frame.SetParent(jet, false);
+            modelFrame = frame;
             Transform model = Object.Instantiate(prefab, frame, false).transform;
             var nodes = model.GetComponentsInChildren<Transform>(true);
             Transform Marker(string name)
@@ -138,6 +140,13 @@ namespace FeicuiCampus
         {
             left.Deflect(11f * pitch - 6f * roll);
             right.Deflect(11f * pitch + 6f * roll);
+        }
+
+        // Cosmetic roll of the model around the aircraft's forward axis. The physics body,
+        // sockets and colliders stay level; the FBX frame tilts and returns on release.
+        internal void SetBank(float degrees)
+        {
+            if (modelFrame) modelFrame.localRotation = Quaternion.AngleAxis(degrees, Vector3.forward);
         }
 
         private void BindMaterials(Transform model, Shader shader, Color paint)

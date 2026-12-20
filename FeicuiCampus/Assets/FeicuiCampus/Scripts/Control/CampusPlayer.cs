@@ -92,6 +92,7 @@ namespace FeicuiCampus
         public bool IsDriving => vehicle != null && vehicle.Driver == this;
         public bool IsCycling => bicycle != null && bicycle.IsRidden;
         internal CampusFighterJet Fighter => fighterJet;
+        internal CampusVehicle CurrentVehicle => IsDriving ? vehicle : null;
         public bool IsFlying => fighterAboard && fighterJet != null && fighterJet.IsOccupied && fighterJet.Pilot == gameObject;
         public bool IsMounted => IsDriving || IsCycling || IsFlying;
         public bool IsSwimming { get; private set; }
@@ -259,10 +260,14 @@ namespace FeicuiCampus
                 bool aircraftInput = readInput && !interacting && !skipClick;
                 combat.ReadInput(false, null, null);
                 fighterJet.SetInput(ReadFighterInput(keyboard, aircraftInput));
-                bool bombPressed = aircraftInput &&
+                // Q swaps the selected round (shell <-> nuke); it is never an axis in ReadFighterInput.
+                if (readInput && !interacting && keyboard != null && keyboard.qKey.wasPressedThisFrame)
+                    fighterJet.CycleAmmo();
+                // B or left mouse fires whatever is selected: aimed straight shell, or belly nuke.
+                bool weaponPressed = aircraftInput &&
                     ((keyboard != null && keyboard.bKey.wasPressedThisFrame) ||
                      (mouse != null && mouse.leftButton.wasPressedThisFrame));
-                if (bombPressed) fighterJet.DropBomb();
+                if (weaponPressed) fighterJet.FireAt(orbit.Camera);
                 skipClick = false;
                 return;
             }
@@ -331,16 +336,15 @@ namespace FeicuiCampus
             if (!enabled || keyboard == null) return default;
             return new CampusFighterJet.InputState
             {
-                // W/S control propulsion and braking. A/D bank the aircraft and also
-                // add a light coordinated yaw. Space/Ctrl pitch up/down; Shift boosts.
+                // W accelerates, S brakes (and reverses on the ground), A/D steer: on the
+                // ground they turn the nose like a car, in the air they turn the heading
+                // with a cosmetic bank. Space pitches up/takes off, Ctrl only dives;
+                // Shift boosts. Ctrl is never a brake.
                 Throttle = keyboard.wKey.isPressed ? 1f : 0f,
                 Pitch = (keyboard.spaceKey.isPressed ? 1f : 0f) -
                     ((keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed) ? 1f : 0f),
-                Roll = (keyboard.dKey.isPressed ? 1f : 0f) -
-                    (keyboard.aKey.isPressed ? 1f : 0f),
-                Yaw = ((keyboard.dKey.isPressed ? 1f : 0f) -
-                    (keyboard.aKey.isPressed ? 1f : 0f)) * .35f,
-                AirBrake = keyboard.sKey.isPressed || keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed,
+                Steer = (keyboard.dKey.isPressed ? 1f : 0f) - (keyboard.aKey.isPressed ? 1f : 0f),
+                Brake = keyboard.sKey.isPressed,
                 Boost = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed
             };
         }
