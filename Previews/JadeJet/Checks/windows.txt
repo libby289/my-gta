@@ -1,0 +1,24 @@
+Initialize engine version: 6000.6.11f1 (34837772f4f8)
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28e0)
+    VRAM:     7956 MB
+    Driver:   32.0.16.1091
+Feicui Campus ready 0.11.0 | buildings=48 | exteriorNPCs=26 | graphics=high
+Campus verification | aircraft=True | damage owners=445 | display=1920x1080
+Route camera 1920x1080 | automatic=False active=True renders=8
+Route spawn | frames=146 rendered=146 mean=17.15 p95=17.20 worst=38.14 ms at 0.18s late=2 speed=0.0 fp=False
+Route run | frames=181 rendered=181 mean=16.66 p95=17.00 worst=19.72 ms at 0.02s late=0 speed=0.0 fp=False
+Route distance=16.79
+Route drive | frames=240 rendered=240 mean=16.67 p95=17.00 worst=18.19 ms at 3.22s late=0 speed=53.3 fp=False
+Route driver-view | frames=121 rendered=121 mean=16.66 p95=17.08 worst=17.28 ms at 0.38s late=0 speed=84.0 fp=True
+Route impact-1 | frames=91 rendered=91 mean=16.63 p95=16.91 worst=28.22 ms at 0.21s late=0 speed=0.0 fp=False
+Route health 270
+Route impact-2 | frames=91 rendered=91 mean=16.66 p95=16.95 worst=17.14 ms at 0.18s late=0 speed=0.0 fp=False
+Route health 120
+Route impact-3 | frames=240 rendered=240 mean=16.67 p95=16.96 worst=19.13 ms at 0.20s late=0 speed=0.0 fp=False
+Route health 0
+Route lift | frames=61 rendered=61 mean=16.67 p95=16.99 worst=17.26 ms at 0.18s late=0 speed=172.8 fp=False
+Route boost | frames=60 rendered=60 mean=16.67 p95=16.99 worst=17.51 ms at 0.60s late=0 speed=430.3 fp=False
+Route cockpit | frames=90 rendered=90 mean=16.67 p95=17.10 worst=19.16 ms at 0.02s late=0 speed=819.1 fp=True
+Route flight=True boost=True retracted=True released=True
+Route complete | passed=True

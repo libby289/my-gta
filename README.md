@@ -13,11 +13,21 @@
 | `Scripts/` | 本地构建脚本 |
 | `Builds/FeicuiCampus/Windows/` | 最近一次成功的 Windows 游戏包 |
 
+## 北门战机与可破坏场景
+
+从北门进校，在右手边找蓝色双发战机（出生点距座舱约 23 米）。靠近机翼旁的登机点，按 `E` 登机或离机，`V` 切换座舱与跟随视角。按住 `W` 加速并按 `空格` 抬头；`Ctrl` 低头，`A / D` 滚转转向，`Shift` 加力，`S` 减速。飞行时用鼠标左键或 `B` 投放，左右挂点交替使用。起落架随离地高度自动收放。
+
+步行按 `5` 选肩扛火箭炮，右键瞄准，左键发射，`R` 补充。建筑按单体记录破坏，破口是视觉效果，倒塌后才会移除该建筑的碰撞和入口。室外按 `F8` 复原校园，不重置校园节进度。地形、道路与室内承重地板保留；场景损坏不写入存档。
+
+- [战机 Blender 工程与导出说明](Art/Rebuild/JadeJet/) · [6 张 4K 材质及重建方法](Art/Rebuild/JadeJet/textures/README.md)
+- [北门位置、飞行和破坏截图、Windows 性能实测](Previews/JadeJet/README.md)
+- [Windows 完整游戏包构建](Scripts/Build-Windows.ps1)
+
 ## 双子楼通道与实时光影
 
 从北门方向到达翡翠科教楼，沿“教学区”箭头走过北连廊、露天中庭、南连廊和广场，就能到 11、12 号教学楼之间。直行不切场景，向南时右手边的玻璃侧门可以进入科教楼。放大地图 `M` 可见贯通的步道和单独的入口标记。[实机画面与测试](Previews/Cinema/) · [模型和通行尺寸](Art/Rebuild/Signature/README.md)
 
-`B` 在午后、蓝调和夜间切换。高画质增加逆光空气散射、傍晚及夜间湿地面反射、玻璃窗投影和角色、植被透光表现。跑跳按移动速度、转向、起落阶段调整步幅、手臂和身体重心。`F6` 可切换到均衡档。[实时画质说明](FeicuiCampus/Assets/FeicuiCampus/Scripts/World/Visual/README.md) · [独立的 Blender 摄影场景](Art/Rebuild/Cinema/README.md)
+非飞行状态下，`B` 在午后、蓝调和夜间切换。高画质增加逆光空气散射、傍晚及夜间湿地面反射、玻璃窗投影和角色、植被透光表现。跑跳按移动速度、转向、起落阶段调整步幅、手臂和身体重心。`F6` 可切换到均衡档。[实时画质说明](FeicuiCampus/Assets/FeicuiCampus/Scripts/World/Visual/README.md) · [独立的 Blender 摄影场景](Art/Rebuild/Cinema/README.md)
 
 室内采用自己的高度基准和防坠落范围，避免在地下室内场景中每帧重置角色。环翠路西门已按历史实景调整入口和分流设施，详见[校门资料](Art/Rebuild/Gates/README.md)。
 

@@ -73,6 +73,7 @@ namespace FeicuiCampus
             _player = player;
             _playerBody = player ? player.GetComponent<CharacterController>() : null;
             _sensorFrame = -1;
+            Traffic.Clear();
         }
 
         public static CampusNpc Create(Transform parent, Vector3 position, Quaternion rotation,
@@ -188,8 +189,8 @@ namespace FeicuiCampus
             _talkRemaining = Mathf.Max(0f, _talkRemaining - dt);
             _yieldRemaining = Mathf.Max(0f, _yieldRemaining - dt);
 
-            Vector3 position = transform.position;
-            float yawBefore = transform.eulerAngles.y;
+            Transform root = transform;
+            root.GetPositionAndRotation(out var position, out var facing);
             Vector3 toPlayer = _pedestrianPosition - position;
             bool playerNearby = _hasPedestrian && Mathf.Abs(toPlayer.y) < NearbyHeight
                 && Flat(toPlayer).sqrMagnitude < 4.1f * 4.1f;
@@ -245,12 +246,14 @@ namespace FeicuiCampus
             {
                 _desiredSpeed = 0f;
                 TickRest(dt);
-                if (!CanRoam)
-                    transform.rotation = Quaternion.RotateTowards(transform.rotation, _initialRotation, dt * 75f);
+                if (!CanRoam && facing != _initialRotation)
+                    root.rotation = Quaternion.RotateTowards(facing, _initialRotation, dt * 75f);
             }
 
-            Vector3 velocity = transform.InverseTransformDirection(Flat(transform.position - position)) / dt;
-            Animate(dt, gaze, velocity, Mathf.DeltaAngle(yawBefore, transform.eulerAngles.y) / dt);
+            bool priority = talking || _yieldRemaining > 0f || Time.time - _combatHealth.LastHit < .96f;
+            if (_frog.TryPopulationStep(root, new Pose(position, facing), dt, _player ? toPlayer.sqrMagnitude : 0f,
+                    priority, out float elapsed, out var velocity, out float turning))
+                Animate(elapsed, gaze, velocity, turning);
         }
 
         private void ApplyPeriod()
@@ -423,7 +426,9 @@ namespace FeicuiCampus
         {
             direction = Flat(direction);
             if (direction.sqrMagnitude < .004f) return;
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(direction), dt * degreesPerSecond);
+            var target = Quaternion.LookRotation(direction);
+            var current = transform.rotation;
+            if (current != target) transform.rotation = Quaternion.RotateTowards(current, target, dt * degreesPerSecond);
         }
 
         private static Vector3 Flat(Vector3 vector) => new Vector3(vector.x, 0f, vector.z);
@@ -441,20 +446,25 @@ namespace FeicuiCampus
             if (_sensorFrame == Time.frameCount) return;
             _sensorFrame = Time.frameCount;
             _hasPedestrian = _player && _player.isActiveAndEnabled && !_player.IsDriving;
-            if (_hasPedestrian)
-            {
-                _pedestrianPosition = _player.transform.position;
-                _pedestrianVelocity = _playerBody && _playerBody.enabled ? Flat(_playerBody.velocity) : Vector3.zero;
-            }
+            // Keep the distance origin current while driving, without enabling pedestrian avoidance.
+            _pedestrianPosition = _hasPedestrian ? _player.transform.position : _player ? _player.TrackedTransform.position : default;
+            _pedestrianVelocity = _hasPedestrian && _playerBody && _playerBody.enabled ? Flat(_playerBody.velocity) : Vector3.zero;
 
-            Traffic.Clear();
             var vehicles = CampusVehicle.NearbyCandidates;
+            int count = 0;
             for (int i = 0; i < vehicles.Count; ++i)
             {
                 var vehicle = vehicles[i];
-                if (!vehicle || !vehicle.TryGetComponent(out Rigidbody body)) continue;
-                Traffic.Add(new VehicleSample(vehicle.transform, Flat(body.linearVelocity)));
+                if (!vehicle) continue;
+                // Registry slots can move on disable. Rebind only when the vehicle or body changes.
+                var body = count < Traffic.Count && ReferenceEquals(Traffic[count].Vehicle, vehicle) ? Traffic[count].Body : null;
+                if (!body && !vehicle.TryGetComponent(out body)) continue;
+                var sample = new VehicleSample(vehicle, body);
+                if (count == Traffic.Count) Traffic.Add(sample);
+                else Traffic[count] = sample;
+                count++;
             }
+            if (count < Traffic.Count) Traffic.RemoveRange(count, Traffic.Count - count);
         }
 
         private static bool TryPedestrianYield(Vector3 position, Vector3 intent, out Vector3 focus, out Vector3 sidestep)
@@ -514,14 +524,18 @@ namespace FeicuiCampus
 
         private readonly struct VehicleSample
         {
+            internal readonly CampusVehicle Vehicle;
+            internal readonly Rigidbody Body;
             internal readonly Vector3 Position, Velocity, Right;
             private readonly Vector3 _forward;
 
-            internal VehicleSample(Transform vehicle, Vector3 velocity)
+            internal VehicleSample(CampusVehicle vehicle, Rigidbody body)
             {
-                Position = vehicle.position;
-                Velocity = velocity;
-                Right = Flat(vehicle.right).normalized;
+                Vehicle = vehicle;
+                Body = body;
+                vehicle.transform.GetPositionAndRotation(out Position, out var facing);
+                Velocity = Flat(body.linearVelocity);
+                Right = Flat(facing * Vector3.right).normalized;
                 _forward = Vector3.Cross(Right, Vector3.up);
             }
 

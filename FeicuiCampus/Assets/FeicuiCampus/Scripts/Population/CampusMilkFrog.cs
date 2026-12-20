@@ -72,21 +72,22 @@ namespace FeicuiCampus
             }
             _motionTime += delta;
             float nearDistance = _playerNear ? 6f : 4.9f;
-            bool near = _player && !_player.IsMounted && !_player.IsSwimming &&
-                        (_player.transform.position - transform.position).sqrMagnitude <= nearDistance * nearDistance;
+            Transform root = transform;
+            root.GetPositionAndRotation(out var before, out var facing);
+            Vector3 observer = _player ? _player.TrackedTransform.position : before;
+            float distanceSq = (observer - before).sqrMagnitude;
+            bool near = _player && !_player.IsMounted && !_player.IsSwimming && distanceSq <= nearDistance * nearDistance;
             if (near && !_playerNear && _motion != Motion.Laugh) Play(Motion.Wave);
             _playerNear = near;
 
-            Vector3 before = transform.position;
-            float yawBefore = transform.eulerAngles.y;
             if (_motion is Motion.Wave or Motion.Laugh)
             {
-                if (near) Face(_player.transform.position, 240f * delta);
+                if (near) Face(observer, 240f * delta);
                 if (_motionTime >= (_motion == Motion.Wave ? 2.6f : 5.2f)) Play(Motion.Idle);
             }
             else if (near)
             {
-                Face(_player.transform.position, 240f * delta);
+                Face(observer, 240f * delta);
                 Play(Motion.Idle);
             }
             else if (_motion == Motion.Idle && _motionTime >= _idleDuration)
@@ -110,10 +111,10 @@ namespace FeicuiCampus
                     Play(Motion.Idle);
                 }
             }
-            Vector3 step = transform.position - before;
-            step.y = 0f;
-            _frog.MascotPose(_motion, delta, transform.InverseTransformDirection(step) / delta,
-                Mathf.DeltaAngle(yawBefore, transform.eulerAngles.y) / delta);
+            bool priority = near || _motion is Motion.Wave or Motion.Laugh || Time.time - _health.LastHit < .96f;
+            if (_frog.TryPopulationStep(root, new Pose(before, facing), delta, distanceSq, priority,
+                    out float elapsed, out var velocity, out float turning))
+                _frog.MascotPose(_motion, elapsed, velocity, turning);
         }
 
         private float Face(Vector3 point, float turn)
@@ -122,8 +123,11 @@ namespace FeicuiCampus
             direction.y = 0f;
             if (direction.sqrMagnitude < .0001f) return 0f;
             Quaternion rotation = Quaternion.LookRotation(direction);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, rotation, turn);
-            return Quaternion.Angle(transform.rotation, rotation);
+            Quaternion current = transform.rotation;
+            if (current == rotation) return 0f;
+            Quaternion next = Quaternion.RotateTowards(current, rotation, turn);
+            transform.rotation = next;
+            return Quaternion.Angle(next, rotation);
         }
 
         private void Play(Motion motion)

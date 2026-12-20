@@ -30,8 +30,6 @@ namespace FeicuiCampus.Combat
         private CampusRocketLauncherModel rocketThirdPerson, rocketFirstPerson;
         private AudioSource audioSource;
         private CampusCombatHealth tagged;
-        private CampusRocketProjectile lastBlastRocket;
-        private int lastBlastFrame = -1;
         private float lastFire = -10f, lastTag = -10f, filledAt, nextFire;
         private bool refilling, fireOnPose, enabledInput;
 
@@ -127,8 +125,7 @@ namespace FeicuiCampus.Combat
                 float y = (IsAiming ? -.132f : -.19f) + breath;
                 float z = IsAiming ? .41f : .382f;
                 grip = view.TransformPoint(new Vector3(x, y - refill * .064f, z - Pulse * .011f));
-                if (rocket) hands.SetRocketGrip(view, IsAiming, Pulse);
-                else hands.SetGrip(view, false, IsAiming, LeftPunch, Punch, breath, grip);
+                if (!rocket) hands.SetGrip(view, false, IsAiming, LeftPunch, Punch, breath, grip);
             }
             else grip = hand ? hand.position + transform.forward * .046f : transform.position + transform.forward * .2f;
 
@@ -143,6 +140,7 @@ namespace FeicuiCampus.Combat
                 // launcher through the torso when the frog is turning or recovering.
                 Transform anchor = firstPerson ? view : transform;
                 launcher?.Pose(anchor, IsAiming || IsFiring, Pulse);
+                if (firstPerson && launcher) hands.SetRocketGrip(launcher.transform);
             }
             else
             {
@@ -163,6 +161,14 @@ namespace FeicuiCampus.Combat
             {
                 CampusRocketLauncherModel launcher = firstPerson ? rocketFirstPerson : rocketThirdPerson;
                 Vector3 muzzle = launcher != null && launcher.Muzzle != null ? launcher.Muzzle.position : grip + view.forward * .75f;
+                // Do not start the projectile beyond a wall when the muzzle clips through it.
+                var shoulder = transform.position + Vector3.up * 1.05f;
+                var offset = muzzle - shoulder;
+                if (offset.sqrMagnitude > .0001f && Nearest(shoulder, offset.normalized, offset.magnitude, out var cover))
+                {
+                    muzzle = cover.point + cover.normal * .12f;
+                    aim = cover.point;
+                }
                 Vector3 launchDirection = aim - muzzle;
                 if (launchDirection.sqrMagnitude < .001f) launchDirection = view.forward;
                 launcher?.Fire();
@@ -173,7 +179,7 @@ namespace FeicuiCampus.Combat
                         DirectDamage = 150f, SplashDamage = 105f, ProjectileRadius = .09f,
                         UseGravity = false, EnergyColor = new Color(.98f, .22f, .035f),
                         SmokeColor = new Color(.13f, .14f, .15f, .9f)
-                    }, OnRocketImpact);
+                    });
                 return;
             }
             if (Slot == 0) { PunchNearby(from, view); return; }
@@ -251,19 +257,6 @@ namespace FeicuiCampus.Combat
             tagged = other;
             lastTag = Time.time;
             return true;
-        }
-
-        private void OnRocketImpact(in CampusRocketProjectile.Impact impact)
-        {
-            // One projectile can report several colliders from the same overlap. Apply the
-            // campus blast once per rocket/frame, then let the manager fan it out to every
-            // registered object and nearby milk frog.
-            if (impact.Rocket == lastBlastRocket && lastBlastFrame == Time.frameCount) return;
-            lastBlastRocket = impact.Rocket;
-            lastBlastFrame = Time.frameCount;
-            CampusDestructionManager manager = CampusDestructionManager.Instance;
-            if (manager != null)
-                manager.ApplyBlast(impact.ExplosionCenter, 7.2f, 180f, gameObject, impact.Normal);
         }
 
         private void OnDestroy()

@@ -110,16 +110,14 @@ namespace FeicuiCampus
                     (striking ? new Vector3(-side * .102f, .116f, .31f) * punch : Vector3.zero));
         }
 
-        internal void SetRocketGrip(Transform view, bool aiming, float recoil)
+        internal void SetRocketGrip(Transform launcher)
         {
             Show(true, true);
-            float y = aiming ? -.14f : -.19f;
-            float z = aiming ? .37f : .34f;
-            float kick = Mathf.Clamp01(recoil);
-            Vector3 leftPoint = view.TransformPoint(new Vector3(-.205f, y + .018f * kick, z - .018f * kick));
-            Vector3 rightPoint = view.TransformPoint(new Vector3(.205f, y - .014f * kick, z + .008f));
-            left.SetPositionAndRotation(leftPoint, view.rotation * Quaternion.Euler(-12f, -18f, -20f));
-            right.SetPositionAndRotation(rightPoint, view.rotation * Quaternion.Euler(-12f, 18f, 20f));
+            // Both hands track the actual handle rails through recoil and the aim transition.
+            left.SetPositionAndRotation(launcher.TransformPoint(new Vector3(-.25f, -.032f, .235f)),
+                launcher.rotation * Quaternion.Euler(-12f, 12f, -24f));
+            right.SetPositionAndRotation(launcher.TransformPoint(new Vector3(.101f, -.032f, .235f)),
+                launcher.rotation * Quaternion.Euler(-12f, -12f, 24f));
         }
 
         internal void SwimHands(Transform view, float phase, float effort)

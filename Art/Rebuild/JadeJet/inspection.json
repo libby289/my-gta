@@ -1,0 +1,115 @@
+{
+  "file": "JadeJet.fbx",
+  "coordinates": "Unity convention in metres; derived from FBX, not a Unity runtime test",
+  "bounds": [
+    [
+      -2.698668,
+      -0.67,
+      -3.89
+    ],
+    [
+      2.698668,
+      1.435,
+      3.9
+    ]
+  ],
+  "anchors": {
+    "JetSeat": [
+      0.0,
+      0.165,
+      0.99
+    ],
+    "JetEye": [
+      0.0,
+      0.735,
+      1.31
+    ],
+    "JetBoard": [
+      3.14,
+      -0.67,
+      0.99
+    ],
+    "JetNose": [
+      0.0,
+      -0.046,
+      3.9
+    ],
+    "GearRoot": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "JetBombL": [
+      -1.369,
+      -0.215,
+      -0.533
+    ],
+    "JetNozzleL": [
+      -0.519,
+      0.069,
+      -3.697
+    ],
+    "JetNavL": [
+      -2.672,
+      0.14,
+      -0.885
+    ],
+    "JetBombR": [
+      1.369,
+      -0.215,
+      -0.533
+    ],
+    "JetNozzleR": [
+      0.519,
+      0.069,
+      -3.697
+    ],
+    "JetNavR": [
+      2.672,
+      0.14,
+      -0.885
+    ]
+  },
+  "triangles": 72284,
+  "by_mesh": {
+    "CanopyFrame": 5086,
+    "CanopyGlass": 2304,
+    "CockpitTub": 432,
+    "CrankedWings": 7132,
+    "ElevatorL": 1838,
+    "ElevatorR": 1838,
+    "FlightDeck": 4502,
+    "FormationLamps": 432,
+    "BayDoors": 536,
+    "LandingTrucks": 6360,
+    "HotSection": 1552,
+    "InletRamps": 1180,
+    "KeelPanels": 1004,
+    "Monocoque": 10556,
+    "NacelleHardware": 4232,
+    "PilotSeat": 1572,
+    "RakedFins": 4568,
+    "RescueMarks": 152,
+    "ServicePanels": 2132,
+    "SightCombiner": 660,
+    "TwinDucts": 5920,
+    "TwinIris": 5328,
+    "WingInlays": 2968
+  },
+  "material_slots": [
+    "JetAmber",
+    "JetCyan",
+    "JetDark",
+    "JetGlass",
+    "JetGreen",
+    "JetPaint",
+    "JetRed",
+    "JetSeatMat",
+    "JetSilver",
+    "JetTire"
+  ],
+  "uv_min": 0.0005166666815057397,
+  "uv_max": 0.9994831681251526,
+  "degenerate_uv": 0,
+  "degenerate_triangles": 0
+}

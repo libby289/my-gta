@@ -23,6 +23,7 @@ namespace FeicuiCampus
         private Transform _outside, _interiors;
         private CampusStreetlights _streetlights;
         private CampusDestructionManager _destruction;
+        private bool _verifyLaunch;
         private Transform _beacon;
         private Transform _beaconCore;
         private CampusNpc _guide, _librarian, _host;
@@ -53,8 +54,8 @@ namespace FeicuiCampus
         private void Awake()
         {
             // A hidden verification player has no foreground window to advance the first frame.
-            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-feicui-verify") >= 0)
-                Application.runInBackground = true;
+            _verifyLaunch = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-feicui-verify") >= 0;
+            if (_verifyLaunch) Application.runInBackground = true;
             Time.timeScale = 1;
             QualitySettings.vSyncCount = 1;
             Application.targetFrameRate = 60;
@@ -77,6 +78,7 @@ namespace FeicuiCampus
             var destructionHost = CampusGeometry.Child(transform, "Campus destruction manager");
             _destruction = destructionHost.AddComponent<CampusDestructionManager>();
             _destruction.ScanHierarchy(_outside);
+            CampusSceneryBudget.Bind(_outside, sceneCamera);
             _player = CampusGeometry.Child(transform, "Player · festival volunteer").AddComponent<CampusPlayer>();
             _player.transform.SetPositionAndRotation(CampusLayout.PlayerStart, CampusLayout.StartRotation);
             _player.Configure(sceneCamera);
@@ -104,6 +106,13 @@ namespace FeicuiCampus
             if (_player && _player.Frog && _player.Frog.IsInitialized && _hud && sceneCamera && _outside)
                 Debug.Log($"Feicui Campus ready {Application.version} | buildings={BuildingCount} | " +
                     $"exteriorNPCs={NpcCount} | graphics={(CampusRuntimeVisualQuality.High ? "high" : "balanced")}");
+            // A hidden smoke launch may skip rendering. Only the route samples rendered frames.
+            if (!_verifyLaunch) yield break;
+            var jet = _player.Fighter;
+            Debug.Log($"Campus verification | aircraft={(jet && jet.Seat && jet.Eye && jet.BombHardpoint)} " +
+                $"| damage owners={_destruction.RegisteredCount()} | display={Screen.width}x{Screen.height}");
+            if (!Application.isEditor && Array.IndexOf(Environment.GetCommandLineArgs(), "-feicui-route") >= 0)
+                yield return CampusVerificationRoute.Run(_player, _outside, _destruction);
         }
 
         private void PopulateExterior()
@@ -239,7 +248,12 @@ namespace FeicuiCampus
                 CampusRuntimeVisualQuality.Toggle();
                 _hud.Toast("画面设置", CampusRuntimeVisualQuality.High ? "高画质" : "均衡画质", 1.8f);
             }
-            if (keys != null && keys.bKey.wasPressedThisFrame) CycleCampusTime();
+            if (keys != null && keys.bKey.wasPressedThisFrame && !_player.IsFlying) CycleCampusTime();
+            if (keys != null && keys.f8Key.wasPressedThisFrame && _inside == null)
+            {
+                _destruction.ResetAll();
+                _hud.Toast("校园已复原", "建筑和设施已恢复 · 校园节进度不变", 2.5f);
+            }
             Vector3 pos = _player.TrackedTransform.position;
             // Interiors have their own floor datum, well below the outdoor lake bed.
             bool outOfBounds = _inside != null ? _inside.NeedsRecovery(pos) :
@@ -414,7 +428,7 @@ namespace FeicuiCampus
             }
             foreach (var door in CampusCollegeDoor.All)
             {
-                if ((door.Gate - position).sqrMagnitude > 36f) continue;
+                if ((door.Gate - position).sqrMagnitude > 36f || _destruction.Ruined(door.Building.Id)) continue;
                 if (!CrossedDoor(door.Local(previous), door.Local(position), CampusCollegeDoor.Plane, CampusCollegeDoor.Deck,
                         true, out float offset)) continue;
                 Enter(door.Building, offset, door.Exit, door.Rotation);
@@ -422,6 +436,7 @@ namespace FeicuiCampus
             }
             foreach (CampusBuilding building in CampusLayout.Buildings)
             {
+                if (_destruction.Ruined(building.Id)) continue;
                 if (building.Id == "library" && (CampusLibrarySide.Entrance(building) - position).sqrMagnitude < 49f &&
                     CrossedDoor(CampusLibrarySide.ToLocal(building, previous), CampusLibrarySide.ToLocal(building, position),
                         CampusLibrarySide.CrossPlane, CampusLibrarySide.Ground, true, out float sideX))
@@ -466,14 +481,14 @@ namespace FeicuiCampus
             foreach (var b in CampusLayout.Buildings)
             {
                 float d = (position - NearestEntrance(b, position)).sqrMagnitude;
-                if (d >= shortest) continue;
+                if (d >= shortest || _destruction.Ruined(b.Id)) continue;
                 shortest = d;
                 nearest = b;
             }
             foreach (var door in CampusCollegeDoor.All)
             {
                 float d = (position - door.Exit).sqrMagnitude;
-                if (d >= shortest) continue;
+                if (d >= shortest || _destruction.Ruined(door.Building.Id)) continue;
                 shortest = d;
                 nearest = door.Building;
             }
@@ -640,6 +655,7 @@ namespace FeicuiCampus
         {
             if (_inside != null) return _progress == 1 && _activeBuilding.Id == "library" ? _inside.Service : null;
             if (_progress == 0) return _guide.transform.position;
+            if (_progress == 1 && _destruction.Ruined("library")) return null;
             if (_progress == 1) return NearestEntrance(CampusLayout.Building("library"), _player.TrackedTransform.position);
             if (_progress == 2) return CampusLayout.PavilionView;
             if (_progress == 3) return _host.transform.position;
@@ -651,7 +667,8 @@ namespace FeicuiCampus
             switch (_progress)
             {
                 case 0: return "前往北入口 · 与志愿者徐宁交谈";
-                case 1: return _inside != null && _activeBuilding.Id == "library" ? "前往借阅台 · 领取纪念册" : "前往翡翠湖图书馆 · 领取纪念册";
+                case 1: if (_destruction.Ruined("library")) return "图书馆已倒塌 · 在室外按 F8 复原校园";
+                    return _inside != null && _activeBuilding.Id == "library" ? "前往借阅台 · 领取纪念册" : "前往翡翠湖图书馆 · 领取纪念册";
                 case 2: return "前往湖畔观景台 · 记录合影";
                 case 3: return "回到东风广场旁 · 交付纪念册与合影";
                 default: return "校园节已开场 · 自由漫游";

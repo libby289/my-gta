@@ -1,0 +1,11 @@
+2026/12/20 16:53:11
+mapped=48/48 registered=445 buildings=68
+destroyed=48/48, remains=48 ground=True/True
+reset=48/48 ground=True/True
+bomb 1 hp=110
+bomb 2 hp=0
+gate slots restored=True hp=280
+aux=20/20 ground=True/True
+fixture blast: prop:shore:LakeshoreRail3m:4 destroyed=True still visible=False affected=1/377 ground=True/True
+initial overlap: reports=1, delta=150
+end

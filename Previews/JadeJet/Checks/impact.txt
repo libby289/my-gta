@@ -1,0 +1,10 @@
+2026/12/20 16:52:55
+start: 0.000s hp=420/420 stage=Intact colliders=19 renderers=3 other=420 ground=True fx=0
+rocket=Player · festival volunteer at=(150.41, 1.54, 472.69) forward=(-0.99, 0.16, 0.00) target=(129.53, 5.31, 472.65)
+hit: 0.475s hp=270/420 stage=Scuffed colliders=19 renderers=3 other=420 ground=True fx=3
+damage: 3.405s hp=270/420 stage=Scuffed colliders=19 renderers=3 other=420 ground=True fx=0
+second: 1.453s hp=120/420 stage=Damaged colliders=19 renderers=3 other=420 ground=True fx=1
+third: 0.988s hp=0/420 stage=Destroyed colliders=0 renderers=0 other=420 ground=True fx=3
+settled: 4.902s hp=0/420 stage=Destroyed colliders=0 renderers=0 other=420 ground=True fx=0
+restored: 5.387s hp=420/420 stage=Intact colliders=19 renderers=3 other=420 ground=True fx=0
+end

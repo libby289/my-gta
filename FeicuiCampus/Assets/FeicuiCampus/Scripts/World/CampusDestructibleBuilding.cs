@@ -1,89 +1,170 @@
-using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
-/// <summary>建筑分阶段破坏组件。默认不移除室内/通道主体，只切换显式配置的外观变体。</summary>
-public class CampusDestructibleBuilding : CampusDestructibleObject
+/// <summary>Reuse the actual exterior meshes, UVs and material slots, including non-readable
+/// imported FBXs. Only a damaged shell needs fracture materials, only a falling one needs cuts.</summary>
+public sealed class CampusDestructibleBuilding : CampusDestructibleObject
 {
-    [Serializable]
-    public sealed class BuildingDamagePart
-    {
-        public string partId;
-        public Transform intact;
-        public Transform damaged;
-        public Transform critical;
-        public Transform rubble;
-        public bool preserveCollider = true;
-    }
+    private static readonly int Slice = Shader.PropertyToID("_Slice");
+    private static readonly int[] Scar = { Shader.PropertyToID("_StrikeA"), Shader.PropertyToID("_StrikeB"), Shader.PropertyToID("_StrikeC") };
+    private readonly Dictionary<Material, Material> finishes = new();
+    private readonly Dictionary<MeshRenderer, Material[]> original = new();
+    private readonly Vector4[] strikes = new Vector4[3];
+    private int cursor;
+    private Bounds bounds;
+    private Coroutine collapse;
 
-    [Header("Building Safety")]
-    public bool preserveInteriorAndPassages = true;
-    public bool allowStructuralCollapse;
-    public BuildingDamagePart[] damageParts;
-    public Transform debrisRoot;
-    [Min(0f)] public float collapseDelay = .25f;
-    private readonly Dictionary<Transform, bool> initialActive = new Dictionary<Transform, bool>();
+    // A local breach, not a global wash over every window, letter and unrelated wall.
+    protected override void UpdateDamageMaterial(float fraction) { }
 
-    protected override void Awake()
+    private void BindShell()
     {
-        if (preserveInteriorAndPassages) allowDestroyedVisualState = false;
-        base.Awake();
-        CachePartStates();
-        SetPartStage(DamageStage.Intact);
-        if (debrisRoot != null) debrisRoot.gameObject.SetActive(false);
-    }
-
-    protected override void OnDamageStageChanged(DamageStage previous, DamageStage next, Vector3 hitPoint, Vector3 hitNormal)
-    {
-        SetPartStage(next);
-        if (next == DamageStage.Destroyed && allowStructuralCollapse && !preserveInteriorAndPassages && debrisRoot != null) debrisRoot.gameObject.SetActive(true);
-    }
-
-    protected override void OnResetState()
-    {
-        foreach (var entry in initialActive) if (entry.Key != null) entry.Key.gameObject.SetActive(entry.Value);
-        if (debrisRoot != null) debrisRoot.gameObject.SetActive(false);
-        SetPartStage(DamageStage.Intact);
-    }
-
-    public override void ApplyBlast(Vector3 center, float radius, float damage, GameObject instigator = null)
-    {
-        base.ApplyBlast(center, radius, damage, instigator);
-        if (preserveInteriorAndPassages && debrisRoot != null) debrisRoot.gameObject.SetActive(false);
-    }
-
-    private void CachePartStates()
-    {
-        if (damageParts != null) foreach (var part in damageParts)
+        var shader = Resources.Load<Shader>("CampusFracture");
+        bool started = false;
+        foreach (var state in rendererStates)
         {
-            if (part == null) continue;
-            Cache(part.intact); Cache(part.damaged); Cache(part.critical); Cache(part.rubble);
-        }
-        Cache(debrisRoot);
-    }
-
-    private void Cache(Transform value)
-    {
-        if (value != null && !initialActive.ContainsKey(value)) initialActive.Add(value, value.gameObject.activeSelf);
-    }
-
-    private void SetPartStage(DamageStage stage)
-    {
-        if (damageParts == null) return;
-        foreach (var part in damageParts)
-        {
-            if (part == null) continue;
-            Transform selected = part.intact;
-            if (stage == DamageStage.Damaged) selected = part.damaged != null ? part.damaged : part.intact;
-            if (stage == DamageStage.Critical) selected = part.critical != null ? part.critical : (part.damaged != null ? part.damaged : part.intact);
-            if (stage == DamageStage.Destroyed) selected = part.rubble != null ? part.rubble : (part.critical != null ? part.critical : (part.damaged != null ? part.damaged : part.intact));
-            ToggleVariants(part, selected);
+            if (!state.enabled || state.renderer is not MeshRenderer r || !r || !r.TryGetComponent<MeshFilter>(out var mf) || !mf.sharedMesh) continue;
+            if (!started) { bounds = r.bounds; started = true; }
+            else bounds.Encapsulate(r.bounds);
+            if (!shader || !shader.isSupported) continue;
+            var source = r.sharedMaterials;
+            var damaged = (Material[])source.Clone();
+            bool modified = false;
+            for (int i = 0; i < source.Length; i++)
+            {
+                var m = source[i];
+                if (!m || !m.HasProperty("_BaseColor")) continue;
+                if (!finishes.TryGetValue(m, out var copy))
+                {
+                    copy = new Material(shader) { name = "Fracture · " + m.name, hideFlags = HideFlags.DontSave };
+                    copy.SetColor("_BaseColor", m.GetColor("_BaseColor"));
+                    if (m.HasProperty("_BaseMap") && m.GetTexture("_BaseMap"))
+                    {
+                        copy.SetTexture("_BaseMap", m.GetTexture("_BaseMap"));
+                        copy.SetTextureScale("_BaseMap", m.GetTextureScale("_BaseMap"));
+                        copy.SetTextureOffset("_BaseMap", m.GetTextureOffset("_BaseMap"));
+                    }
+                    if (m.HasProperty("_Smoothness")) copy.SetFloat("_Smoothness", m.GetFloat("_Smoothness"));
+                    if (m.HasProperty("_EmissionColor") && m.IsKeywordEnabled("_EMISSION"))
+                    {
+                        copy.SetColor("_EmissionColor", m.GetColor("_EmissionColor"));
+                        if (m.HasProperty("_EmissionMap") && m.GetTexture("_EmissionMap"))
+                            copy.SetTexture("_EmissionMap", m.GetTexture("_EmissionMap"));
+                    }
+                    finishes.Add(m, copy);
+                }
+                modified = true;
+                damaged[i] = copy;
+            }
+            if (!modified) continue;
+            original.Add(r, source);
+            r.sharedMaterials = damaged;
         }
     }
 
-    private static void ToggleVariants(BuildingDamagePart part, Transform selected)
+    protected override void OnStrike(Vector3 point, Vector3 normal, float damage)
     {
-        var variants = new[] { part.intact, part.damaged, part.critical, part.rubble };
-        foreach (var variant in variants) if (variant != null) variant.gameObject.SetActive(variant == selected);
+        if (original.Count == 0) BindShell();
+        float radius = Mathf.Clamp(Mathf.Sqrt(damage) * .176f, .42f, 3.6f);
+        int slot = -1;
+        for (int i = 0; i < strikes.Length; ++i)
+            if (strikes[i].w > 0 && ((Vector3)strikes[i] - point).sqrMagnitude < radius * radius)
+            {
+                slot = i;
+                radius = Mathf.Min(5.7f, strikes[i].w + radius * .58f);
+                break;
+            }
+        if (slot < 0) slot = cursor++ % strikes.Length;
+        strikes[slot] = new Vector4(point.x, point.y, point.z, radius);
+        foreach (var copy in finishes.Values)
+        {
+            copy.SetVector(Scar[slot], strikes[slot]);
+            copy.SetFloat("_StrikeTime", Time.time);
+        }
+        if (!IsDestroyed) return;
+        var manager = CampusDestructionManager.Instance;
+        if (manager) CampusRubble.Collapse(manager.Effects, bounds, point, CampusRubble.Stone);
+        var view = Camera.main;
+        if (original.Count == 0 || !view || bounds.SqrDistance(view.transform.position) > 650f * 650f)
+        {
+            ReleaseShell();
+            return;
+        }
+        collapse = StartCoroutine(Fall(point));
     }
+
+    private IEnumerator Fall(Vector3 point)
+    {
+        // The original colliders and renderers have been retired by ApplyDestroyedState.
+        // Section masks meet at identical world coordinates until the impact wave arrives.
+        bool alongX = bounds.size.x >= bounds.size.z;
+        float extent = Mathf.Max(1f, alongX ? bounds.size.x : bounds.size.z);
+        float low = alongX ? bounds.min.x : bounds.min.z;
+        float height = Mathf.Max(1f, bounds.size.y);
+        int count = Mathf.Clamp(Mathf.CeilToInt(extent / 17f), 3, 6);
+        float delay = Mathf.Clamp(height * .017f, .42f, .86f);
+        float duration = .93f + Mathf.Clamp01(height / 55f) * .62f;
+        foreach (var copy in finishes.Values)
+        {
+            copy.SetVector("_Envelope", new Vector4(low, extent, Mathf.Max(0f, bounds.min.y), height));
+            copy.SetVector("_Wave", new Vector4(Time.time, duration, delay, Mathf.Clamp01(((alongX ? point.x : point.z) - low) / extent)));
+            copy.SetVector("_Axis", alongX ? Vector3.right : Vector3.forward);
+        }
+        var block = new MaterialPropertyBlock();
+        foreach (var pair in original)
+        {
+            var source = pair.Key;
+            if (!source || !source.gameObject.activeInHierarchy || !source.TryGetComponent<MeshFilter>(out var mf)) continue;
+            var aabb = source.bounds;
+            var materials = source.sharedMaterials;
+            var localBounds = source.localBounds;
+            // Expand culling for falling roofs and ornaments; keep the original mesh untouched.
+            localBounds.Expand(2f * height / Mathf.Max(.001f, source.transform.lossyScale.magnitude * .577f));
+            for (int i = 0; i < count; i++)
+            {
+                float left = low + extent * i / count;
+                float right = low + extent * (i + 1) / count;
+                if ((alongX ? aabb.max.x : aabb.max.z) < left - 2f || (alongX ? aabb.min.x : aabb.min.z) > right + 2f) continue;
+                var section = new GameObject("Section " + i);
+                section.transform.SetParent(source.transform, false);
+                section.AddComponent<MeshFilter>().sharedMesh = mf.sharedMesh;
+                var renderer = section.AddComponent<MeshRenderer>();
+                renderer.sharedMaterials = materials;
+                renderer.localBounds = localBounds;
+                renderer.shadowCastingMode = source.shadowCastingMode;
+                renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+                block.SetVector(Slice, new Vector4(i, count, (i % 2 == 0 ? 1 : -1), (i * 13 % 7) * .015f));
+                renderer.SetPropertyBlock(block);
+                sections.Add(section);
+            }
+        }
+        yield return new WaitForSeconds(duration + delay + .18f);
+        collapse = null;
+        ReleaseShell();
+    }
+
+    private readonly List<GameObject> sections = new();
+    private void ReleaseShell()
+    {
+        if (collapse != null) StopCoroutine(collapse);
+        collapse = null;
+        foreach (var part in sections) if (part) { part.SetActive(false); Destroy(part); }
+        sections.Clear();
+        foreach (var entry in original) if (entry.Key) entry.Key.sharedMaterials = entry.Value;
+        original.Clear();
+        foreach (var material in finishes.Values) if (material) Destroy(material);
+        finishes.Clear();
+        System.Array.Clear(strikes, 0, strikes.Length);
+        cursor = 0;
+    }
+
+    protected override void OnResetState() => ReleaseShell();
+    protected override void OnDisable()
+    {
+        if (IsDestroyed) ReleaseShell();
+        base.OnDisable();
+    }
+    private void OnDestroy() => ReleaseShell();
 }

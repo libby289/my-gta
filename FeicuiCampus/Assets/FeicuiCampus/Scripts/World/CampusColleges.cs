@@ -151,10 +151,6 @@ namespace FeicuiCampus
         }
 
         private const string Root = "Rebuild/Colleges/";
-        private readonly GameObject[] instances = new GameObject[Models.Length];
-        private readonly bool[] missing = new bool[Models.Length];
-        private float nextCheck;
-
         public static void Build(Transform parent)
         {
             if (parent && parent.GetComponentInChildren<CampusColleges>(true)) return;
@@ -163,35 +159,19 @@ namespace FeicuiCampus
             root.gameObject.AddComponent<CampusColleges>().Refresh();
         }
 
-        private void LateUpdate()
-        {
-            if (Time.unscaledTime >= nextCheck) Refresh();
-        }
-
+        // Load the ten shells together, before registering exterior damage and doors.
+        // Distance LOD remains on the GPU side; no synchronous imports on the drive.
         private void Refresh()
         {
-            nextCheck = Time.unscaledTime + .35f;
-            Camera view = Camera.main;
-            Vector3 eye = view ? transform.InverseTransformPoint(view.transform.position) : Vector3.zero;
-            float reach = view ? Mathf.Clamp(view.farClipPlane + 100f, 375f, 700f) : float.PositiveInfinity;
             for (int i = 0; i < Models.Length; i++)
             {
-                float distance = (Pivots[i] - new Vector2(eye.x, eye.z)).sqrMagnitude;
-                if (instances[i])
-                {
-                    // Keep loaded shells and physics in place even when the camera moves away.
-                    continue;
-                }
-                if (missing[i] || distance > reach * reach) continue;
                 GameObject model = Resources.Load<GameObject>(Root + Models[i]);
                 if (!model)
                 {
-                    missing[i] = true;
                     Debug.LogError("Missing college model " + Models[i], this);
                     continue;
                 }
                 var instance = Instantiate(model, transform, false);
-                instances[i] = instance;
                 instance.name = Models[i];
                 var tr = instance.transform;
                 tr.localPosition = new Vector3(Pivots[i].x, 0, Pivots[i].y);
@@ -224,6 +204,8 @@ namespace FeicuiCampus
                 {
                     var near = CampusCollegeDetails.Attach(transform, Models[i], Entrances[i], Approaches[i],
                         envelope, fittings);
+                    var porch = transform.Find(Models[i] + " · 外门厅");
+                    if (porch) porch.SetParent(tr, true);
                     var group = instance.AddComponent<LODGroup>();
                     group.SetLODs(new[] {
                         new LOD(.15f, near),

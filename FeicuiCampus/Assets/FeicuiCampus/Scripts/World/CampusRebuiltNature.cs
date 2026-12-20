@@ -70,11 +70,19 @@ namespace FeicuiCampus
             float scale = height / meshes[0].bounds.max.y;
             float width = .91f + (variant >> 3 & 31) / 31f * .20f;
             root.localScale = new Vector3(scale * width, scale, scale * width);
+
+            // PC's 2.35 LOD bias kept full trees down to 11% of the screen and mid trees to 3%.
+            // Keep the original thresholds on low-bias tiers. Let each camera's native LODGroup
+            // select detail; only undergrowth, never the distant canopy, drops out earlier.
+            float bias = Mathf.Clamp(QualitySettings.lodBias, 1f, 2.5f);
+            float near = Mathf.Max(.26f, .18f * bias);
+            float mid = Mathf.Max(.073f, .06f * bias);
+            float cull = tree ? .002f : .009f * bias;
             var levels = new[]
             {
-                new LOD(.26f, new Renderer[] { AddMesh(root, "LOD 0", meshes[0], _foliage, true) }),
-                new LOD(.073f, new Renderer[] { AddMesh(root, "LOD 1", meshes[1], _foliage, tree) }),
-                new LOD(tree ? .002f : .009f, new Renderer[] { AddMesh(root, "LOD 2", meshes[2], _foliage, false) })
+                new LOD(near, new Renderer[] { AddMesh(root, "LOD 0", meshes[0], _foliage, true) }),
+                new LOD(mid, new Renderer[] { AddMesh(root, "LOD 1", meshes[1], _foliage, tree) }),
+                new LOD(cull, new Renderer[] { AddMesh(root, "LOD 2", meshes[2], _foliage, false) })
             };
             SetLevels(root, levels);
             return true;

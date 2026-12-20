@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using UnityEngine;
 
 namespace FeicuiCampus.Combat
@@ -19,8 +18,8 @@ namespace FeicuiCampus.Combat
             public float Lifetime = 12f;
             public float ExplosionRadius = 9f;
             public float ExplosionImpulse = 1200f;
-            public float DirectDamage = 140f;
-            public float SplashDamage = 100f;
+            public float DirectDamage = 310f;
+            public float SplashDamage = 160f;
             public float ProjectileRadius = .18f;
             public Vector3 InitialVelocity;
             public Vector3 Gravity = new Vector3(0f, -15.5f, 0f);
@@ -87,15 +86,14 @@ namespace FeicuiCampus.Combat
         public delegate void ImpactHandler(in Impact impact);
 
         private static readonly Stack<CampusBombProjectile> Pool = new Stack<CampusBombProjectile>(12);
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void BeginSession() => Pool.Clear();
+
         private static readonly RaycastHit[] CastHits = new RaycastHit[64];
         private static readonly Collider[] OverlapHits = new Collider[256];
         private static readonly HashSet<Rigidbody> VisitedBodies = new HashSet<Rigidbody>(128);
         private static readonly HashSet<Collider> VisitedColliders = new HashSet<Collider>(128);
         private static readonly LaunchSettings Defaults = new LaunchSettings();
-        private static MethodInfo destructionBlastMethod;
-        private static PropertyInfo destructionInstanceProperty;
-        private static bool destructionReflectionChecked;
-
         private Transform ownerRoot;
         private SphereCollider collisionSphere;
         private Transform visual;
@@ -106,7 +104,7 @@ namespace FeicuiCampus.Combat
         private Vector3 direction;
         private float expiresAt;
         private bool active;
-        private bool exploded;
+        private bool exploded, checkOrigin;
 
         public ImpactHandler ImpactCallback { get; set; }
         public bool IsLaunched => active;
@@ -137,26 +135,27 @@ namespace FeicuiCampus.Combat
             velocity = direction * settings.Speed + settings.InitialVelocity;
             transform.SetPositionAndRotation(position, Quaternion.LookRotation(direction, Vector3.up));
             collisionSphere.radius = settings.ProjectileRadius;
-            collisionSphere.enabled = true;
+            collisionSphere.enabled = false; // Query-only: the sweep below owns the first impact.
             expiresAt = Time.time + settings.Lifetime;
             ImpactCallback = impactCallback;
             active = true;
             exploded = false;
             gameObject.SetActive(true);
+            checkOrigin = true;
             UpdateVisualScale();
         }
 
         private static CampusBombProjectile Acquire()
         {
             CampusBombProjectile bomb;
-            if (Pool.Count > 0)
+            while (Pool.Count > 0)
             {
                 bomb = Pool.Pop();
+                if (!bomb) continue;
                 bomb.gameObject.SetActive(true);
                 return bomb;
             }
             var root = new GameObject("Campus Fiction Bomb Projectile");
-            root.hideFlags = HideFlags.DontSave;
             bomb = root.AddComponent<CampusBombProjectile>();
             return bomb;
         }
@@ -164,11 +163,6 @@ namespace FeicuiCampus.Combat
         private void EnsureBuilt()
         {
             if (collisionSphere != null) return;
-            var rb = gameObject.AddComponent<Rigidbody>();
-            rb.isKinematic = true;
-            rb.useGravity = false;
-            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
-
             collisionSphere = gameObject.AddComponent<SphereCollider>();
             collisionSphere.isTrigger = true;
             collisionSphere.radius = .18f;
@@ -204,7 +198,7 @@ namespace FeicuiCampus.Combat
 
         private void Update()
         {
-            if (!active || exploded) return;
+            if (!active || exploded || Time.deltaTime <= 0f) return;
             if (Time.time >= expiresAt)
             {
                 Explode(transform.position, -direction, null);
@@ -213,6 +207,19 @@ namespace FeicuiCampus.Combat
 
             float dt = Mathf.Max(.0001f, Time.deltaTime);
             Vector3 start = transform.position;
+            if (checkOrigin)
+            {
+                checkOrigin = false;
+                int overlaps = Physics.OverlapSphereNonAlloc(start, collisionSphere.radius, OverlapHits,
+                    settings.CollisionMask, settings.HitTriggers ? QueryTriggerInteraction.Collide : QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < overlaps; i++)
+                {
+                    Collider c = OverlapHits[i];
+                    if (!c || IsOwnedCollider(c)) continue;
+                    Explode(start, -direction, c);
+                    return;
+                }
+            }
             if (settings.UseGravity) velocity += settings.Gravity * dt;
             direction = velocity.sqrMagnitude > .0001f ? velocity.normalized : direction;
             Vector3 end = start + velocity * dt;
@@ -247,18 +254,9 @@ namespace FeicuiCampus.Combat
             return found;
         }
 
-        private void OnTriggerEnter(Collider other)
-        {
-            if (!active || exploded || other == null || IsOwnedCollider(other)) return;
-            Vector3 point = other.ClosestPoint(transform.position);
-            Vector3 normal = point - transform.position;
-            if (normal.sqrMagnitude < .0001f) normal = -direction;
-            Explode(point, normal.normalized, other);
-        }
-
         private bool IsOwnedCollider(Collider other)
         {
-            return ownerRoot != null && (other.transform == ownerRoot || other.transform.IsChildOf(ownerRoot));
+            return other.transform.IsChildOf(transform) || (ownerRoot && other.transform.IsChildOf(ownerRoot));
         }
 
         private void Explode(Vector3 point, Vector3 normal, Collider directCollider)
@@ -267,11 +265,14 @@ namespace FeicuiCampus.Combat
             exploded = true;
             active = false;
             collisionSphere.enabled = false;
-            CampusBombVfx.Play(point, normal, settings);
-            TryApplyDestructionManager(point, normal);
+            CampusRocketVfx.PlayExplosion(point, normal, Mathf.Clamp(settings.ExplosionRadius / 5f, 1.45f, 2.6f),
+                settings.FireColor, settings.SmokeColor);
 
             VisitedBodies.Clear();
             VisitedColliders.Clear();
+            var manager = CampusDestructionManager.Instance;
+            if (manager) manager.ApplyProjectile(point, normal, directCollider, settings.ExplosionRadius,
+                settings.DirectDamage, settings.SplashDamage, ownerRoot ? ownerRoot.gameObject : null);
             if (directCollider != null && !IsOwnedCollider(directCollider))
                 ReportImpact(directCollider, point, normal, settings.DirectDamage, true);
 
@@ -289,7 +290,8 @@ namespace FeicuiCampus.Combat
                 }
                 else if (!VisitedColliders.Add(hit)) continue;
 
-                Vector3 hitPoint = hit.ClosestPoint(point);
+                if (!hitBody && ImpactCallback == null) continue;
+                Vector3 hitPoint = CampusDestructibleObject.SurfacePoint(hit, point);
                 Vector3 offset = hitPoint - point;
                 float distance = offset.magnitude;
                 float falloff = 1f - Mathf.Clamp01(distance / Mathf.Max(.01f, settings.ExplosionRadius));
@@ -297,7 +299,7 @@ namespace FeicuiCampus.Combat
                 if (hitBody != null && !hitBody.isKinematic)
                     hitBody.AddForceAtPosition(push * settings.ExplosionImpulse * falloff, hitPoint, ForceMode.Impulse);
                 float damage = Mathf.Lerp(0f, settings.SplashDamage, falloff * falloff);
-                ReportImpact(hit, hitPoint, push, damage, hit == directCollider);
+                if (hit != directCollider) ReportImpact(hit, hitPoint, push, damage, false);
             }
             ReleaseToPool();
         }
@@ -327,35 +329,6 @@ namespace FeicuiCampus.Combat
             if (visual == null) return;
             float scale = Mathf.Clamp(settings.ProjectileRadius / .18f, .45f, 3f);
             visual.localScale = Vector3.one * scale;
-        }
-
-        private void TryApplyDestructionManager(Vector3 point, Vector3 normal)
-        {
-            if (!destructionReflectionChecked)
-            {
-                destructionReflectionChecked = true;
-                Type type = Type.GetType("CampusDestructionManager");
-                if (type != null)
-                {
-                    destructionInstanceProperty = type.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static);
-                    destructionBlastMethod = type.GetMethod("ApplyBlast", BindingFlags.Public | BindingFlags.Instance,
-                        null, new[] { typeof(Vector3), typeof(float), typeof(float), typeof(GameObject), typeof(Vector3) }, null);
-                }
-            }
-            if (destructionInstanceProperty == null || destructionBlastMethod == null) return;
-            object instance = destructionInstanceProperty.GetValue(null);
-            if (instance == null) return;
-            try
-            {
-                destructionBlastMethod.Invoke(instance, new object[]
-                {
-                    point, settings.ExplosionRadius, settings.SplashDamage, ownerRoot != null ? ownerRoot.gameObject : gameObject, normal
-                });
-            }
-            catch (Exception)
-            {
-                // Optional integration: a missing or temporarily unavailable manager must not stop the bomb.
-            }
         }
 
         private static Material MakeLit(string name, Color color, float metallic, float smoothness)
@@ -401,131 +374,13 @@ namespace FeicuiCampus.Combat
         private static void RemovePrimitiveCollider(GameObject part)
         {
             var collider = part.GetComponent<Collider>();
-            if (collider != null) Destroy(collider);
+            if (collider != null) { collider.enabled = false; Destroy(collider); }
         }
 
-        private sealed class CampusBombVfx : MonoBehaviour
+        private void OnDestroy()
         {
-            private static readonly Stack<CampusBombVfx> Pool = new Stack<CampusBombVfx>(8);
-            private ParticleSystem fire;
-            private ParticleSystem smoke;
-            private ParticleSystem debris;
-            private Light flash;
-            private float endAt;
-            private Transform ring;
-            private Material ringMaterial;
-
-            public static void Play(Vector3 position, Vector3 normal, LaunchSettings settings)
-            {
-                var fx = Acquire();
-                fx.transform.position = position;
-                fx.transform.rotation = Quaternion.LookRotation(normal.sqrMagnitude > .001f ? normal : Vector3.up);
-                fx.PlayInternal(settings);
-            }
-
-            private static CampusBombVfx Acquire()
-            {
-                if (Pool.Count > 0)
-                {
-                    var pooled = Pool.Pop();
-                    pooled.gameObject.SetActive(true);
-                    return pooled;
-                }
-                var go = new GameObject("Campus Bomb Cinematic VFX");
-                go.hideFlags = HideFlags.DontSave;
-                var fx = go.AddComponent<CampusBombVfx>();
-                fx.Build();
-                return fx;
-            }
-
-            private void Build()
-            {
-                fire = MakeParticle("Fireball", ParticleSystemRenderMode.Billboard, 150, .1f, .52f, .15f);
-                smoke = MakeParticle("Pressure Smoke", ParticleSystemRenderMode.Billboard, 120, .7f, 2.8f, .7f);
-                debris = MakeParticle("Debris", ParticleSystemRenderMode.Stretch, 180, .45f, 6f, .06f);
-                ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder).transform;
-                ring.name = "Blast Shock Ring";
-                ring.SetParent(transform, false);
-                ring.localPosition = Vector3.zero;
-                ring.localScale = new Vector3(.1f, .018f, .1f);
-                RemovePrimitiveCollider(ring.gameObject);
-                ringMaterial = MakeEmission("Shock Ring", new Color(1f, .42f, .08f, .72f), 8f);
-                ring.GetComponent<Renderer>().sharedMaterial = ringMaterial;
-                var lightObject = new GameObject("Blast Flash");
-                lightObject.transform.SetParent(transform, false);
-                flash = lightObject.AddComponent<Light>();
-                flash.type = LightType.Point;
-                flash.range = 28f;
-                flash.shadows = LightShadows.None;
-            }
-
-            private void PlayInternal(LaunchSettings settings)
-            {
-                float scale = Mathf.Clamp(settings.ExplosionRadius / 8f, .55f, 2.4f);
-                var fireMain = fire.main;
-                fireMain.startColor = new ParticleSystem.MinMaxGradient(settings.FireColor, Color.white);
-                fireMain.startSize = new ParticleSystem.MinMaxCurve(.35f * scale, 1.7f * scale);
-                fireMain.startLifetime = new ParticleSystem.MinMaxCurve(.18f, .45f);
-                fire.transform.localScale = Vector3.one * scale;
-                fire.Emit(Mathf.Clamp(Mathf.RoundToInt(42f * scale), 20, 140));
-
-                var smokeMain = smoke.main;
-                smokeMain.startColor = new ParticleSystem.MinMaxGradient(settings.SmokeColor, new Color(.28f, .27f, .25f, .76f));
-                smokeMain.startSize = new ParticleSystem.MinMaxCurve(.8f * scale, 2.8f * scale);
-                smokeMain.startLifetime = new ParticleSystem.MinMaxCurve(1.1f, 2.7f);
-                smoke.transform.localScale = Vector3.one * scale;
-                smoke.Emit(Mathf.Clamp(Mathf.RoundToInt(30f * scale), 18, 96));
-
-                var debrisMain = debris.main;
-                debrisMain.startColor = new ParticleSystem.MinMaxGradient(settings.DebrisColor, Color.gray);
-                debrisMain.startSpeed = new ParticleSystem.MinMaxCurve(3f * scale, 15f * scale);
-                debrisMain.startSize = new ParticleSystem.MinMaxCurve(.025f * scale, .14f * scale);
-                debris.Emit(Mathf.Clamp(Mathf.RoundToInt(settings.ExplosionRadius * 5f), 24, 120));
-
-                ring.localScale = Vector3.one * (.35f * scale);
-                flash.color = settings.FireColor;
-                flash.intensity = 280f * Mathf.Clamp01(scale);
-                flash.range = 18f + settings.ExplosionRadius * 1.3f;
-                endAt = Time.time + Mathf.Clamp(2.4f + scale, 2.4f, 4.5f);
-            }
-
-            private ParticleSystem MakeParticle(string name, ParticleSystemRenderMode mode, int maxParticles,
-                float lifetime, float speed, float size)
-            {
-                var go = new GameObject(name);
-                go.transform.SetParent(transform, false);
-                var ps = go.AddComponent<ParticleSystem>();
-                var main = ps.main;
-                main.loop = false;
-                main.maxParticles = maxParticles;
-                main.startLifetime = lifetime;
-                main.startSpeed = speed;
-                main.startSize = size;
-                main.startColor = Color.white;
-                main.simulationSpace = ParticleSystemSimulationSpace.World;
-                var emission = ps.emission;
-                emission.rateOverTime = 0f;
-                var shape = ps.shape;
-                shape.shapeType = ParticleSystemShapeType.Sphere;
-                shape.radius = .16f;
-                var renderer = ps.GetComponent<ParticleSystemRenderer>();
-                renderer.renderMode = mode;
-                renderer.material = MakeEmission(name + " Material", Color.white, 1.8f);
-                return ps;
-            }
-
-            private void Update()
-            {
-                float t = Mathf.Clamp01(1f - (endAt - Time.time) / 3.2f);
-                if (flash != null) flash.intensity = Mathf.Lerp(flash.intensity, 0f, Time.deltaTime * 8f);
-                if (ring != null) ring.localScale = Vector3.Lerp(ring.localScale, Vector3.one * 2.5f, Time.deltaTime * 2.8f);
-                if (Time.time < endAt) return;
-                fire.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-                smoke.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-                debris.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-                gameObject.SetActive(false);
-                Pool.Push(this);
-            }
+            if (casingMaterial) Destroy(casingMaterial);
+            if (glowMaterial) Destroy(glowMaterial);
         }
     }
 }

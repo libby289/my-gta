@@ -16,6 +16,9 @@ namespace FeicuiCampus
         private float driveBlend;
         private float lookIdle, headYaw, aimBlend;
         private bool mounted;
+        private bool flying;
+        private bool chasingCar;
+        private Vector3 lastCarAnchor;
         internal bool FirstPerson { get; private set; }
         internal bool Aiming { get; set; }
         internal Vector3 SeatEye { get; set; }
@@ -37,7 +40,7 @@ namespace FeicuiCampus
 
             float sensitivity = Mathf.Lerp(1f, .56f, aimBlend);
             float yawDelta = Mathf.Clamp(mouseDelta.x, -240f, 240f) * .16f * sensitivity;
-            if (FirstPerson && mounted)
+            if (mounted && (FirstPerson || flying))
                 headYaw = Mathf.Clamp(headYaw + yawDelta, -130f, 130f);
             else
                 Yaw = Mathf.Repeat(Yaw + yawDelta, 360f);
@@ -49,7 +52,7 @@ namespace FeicuiCampus
 
         internal bool Swimming { get; set; }
         internal bool Cycling { get; set; }
-        private float RidingPitch => Cycling ? 17f : 5.5f;
+        private float RidingPitch => flying ? 0f : Cycling ? 17f : 5.5f;
 
         internal void Transfer(Vector3 from, Vector3 to, Quaternion rotation)
         {
@@ -71,22 +74,34 @@ namespace FeicuiCampus
                 Yaw = heading;
                 pitch = FirstPerson ? Mathf.Clamp(viewPitch - 8f, -70f, 65f) : Mathf.Clamp(viewPitch + 8f, -55f, 76f);
                 if (FirstPerson) PlaceEye(target, speed, true);
-                else Place(target, speed, 0f, true);
+                else Place(target, smoothedAnchor, speed, 0f, true);
             }
+        }
+
+        private void SetMount(Transform target, bool riding)
+        {
+            mounted = riding;
+            flying = riding && target.TryGetComponent<CampusFighterJet>(out _);
+            // The player also passes riding=true for bikes and aircraft.
+            chasingCar = riding && !FirstPerson && target.TryGetComponent<CampusVehicle>(out _);
+            if (!chasingCar) return;
+            lastCarAnchor = Anchor(target);
+            anchorVelocity.x = anchorVelocity.z = 0f;
         }
 
         internal void Snap(Transform target, bool driving, float speedKph)
         {
-            mounted = driving;
+            driveBlend = driving ? 1f : 0f;
+            SetMount(target, driving);
             Yaw = target.eulerAngles.y;
             pitch = FirstPerson ? (driving ? RidingPitch : 3f) : driving ? ChasePitch : FootPitch;
-            driveBlend = driving ? 1f : 0f;
             headYaw = aimBlend = lookIdle = 0f;
             anchorVelocity = Vector3.zero;
             smoothedAnchor = Anchor(target);
             Camera.nearClipPlane = FirstPerson ? .035f : .12f;
             if (FirstPerson) PlaceEye(target, speedKph, true);
-            else Place(target, speedKph, 0f, true);
+            else if (flying) PlaceAircraft(target, speedKph, 0f, true);
+            else Place(target, smoothedAnchor, speedKph, 0f, true);
             Camera.GetUniversalAdditionalCameraData().resetHistory = true;
         }
 
@@ -96,20 +111,21 @@ namespace FeicuiCampus
             if (driving != mounted)
             {
                 if (FirstPerson) { Snap(target, driving, speedKph); return; }
-                mounted = driving;
+                SetMount(target, driving);
                 lookIdle = .65f;
             }
             lookIdle += deltaTime;
             aimBlend = Mathf.MoveTowards(aimBlend, Aiming && !mounted ? 1f : 0f, deltaTime * 7f);
-            if (FirstPerson)
+            if (FirstPerson || flying)
             {
                 if (mounted && lookIdle > 1.25f && speedKph > 2f)
                 {
                     float f = 1f - Mathf.Exp(-3.4f * deltaTime);
                     headYaw = Mathf.Lerp(headYaw, 0f, f);
-                    pitch = Mathf.Lerp(pitch, RidingPitch, f);
+                    pitch = Mathf.Lerp(pitch, FirstPerson ? RidingPitch : ChasePitch, f);
                 }
-                PlaceEye(target, speedKph, false);
+                if (FirstPerson) PlaceEye(target, speedKph, false);
+                else PlaceAircraft(target, speedKph, deltaTime, false);
                 return;
             }
             driveBlend = Mathf.MoveTowards(driveBlend, driving ? 1f : 0f, 3.2f * deltaTime);
@@ -120,14 +136,40 @@ namespace FeicuiCampus
                 pitch = Mathf.Lerp(pitch, ChasePitch, 1f - Mathf.Exp(-2.2f * deltaTime));
             }
             Vector3 anchor = Anchor(target);
-            if ((anchor - smoothedAnchor).sqrMagnitude > 100f)
+            Vector3 travel = anchor - (chasingCar ? lastCarAnchor : smoothedAnchor);
+            float snapDistance = 10f + (chasingCar ? speedKph * deltaTime / 3.6f : 0f);
+            if (travel.sqrMagnitude > snapDistance * snapDistance)
             {
                 Snap(target, driving, speedKph);
                 return;
             }
+            if (chasingCar)
+            {
+                // Carry the interpolated chassis motion once. Damp the boarding offset and
+                // suspension, not several metres of travel that can trip the teleport guard.
+                smoothedAnchor.x += travel.x;
+                smoothedAnchor.z += travel.z;
+                lastCarAnchor = anchor;
+            }
             smoothedAnchor = Vector3.SmoothDamp(smoothedAnchor, anchor, ref anchorVelocity,
                 Mathf.Lerp(.105f, .14f, driveBlend) * (1f - aimBlend * .6f), Mathf.Infinity, deltaTime);
-            Place(target, speedKph, deltaTime, false);
+            Place(target, anchor, speedKph, deltaTime, false);
+        }
+
+        // Follow the interpolated jet in its local frame, including pitch and roll.
+        // At boost a damped world anchor can exceed the road camera's teleport guard.
+        private void PlaceAircraft(Transform target, float speedKph, float deltaTime, bool snap)
+        {
+            float speed = Mathf.InverseLerp(0f, 720f, speedKph);
+            Quaternion view = target.rotation * Quaternion.Euler(pitch, headYaw, 0f);
+            Vector3 focus = target.position + target.up * .48f;
+            Vector3 aft = view * Vector3.back;
+            float safe = ClearDistance(target, focus, aft, 9.6f + 1.7f * speed);
+            boom = snap || safe < boom ? safe : Mathf.Lerp(boom, safe, 1f - Mathf.Exp(-8f * deltaTime));
+            Camera.transform.SetPositionAndRotation(focus + aft * boom, view);
+            Camera.fieldOfView = 58f + 11f * speed;
+            Yaw = view.eulerAngles.y;
+            Distance = boom;
         }
 
         private void PlaceEye(Transform target, float speedKph, bool snap)
@@ -149,7 +191,7 @@ namespace FeicuiCampus
         private Vector3 Anchor(Transform target)
             => target.position + Vector3.up * (Swimming ? 1.52f : Mathf.Lerp(1.31f, 1.52f, driveBlend));
 
-        private void Place(Transform target, float speedKph, float deltaTime, bool snap)
+        private void Place(Transform target, Vector3 anchor, float speedKph, float deltaTime, bool snap)
         {
             if (Camera == null)
                 return;
@@ -158,7 +200,6 @@ namespace FeicuiCampus
             float length = Mathf.Lerp(4.05f - 2.14f * aimBlend, 6.15f + 0.45f * speed, driveBlend);
             float shoulder = Mathf.Lerp(.59f + .09f * aimBlend, .06f, driveBlend);
             Quaternion orbit = Quaternion.Euler(pitch, Yaw, 0f);
-            Vector3 anchor = Anchor(target);
             Vector3 destination = smoothedAnchor + orbit * new Vector3(shoulder, 0f, -length);
             Vector3 arm = destination - anchor;
             float desiredDistance = arm.magnitude;

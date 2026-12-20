@@ -4,292 +4,237 @@ using UnityEngine;
 using FeicuiCampus;
 using FeicuiCampus.Combat;
 
-/// <summary>轻量破坏管理器。只处理显式注册对象，不扫描或修改地面/水面/道路。</summary>
+/// <summary>One authoritative hit per object. Ground and roads are never damage owners.</summary>
 public class CampusDestructionManager : MonoBehaviour
 {
     public static CampusDestructionManager Instance { get; private set; }
-    [Min(1)] public int maxActiveVfx = 24;
-    [Min(.05f)] public float vfxCleanupInterval = .5f;
-    public bool spawnBlastVfx = true;
-
-    [Header("Safety")]
-    [Min(0f)] public float duplicateBlastWindow = .08f;
-    [Min(0f)] public float duplicateBlastDistance = .25f;
-
-    private static readonly HashSet<CampusDestructibleObject> Registered = new HashSet<CampusDestructibleObject>();
-    private readonly List<GameObject> activeVfx = new List<GameObject>();
-    private readonly List<BlastRecord> recentBlasts = new List<BlastRecord>();
-    private float cleanupTimer;
     public static event Action<Vector3, float, float> BlastApplied;
+    public bool spawnBlastVfx = true;
+    private static readonly HashSet<CampusDestructibleObject> Registered = new();
+    private readonly Dictionary<string, CampusDestructibleObject> byId = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<CampusDestructibleObject, Vector3> nearby = new(40);
+    private readonly HashSet<CampusCombatHealth> civilians = new();
+    private Collider[] overlaps = new Collider[128];
+    private Transform exterior, rubble;
+    private readonly Dictionary<Vector2Int, List<Transform>> planting = new();
+    private readonly List<Transform> felled = new();
+    private const float Cell = 16f;
 
-    private struct BlastRecord
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetSession()
     {
-        public Vector3 center;
-        public float radius;
-        public float damage;
-        public float time;
-        public GameObject instigator;
+        Registered.Clear();
+        Instance = null;
+        BlastApplied = null;
     }
 
     private void Awake()
     {
-        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+        if (Instance && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
     }
     private void OnDestroy()
     {
-        recentBlasts.Clear();
-        if (Instance == this) Instance = null;
+        if (Instance != this) return;
+        if (rubble) Destroy(rubble.gameObject);
+        Instance = null;
     }
-    private void Update()
+
+    internal Transform Effects
     {
-        cleanupTimer += Time.deltaTime;
-        if (cleanupTimer < vfxCleanupInterval) return;
-        cleanupTimer = 0f;
-        for (var i = activeVfx.Count - 1; i >= 0; i--) if (activeVfx[i] == null) activeVfx.RemoveAt(i);
-        RemoveExpiredBlasts(Time.unscaledTime);
+        get
+        {
+            if (!rubble)
+            {
+                rubble = new GameObject("Exterior · fracture debris").transform;
+                rubble.SetParent(exterior ? exterior : transform, true);
+            }
+            return rubble;
+        }
     }
 
     public static void Register(CampusDestructibleObject target)
     {
-        if (target == null || IsProtectedHierarchy(target.transform)) return;
-        ConfigureSafeTarget(target);
-        RemoveDeadTargets();
-        Registered.Add(target);
+        if (target && !target.IsProtected) Registered.Add(target);
     }
-
-    public static void Unregister(CampusDestructibleObject target)
-    {
-        if (target != null) Registered.Remove(target);
-    }
+    public static void Unregister(CampusDestructibleObject target) => Registered.Remove(target);
     public void RegisterObject(CampusDestructibleObject target) => Register(target);
     public void UnregisterObject(CampusDestructibleObject target) => Unregister(target);
+    public int RegisteredCount() => Registered.Count;
+    public CampusDestructibleObject FindById(string id)
+    {
+        if (string.IsNullOrEmpty(id)) return null;
+        if (byId.TryGetValue(id, out var found) && found) return found;
+        foreach (var t in Registered)
+            if (t && string.Equals(t.objectId, id, StringComparison.OrdinalIgnoreCase)) return t;
+        return null;
+    }
+    public bool Ruined(string id) => byId.TryGetValue(id, out var t) && t && t.IsDestroyed;
 
-    /// <summary>
-    /// Attach a lightweight damage owner to generated props and building groups. The scan is
-    /// deliberately conservative: outdoor ground, roads, water and indoor floors stay intact.
-    /// </summary>
     public void ScanHierarchy(Transform root)
     {
-        // Room roots are gameplay interiors. Do not attach a generic destructible to their
-        // combined render mesh: the floor, entry vestibule and stair/passage system must stay
-        // intact even when the exterior building is hit by a blast.
-        if (root == null || IsProtectedHierarchy(root)) return;
-        var handled = new HashSet<Transform>();
-        var renderers = root.GetComponentsInChildren<Renderer>(true);
-        foreach (var renderer in renderers)
+        // Interiors contain floors, stairs and walls in the same render batch. Never make
+        // an interior (or a mixed terrain/roads/water district) a single damage owner.
+        if (!root || root == exterior) return;
+        var buildings = root.Find("Buildings and entrances");
+        if (!buildings) return;
+        exterior = root;
+        var kiosks = root.Find("Service windows");
+        foreach (var b in CampusLayout.Buildings)
         {
-            if (renderer == null || IsProtectedHierarchy(renderer.transform)) continue;
-            if (renderer.GetComponentInParent<CampusCombatHealth>() != null) continue;
-            if (renderer.GetComponentInParent<CampusDestructibleObject>() is { } existing)
-            {
-                Register(existing);
-                continue;
-            }
-
-            Transform buildingContainer = root.Find("Buildings and entrances");
-            Transform host = renderer.transform;
-            bool insideBuildingContainer = buildingContainer != null && renderer.transform.IsChildOf(buildingContainer);
-            if (insideBuildingContainer)
-            {
-                while (host.parent != null && host.parent != buildingContainer) host = host.parent;
-            }
-            else
-            {
-                while (host.parent != null && host.parent != root) host = host.parent;
-            }
-            if (host == root || IsProtectedHierarchy(host) || !handled.Add(host)) continue;
-            if (host.GetComponentInParent<CampusCombatHealth>() != null) continue;
-
-            bool building = insideBuildingContainer && host.parent == buildingContainer;
-            var target = building
-                ? host.gameObject.AddComponent<CampusDestructibleBuilding>()
-                : host.gameObject.AddComponent<CampusDestructibleObject>();
-            target.objectId = BuildObjectId(host);
-            target.maxHealth = building ? 360f : 90f;
-            target.keepRootColliderAfterDestroyed = true;
-            if (building)
-            {
-                var structure = (CampusDestructibleBuilding)target;
-                structure.preserveInteriorAndPassages = true;
-                structure.allowDestroyedVisualState = false;
-            }
-            target.InitializeState();
-            Register(target);
+            var owner = buildings.Find(b.Name);
+            if (!owner) { Debug.LogError("Missing campus structure: " + b.Id); continue; }
+            if (kiosks)
+                foreach (var window in CampusServices.Windows)
+                    if (window.Host == b.Id && kiosks.Find(window.Model) is { } display) display.SetParent(owner, true);
+            Add(owner, b.Id, true);
         }
+        var colleges = root.GetComponentInChildren<CampusColleges>(true);
+        if (colleges)
+            foreach (var door in CampusCollegeDoor.All)
+            {
+                string id = door.Building.Id;
+                var shell = colleges.transform.Find(id.Substring("college-".Length));
+                if (shell) Add(shell, id, true);
+                else Debug.LogError("Missing campus structure: " + id);
+            }
+        foreach (Transform group in root)
+        {
+            string key = group.name;
+            bool gate = key == "North Gate · Blender" || key.StartsWith("Gate_", StringComparison.Ordinal);
+            if (gate || key.StartsWith("Campus woodland,", StringComparison.Ordinal) || key == "City avenues · verges")
+                IndexPlanting(group);
+            if (gate) Add(group, key, true);
+        }
+        CampusBreakableProps.Bind(exterior, Add);
+        Effects.gameObject.AddComponent<CampusRubbleRuntime>().Prewarm();
     }
 
-    private static string BuildObjectId(Transform value)
+    private void Add(Transform owner, string id, bool building)
     {
-        var names = new List<string>();
-        var cursor = value;
-        while (cursor != null && names.Count < 6)
-        {
-            names.Add(cursor.name);
-            cursor = cursor.parent;
-        }
-        names.Reverse();
-        return string.Join("/", names);
+        if (!owner || owner == exterior || owner.GetComponentInParent<CampusDestructibleObject>()) return;
+        CampusDestructibleObject target = building ? owner.gameObject.AddComponent<CampusDestructibleBuilding>()
+            : owner.gameObject.AddComponent<CampusDestructibleObject>();
+        bool gate = id == "North Gate · Blender" || id.StartsWith("Gate_", StringComparison.Ordinal);
+        target.Configure(id, building ? gate ? 280f : 420f : 85f, gate);
+        if (target.IsProtected) return;
+        byId[id] = target;
     }
 
-    private static bool IsProtectedHierarchy(Transform value)
+    // Spatially index decorative trees instead of adding thousands of colliders and scripts.
+    private static Vector2Int Tile(Vector3 p) => new(Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.z / Cell));
+    private void IndexPlanting(Transform group)
     {
-        for (var cursor = value; cursor != null; cursor = cursor.parent)
+        foreach (Transform plant in group)
         {
-            string name = cursor.name.ToLowerInvariant();
-            string layer = LayerMask.LayerToName(cursor.gameObject.layer).ToLowerInvariant();
-            if (layer == "ground" || layer == "terrain" || layer == "road" || layer == "water") return true;
-
-            // Runtime interiors are generated below "Interior · <building>". The same guard
-            // also covers an explicitly attached destructible component on a stair/passage.
-            if (name.StartsWith("interior ·") || name.StartsWith("interior ") ||
-                name.Contains("building interiors") || name.Contains("playable interior") ||
-                name.Contains("through walk") || name.Contains("passage") ||
-                name.Contains("通道") || name.Contains("连廊")) return true;
-
-            if (name.Contains("ground") || name.Contains("terrain") || name.Contains("water") ||
-                name.Contains("lake") || name.Contains("road") || name.Contains("asphalt") ||
-                name.Contains("paving") || name.Contains("pavement") || name.Contains("walkway") ||
-                name.Contains("walkable") || name.Contains("public walk") || name.Contains("campus lane") ||
-                name.Contains("path") || name.Contains("shore") || name.Contains("basin") ||
-                name.Contains("campus land") || name.Contains("boardwalk") || name.Contains("floor") ||
-                name.Contains("地面") || name.Contains("地形") || name.Contains("路面") ||
-                name.Contains("道路") || name.Contains("水面") || name.Contains("湖") ||
-                name.Contains("步道") || name.Contains("广场") || name.Contains("栈桥") ||
-                name.Contains("地板")) return true;
+            if (!plant.TryGetComponent<LODGroup>(out _) || !plant.name.EndsWith(" · rebuilt", StringComparison.Ordinal)) continue;
+            var key = Tile(plant.position);
+            if (!planting.TryGetValue(key, out var patch)) planting.Add(key, patch = new List<Transform>(8));
+            patch.Add(plant);
         }
-        return false;
     }
-
-    private static void ConfigureSafeTarget(CampusDestructibleObject target)
+    private void HitPlanting(Vector3 center, float radius)
     {
-        if (target == null) return;
-        target.keepRootColliderAfterDestroyed = true;
-        if (target is CampusDestructibleBuilding structure)
+        float reach = Mathf.Min(32f, radius * .72f);
+        if (center.y > reach + 10f) return;
+        exterior.GetComponent<CampusSceneryBudget>()?.Invalidate();
+        var low = Tile(center - reach * Vector3.one);
+        var high = Tile(center + reach * Vector3.one);
+        for (int x = low.x; x <= high.x; x++)
+        for (int z = low.y; z <= high.y; z++)
         {
-            structure.preserveInteriorAndPassages = true;
-            structure.allowStructuralCollapse = false;
-            structure.allowDestroyedVisualState = false;
+            if (!planting.TryGetValue(new Vector2Int(x, z), out var patch)) continue;
+            foreach (var plant in patch)
+            {
+                if (!plant || !plant.gameObject.activeInHierarchy) continue;
+                var d = center - plant.position;
+                d.y = Mathf.Max(0f, d.y - (plant.name.StartsWith("Shrub", StringComparison.Ordinal) ? .65f : 6f));
+                if (d.sqrMagnitude > reach * reach) continue;
+                felled.Add(plant);
+                plant.gameObject.SetActive(false);
+            }
         }
     }
 
     public void ApplyBlast(Vector3 center, float radius, float damage, GameObject instigator = null, Vector3 normal = default)
     {
-        if (radius <= 0f || damage <= 0f || IsDuplicateBlast(center, radius, damage, instigator)) return;
-        RemoveDeadTargets();
-        var targets = new List<CampusDestructibleObject>(Registered);
-        foreach (var target in targets)
-        {
-            if (target == null || !target.isActiveAndEnabled || IsProtectedHierarchy(target.transform)) continue;
-            ConfigureSafeTarget(target);
-            target.ApplyBlast(center, radius, damage, instigator);
-        }
-
-        // NPCs are milk frogs in this game. Feed the existing reversible impact rig so a
-        // close-range blast launches them with a short, physical-looking ragdoll instead of
-        // simply hiding the character. The player is intentionally excluded from this pass.
-        var healths = UnityEngine.Object.FindObjectsByType<CampusCombatHealth>(FindObjectsInactive.Exclude);
-        foreach (var health in healths)
-        {
-            if (health == null || health.Team != CampusCombatTeam.Civilian || health.IsDown) continue;
-            Vector3 point = health.AimPoint;
-            float distance = Vector3.Distance(center, point);
-            if (distance > radius) continue;
-            float falloff = 1f - Mathf.Clamp01(distance / Mathf.Max(.01f, radius));
-            Vector3 away = (point - center).sqrMagnitude > .001f ? (point - center).normalized : Vector3.up;
-            health.TakeHit(new CampusCombatDamage(CampusCombatTeam.Player, away, damage * Mathf.Lerp(.34f, 1f, falloff)));
-            float impulse = Mathf.Lerp(5.8f, 17.8f, falloff);
-            var npc = health.GetComponent<CampusNpc>();
-            if (npc != null) npc.TryBlast(point, away, impulse);
-            else if (health.GetComponent<CampusMilkFrog>() is { } milkFrog) milkFrog.TryBlast(point, away, impulse);
-        }
-
-        if (spawnBlastVfx)
-        {
-            var profile = new CampusDestructionVfx.BlastProfile
-            {
-                scale = Mathf.Clamp(radius * .22f, .75f, 4.5f),
-                lifetime = Mathf.Clamp(1.8f + radius * .08f, 1.8f, 4.2f),
-                debrisAmount = Mathf.Clamp01(radius / 12f)
-            };
-            TrackVfx(CampusDestructionVfx.CreateBlast(center, normal.sqrMagnitude > .001f ? normal : Vector3.up, profile));
-        }
-        BlastApplied?.Invoke(center, radius, damage);
+        if (radius <= 0f || damage <= 0f) return;
+        if (spawnBlastVfx) CampusRocketVfx.PlayExplosion(center, normal, Mathf.Clamp(radius / 5f, .5f, 2.5f),
+            new Color(1, .29f, .05f), new Color(.15f, .14f, .14f));
+        ApplyProjectile(center, normal, null, radius, 0f, damage, instigator);
     }
 
-    public void ApplyDamage(CampusDestructibleObject target, float damage, Vector3 hitPoint, Vector3 hitNormal, float blastRadius = 0f, GameObject instigator = null)
+    public void ApplyProjectile(Vector3 center, Vector3 normal, Collider direct, float radius,
+        float directDamage, float splash, GameObject instigator)
     {
-        if (target == null || IsProtectedHierarchy(target.transform)) return;
-        Register(target);
-        if (!Registered.Contains(target)) return;
-        ConfigureSafeTarget(target);
-        target.ApplyDamage(damage, hitPoint, hitNormal, blastRadius, instigator);
+        var primary = direct ? direct.GetComponentInParent<CampusDestructibleObject>() : null;
+        nearby.Clear();
+        civilians.Clear();
+        if (radius > 0f && splash > 0f)
+        {
+            int count;
+            while ((count = Physics.OverlapSphereNonAlloc(center, radius, overlaps, Physics.AllLayers,
+                       QueryTriggerInteraction.Collide)) == overlaps.Length)
+                Array.Resize(ref overlaps, overlaps.Length * 2);
+            for (int i = 0; i < count; i++)
+            {
+                var c = overlaps[i];
+                overlaps[i] = null;
+                if (!c || (instigator && c.transform.IsChildOf(instigator.transform))) continue;
+                var target = c.GetComponentInParent<CampusDestructibleObject>();
+                if (!target)
+                {
+                    var health = c.GetComponentInParent<CampusCombatHealth>();
+                    if (health && health.Team == CampusCombatTeam.Civilian) civilians.Add(health);
+                    continue;
+                }
+                if (target == primary || target.IsDestroyed || !Registered.Contains(target) || c.isTrigger) continue;
+                var p = CampusDestructibleObject.SurfacePoint(c, center);
+                if (!nearby.TryGetValue(target, out var prior) || (p - center).sqrMagnitude < (prior - center).sqrMagnitude)
+                    nearby[target] = p;
+            }
+        }
+        if (primary && Registered.Contains(primary))
+            primary.ApplyDamage(Mathf.Max(directDamage, splash), center, normal, radius, instigator);
+        foreach (var pair in nearby)
+        {
+            var offset = center - pair.Value;
+            float f = 1f - offset.magnitude / radius;
+            if (f > 0f) pair.Key.ApplyDamage(splash * f, pair.Value, offset.sqrMagnitude > .0001f ? offset.normalized : normal, radius, instigator);
+        }
+        foreach (var health in civilians)
+        {
+            if (!health || health.IsDown) continue;
+            Vector3 point = health.AimPoint;
+            var offset = point - center;
+            float falloff = 1f - offset.magnitude / radius;
+            if (falloff <= 0) continue;
+            Vector3 away = offset.sqrMagnitude > .001f ? offset.normalized : Vector3.up;
+            health.TakeHit(new CampusCombatDamage(CampusCombatTeam.Player, away, splash * Mathf.Lerp(.34f, 1f, falloff)));
+            float impulse = Mathf.Lerp(5.8f, 17.8f, falloff);
+            var npc = health.GetComponent<CampusNpc>();
+            if (npc) npc.TryBlast(point, away, impulse);
+            else if (health.GetComponent<CampusMilkFrog>() is { } milkFrog) milkFrog.TryBlast(point, away, impulse);
+        }
+        if (exterior && exterior.gameObject.activeInHierarchy && splash > 0 && radius > 0) HitPlanting(center, radius);
+        BlastApplied?.Invoke(center, radius, splash);
+    }
+
+    public void ApplyDamage(CampusDestructibleObject target, float damage, Vector3 hitPoint, Vector3 hitNormal,
+        float blastRadius = 0f, GameObject instigator = null)
+    {
+        if (target && Registered.Contains(target)) target.ApplyDamage(damage, hitPoint, hitNormal, blastRadius, instigator);
     }
 
     public void ResetAll(bool playVfx = false)
     {
-        recentBlasts.Clear();
-        var targets = new List<CampusDestructibleObject>(Registered);
-        foreach (var target in targets) if (target != null) target.ResetState(playVfx);
+        if (rubble && rubble.TryGetComponent<CampusRubbleRuntime>(out var fx)) fx.ClearSites();
+        foreach (var plant in felled) if (plant) plant.gameObject.SetActive(true);
+        felled.Clear();
+        if (exterior) exterior.GetComponent<CampusSceneryBudget>()?.Invalidate();
+        // An exterior temporarily hidden during an interior visit is absent from Registered.
+        var targets = new HashSet<CampusDestructibleObject>(Registered);
+        targets.UnionWith(byId.Values);
+        foreach (var t in targets) if (t && t.CurrentHealth < t.maxHealth) t.ResetState(playVfx);
     }
-
-    public int RegisteredCount() { RemoveDeadTargets(); return Registered.Count; }
-    public CampusDestructibleObject FindById(string id)
-    {
-        if (string.IsNullOrWhiteSpace(id)) return null;
-        foreach (var target in Registered) if (target != null && string.Equals(target.objectId, id, StringComparison.OrdinalIgnoreCase)) return target;
-        return null;
-    }
-
-    public void TrackVfx(GameObject vfx)
-    {
-        if (vfx == null) return;
-        activeVfx.Add(vfx);
-        while (activeVfx.Count > Mathf.Max(1, maxActiveVfx))
-        {
-            var oldest = activeVfx[0];
-            activeVfx.RemoveAt(0);
-            if (oldest != null) Destroy(oldest);
-        }
-    }
-
-    private bool IsDuplicateBlast(Vector3 center, float radius, float damage, GameObject instigator)
-    {
-        float window = Mathf.Max(0f, duplicateBlastWindow);
-        if (window <= 0f) return false;
-
-        float now = Time.unscaledTime;
-        RemoveExpiredBlasts(now);
-        float distance = Mathf.Max(0f, duplicateBlastDistance);
-        float radiusTolerance = Mathf.Max(.01f, radius * .001f);
-        float damageTolerance = Mathf.Max(.01f, damage * .001f);
-        for (int i = recentBlasts.Count - 1; i >= 0; --i)
-        {
-            BlastRecord previous = recentBlasts[i];
-            if (previous.instigator != instigator) continue;
-            if ((previous.center - center).sqrMagnitude > distance * distance) continue;
-            if (Mathf.Abs(previous.radius - radius) > radiusTolerance ||
-                Mathf.Abs(previous.damage - damage) > damageTolerance) continue;
-            return true;
-        }
-
-        recentBlasts.Add(new BlastRecord
-        {
-            center = center,
-            radius = radius,
-            damage = damage,
-            time = now,
-            instigator = instigator
-        });
-        return false;
-    }
-
-    private void RemoveExpiredBlasts(float now)
-    {
-        float window = Mathf.Max(0f, duplicateBlastWindow);
-        for (int i = recentBlasts.Count - 1; i >= 0; --i)
-            if (window <= 0f || now - recentBlasts[i].time > window) recentBlasts.RemoveAt(i);
-    }
-
-    private static void RemoveDeadTargets() { Registered.RemoveWhere(target => target == null); }
 }

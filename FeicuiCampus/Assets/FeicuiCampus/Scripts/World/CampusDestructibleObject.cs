@@ -40,6 +40,19 @@ public class CampusDestructibleObject : MonoBehaviour
     protected readonly List<RendererState> rendererStates = new List<RendererState>();
     protected readonly List<ColliderState> colliderStates = new List<ColliderState>();
     protected bool protectedSurface;
+    internal bool IsProtected => protectedSurface;
+    private Light[] lights;
+    private bool[] lit;
+
+    internal void Configure(string id, float health, bool retainDeck)
+    {
+        objectId = id;
+        maxHealth = CurrentHealth = health;
+        keepRootColliderAfterDestroyed = retainDeck;
+        // A gate's decorative landscaping is not part of its structural footprint.
+        if (retainDeck) rendererStates.RemoveAll(s => s.renderer && s.renderer.transform.parent &&
+            s.renderer.transform.parent.name.EndsWith(" · rebuilt", StringComparison.Ordinal));
+    }
     private MaterialPropertyBlock propertyBlock;
     private List<Material> sharedMaterials;
     private bool initialized;
@@ -64,21 +77,26 @@ public class CampusDestructibleObject : MonoBehaviour
     public virtual void ApplyDamage(float amount, Vector3 hitPoint, Vector3 hitNormal, float blastRadius = 0f, GameObject instigator = null)
     {
         if (!initialized) InitializeState();
-        if (protectedSurface || amount <= 0f) return;
+        if (protectedSurface || IsDestroyed || amount <= 0f) return;
         var previous = CurrentStage;
         CurrentHealth = Mathf.Clamp(CurrentHealth - amount, 0f, maxHealth);
         var next = StageFromHealth(CurrentHealth / Mathf.Max(1f, maxHealth));
         if (next != previous) SetStage(next, hitPoint, hitNormal);
         else UpdateDamageMaterial(1f - CurrentHealth / Mathf.Max(1f, maxHealth));
 
-        if (hitPoint != Vector3.zero)
-        {
-            var anchor = damageVfxAnchor != null ? damageVfxAnchor : transform;
-            var vfx = CampusDestructionVfx.CreateBlast(hitPoint, hitNormal, new CampusDestructionVfx.BlastProfile { scale = blastVfxScale }, anchor);
-            if (vfx != null) vfx.transform.SetParent(null, true);
-            if (blastRadius > 0f) CampusDestructionVfx.CreateSurfaceDamage(hitPoint, hitNormal, Mathf.Clamp(blastRadius * .35f, .25f, 3.5f));
-        }
+        var manager = CampusDestructionManager.Instance;
+        if (manager && amount > 12f)
+            CampusRubble.Impact(manager.Effects, hitPoint, hitNormal, Mathf.Clamp(amount / 110f, .4f, 1.8f), CampusRubble.Stone);
+        OnStrike(hitPoint, hitNormal, amount);
     }
+
+    protected virtual void OnStrike(Vector3 point, Vector3 normal, float damage) { }
+
+    // No ClosestPoint support for non-convex mesh colliders. The caller has already
+    // established overlap with the triangle mesh, so use its bounds as a fallback.
+    internal static Vector3 SurfacePoint(Collider c, Vector3 point) =>
+        c is MeshCollider { convex: false } || c is TerrainCollider || c is WheelCollider
+            ? c.bounds.ClosestPoint(point) : c.ClosestPoint(point);
 
     public virtual void ApplyBlast(Vector3 center, float radius, float damage, GameObject instigator = null)
     {
@@ -87,7 +105,7 @@ public class CampusDestructibleObject : MonoBehaviour
         var distance = Vector3.Distance(center, closest);
         if (distance > radius) return;
         var falloff = 1f - Mathf.Clamp01(distance / radius);
-        var normal = (closest - center).sqrMagnitude > .0001f ? (closest - center).normalized : Vector3.up;
+        var normal = (closest - center).sqrMagnitude > .0001f ? (center - closest).normalized : Vector3.up;
         ApplyDamage(damage * Mathf.Lerp(.15f, 1f, falloff), closest, normal, radius, instigator);
     }
 
@@ -98,6 +116,10 @@ public class CampusDestructibleObject : MonoBehaviour
         CurrentStage = DamageStage.Intact;
         foreach (var state in rendererStates) state.Restore();
         foreach (var state in colliderStates) state.Restore();
+        if (lights != null)
+            for (int i = 0; i < lights.Length; i++) if (lights[i]) lights[i].enabled = lit[i];
+        lights = null;
+        lit = null;
         OnResetState();
         if (playVfx) CampusDestructionVfx.CreateBlast(transform.position, Vector3.up, new CampusDestructionVfx.BlastProfile { scale = .55f, lifetime = .8f });
     }
@@ -109,7 +131,7 @@ public class CampusDestructibleObject : MonoBehaviour
         foreach (var state in colliderStates)
         {
             if (state.collider == null || !state.collider.enabled) continue;
-            var point = state.collider.ClosestPoint(worldPoint);
+            var point = SurfacePoint(state.collider, worldPoint);
             var distance = (point - worldPoint).sqrMagnitude;
             if (distance < bestDistance) { best = point; bestDistance = distance; }
         }
@@ -147,6 +169,9 @@ public class CampusDestructibleObject : MonoBehaviour
     protected virtual void ApplyDestroyedState()
     {
         if (protectedSurface) return;
+        lights = GetComponentsInChildren<Light>(true);
+        lit = new bool[lights.Length];
+        for (int i = 0; i < lights.Length; i++) { lit[i] = lights[i].enabled; lights[i].enabled = false; }
         foreach (var state in rendererStates) if (state.renderer != null) state.renderer.enabled = false;
         foreach (var state in colliderStates)
         {

@@ -42,6 +42,9 @@ namespace FeicuiCampus
         private bool handbrake;
         private bool brakeLights;
         private bool substepsConfigured;
+        private Pose stepStart;
+        private bool wheelStepPending;
+        private bool parkedPose;
 
         public static CampusVehicle Create(Transform parent, Vector3 position, Quaternion rotation, Color paint, string label)
         {
@@ -82,7 +85,10 @@ namespace FeicuiCampus
             {
                 if (body == null) return 0f;
                 Vector3 velocity = body.linearVelocity;
-                return new Vector2(velocity.x, velocity.z).magnitude * 3.6f;
+                // The solver may add a fraction of a km/h after the fixed-step limit.
+                // Cap the readout without writing back to physics from a render frame.
+                float speed = new Vector2(velocity.x, velocity.z).magnitude * 3.6f;
+                return vela != null ? Mathf.Min(speed, VelaTopSpeedKph) : speed;
             }
         }
 
@@ -201,8 +207,9 @@ namespace FeicuiCampus
             Active.Remove(this);
             stepSpeed = 0f;
             stepTargets.Clear();
-            previousSteering = steeringAngle = cornerLoad = 0f;
-            for (int i = 0; i < wheels.Length; i++) wheels[i].ResetMotion();
+            wheelStepPending = parkedPose = false;
+            steeringAngle = cornerLoad = 0f;
+            ResetWheelMotion();
             Driver = null;
             UpdateHeadlights();
             SetPedals(Vector2.zero, false);
@@ -293,6 +300,9 @@ namespace FeicuiCampus
         private void FixedUpdate()
         {
             if (!Initialized) return;
+            // A slow render frame can contain several simulations. Finish the preceding
+            // one before changing its steering or stepping the wheel history again.
+            if (wheelStepPending) CaptureWheelStep();
             bool sportsCar = vela != null;
             if (!substepsConfigured)
             {
@@ -300,20 +310,25 @@ namespace FeicuiCampus
                 substepsConfigured = true;
             }
 
+            bool sleeping = body.IsSleeping();
+            if (sleeping && Driver == null && steeringAngle == 0f && !brakeLights)
+            {
+                stepSpeed = cornerLoad = 0f;
+                return;
+            }
+
             bool parked = Driver == null || !Driver.ControlsEnabled || (sportsCar && !vela.DoorsClosed);
             float forwardLimit = sportsCar ? VelaForwardLimit : ShuttleForwardLimit;
-            Vector3 planarVelocity = Vector3.ProjectOnPlane(body.linearVelocity, Vector3.up);
-            float forward = Vector3.Dot(planarVelocity, transform.forward);
+            Vector3 velocity = body.linearVelocity;
+            Vector3 planarVelocity = new(velocity.x, 0f, velocity.z);
             float speed = planarVelocity.magnitude;
-            bool sleeping = sportsCar && body.IsSleeping();
             if (sportsCar)
             {
                 if (speed > forwardLimit)
                 {
                     planarVelocity *= forwardLimit / speed;
-                    body.linearVelocity = planarVelocity + Vector3.Project(body.linearVelocity, Vector3.up);
+                    body.linearVelocity = new Vector3(planarVelocity.x, velocity.y, planarVelocity.z);
                     speed = forwardLimit;
-                    forward = Vector3.Dot(planarVelocity, transform.forward);
                 }
                 if (speed > .2f)
                     body.AddForce(-planarVelocity * (.00039f * speed), ForceMode.Acceleration);
@@ -332,17 +347,13 @@ namespace FeicuiCampus
                 SweepForPedestrians();
             }
 
+            stepStart = new Pose(body.position, body.rotation);
+            float forward = Vector3.Dot(planarVelocity, stepStart.forward);
             bool changingDirection = throttle * forward < -.65f;
+            previousSteering = steeringAngle;
             if (sportsCar)
             {
-                previousSteering = steeringAngle;
                 SteerVela(speed, parked);
-                bool stopped = speed < .035f && body.angularVelocity.sqrMagnitude < .0025f;
-                for (int i = 0; i < wheels.Length; i++)
-                {
-                    if (sleeping) wheels[i].ResetMotion();
-                    else wheels[i].StepMotion(body, steeringAngle, stopped);
-                }
             }
             else
             {
@@ -382,6 +393,7 @@ namespace FeicuiCampus
                 }
             }
 
+            wheelStepPending = true;
             bool showBrake = !parked && (handbrake || changingDirection || brake > 210f);
             if (brakeLights != showBrake)
             {
@@ -478,40 +490,46 @@ namespace FeicuiCampus
 
         private void Update()
         {
-            // Wheel torque is integrated after FixedUpdate. Limit that final fraction
-            // of a km/h before the dashboard, camera and driver sample the body.
-            if (!vela || !Initialized || Time.deltaTime <= 0f) return;
-            Vector3 velocity = body.linearVelocity;
-            Vector2 horizontal = new(velocity.x, velocity.z);
-            if (horizontal.sqrMagnitude <= VelaForwardLimit * VelaForwardLimit) return;
-            horizontal = horizontal.normalized * VelaForwardLimit;
-            body.linearVelocity = new Vector3(horizontal.x, velocity.y, horizontal.y);
+            // The final simulation of this frame is now complete. With no fixed tick,
+            // leave both samples intact so the chassis and wheels can keep interpolating.
+            if (wheelStepPending) CaptureWheelStep();
+        }
+
+        private void CaptureWheelStep()
+        {
+            wheelStepPending = false;
+            var end = new Pose(body.position, body.rotation);
+            Vector3 delta = end.position - stepStart.position;
+            float stopDistance = .035f * Time.fixedDeltaTime;
+            bool stopped = delta.x * delta.x + delta.z * delta.z < stopDistance * stopDistance
+                && body.angularVelocity.sqrMagnitude < .0025f;
+            for (int i = 0; i < wheels.Length; i++)
+                wheels[i].StepMotion(stepStart, end, steeringAngle, stopped);
+        }
+
+        private void ResetWheelMotion()
+        {
+            previousSteering = steeringAngle;
+            for (int i = 0; i < wheels.Length; i++) wheels[i].ResetMotion();
         }
 
         private void LateUpdate()
         {
-            if (!Initialized) return;
-
+            if (!Initialized || Time.deltaTime <= 0f) return;
+            // Draw the final parked pose once, including the shift to P. Boarding wakes the body.
+            bool atRest = Driver == null && steeringAngle == 0f && body.IsSleeping();
+            if (atRest && parkedPose) return;
+            parkedPose = atRest;
+            if (atRest) ResetWheelMotion();
+            float blend = Mathf.Clamp01((float)(Time.timeAsDouble - Time.fixedTimeAsDouble) / Time.fixedDeltaTime);
+            float steering = Mathf.Lerp(previousSteering, steeringAngle, blend);
             if (vela != null)
             {
-                float blend = Mathf.Clamp01((float)(Time.timeAsDouble - Time.fixedTimeAsDouble) / Time.fixedDeltaTime);
-                float steering = Mathf.Lerp(previousSteering, steeringAngle, blend);
-                float direction = Vector3.Dot(body.linearVelocity, transform.forward) < 0f ? -1f : 1f;
+                float direction = Vector3.Dot(body.linearVelocity, body.rotation * Vector3.forward) < 0f ? -1f : 1f;
                 vela.SetCabin(steering, direction * SpeedKph, Driver != null);
-                for (int i = 0; i < wheels.Length; i++)
-                    wheels[i].RenderMotion(vela, i, steering, blend);
-                return;
             }
-
-            // The shuttle has a single visual transform per wheel.
-            Vector3 physicsPosition = body.position;
-            Quaternion toRender = transform.rotation * Quaternion.Inverse(body.rotation);
-            foreach (Wheel wheel in wheels)
-            {
-                wheel.Contact.GetWorldPose(out Vector3 position, out Quaternion rotation);
-                Vector3 visiblePosition = transform.position + toRender * (position - physicsPosition);
-                wheel.Visual.SetPositionAndRotation(visiblePosition, toRender * rotation);
-            }
+            for (int i = 0; i < wheels.Length; i++)
+                wheels[i].RenderMotion(vela, i, steering, blend);
         }
 
         private struct Wheel
@@ -520,6 +538,7 @@ namespace FeicuiCampus
             internal readonly Transform Visual;
             internal readonly bool Front;
             private readonly Vector3 hub;
+            private readonly float travel, radius;
             private float previousLift, lift, roll, rollStep;
 
             internal Wheel(WheelCollider contact, Transform visual, bool front, Vector3 center)
@@ -528,6 +547,8 @@ namespace FeicuiCampus
                 Visual = visual;
                 Front = front;
                 hub = center;
+                travel = contact.suspensionDistance * .5f;
+                radius = contact.radius;
                 previousLift = lift = roll = rollStep = 0f;
             }
 
@@ -538,19 +559,16 @@ namespace FeicuiCampus
                 rollStep = 0f;
             }
 
-            internal void StepMotion(Rigidbody chassis, float steering, bool stopped)
+            internal void StepMotion(Pose start, Pose end, float steering, bool stopped)
             {
                 // Sample only the suspension axis, in physics space. X/Z stay at the authored hub.
-                Vector3 origin = chassis.position;
-                Quaternion rotation = chassis.rotation;
                 Contact.GetWorldPose(out Vector3 position, out _);
-                float travel = Contact.suspensionDistance * .5f;
-                float height = Vector3.Dot(position - origin, rotation * Vector3.up) - hub.y;
+                float height = Vector3.Dot(position - end.position, end.up) - hub.y;
                 bool grounded = Contact.isGrounded;
                 float target = Mathf.Clamp(height, -travel, travel);
                 // A single lost contact at a road seam must not drop the wheel through its full stroke.
                 if (!grounded)
-                    target = Mathf.MoveTowards(lift, -travel, Contact.suspensionDistance * Time.fixedDeltaTime / .06f);
+                    target = Mathf.MoveTowards(lift, -travel, 2f * travel * Time.fixedDeltaTime / .06f);
                 previousLift = lift;
                 if (Mathf.Abs(target - lift) > (stopped ? .002f : .0005f))
                     lift = target;
@@ -562,21 +580,29 @@ namespace FeicuiCampus
                     rollStep = 0f;
                     return;
                 }
-                if (!grounded)
+                // Keep the shuttle's simulated spin (including a locked wheel under braking).
+                if (Visual != null || !grounded)
                 {
                     rollStep = Contact.rpm * 6f * Time.fixedDeltaTime;
                     return;
                 }
 
+                // Measure actual travel, including the different paths of the inner/outer
+                // hubs in a turn, rather than predicting it from one velocity sample.
+                Vector3 displacement = (end.position - start.position) + (end.rotation * hub - start.rotation * hub);
                 Vector3 forward = Front ? Quaternion.AngleAxis(steering, Vector3.up) * Vector3.forward : Vector3.forward;
-                Vector3 velocity = chassis.GetPointVelocity(origin + rotation * hub);
-                float distance = Vector3.Dot(velocity, rotation * forward) * Time.fixedDeltaTime;
-                rollStep = distance / Contact.radius * Mathf.Rad2Deg;
+                rollStep = Vector3.Dot(displacement, end.rotation * forward) / radius * Mathf.Rad2Deg;
             }
 
             internal void RenderMotion(CampusVelaModel model, int index, float steering, float blend)
             {
-                model.PoseWheel(index, Mathf.Lerp(previousLift, lift, blend), Front ? steering : 0f, roll + rollStep * blend);
+                float height = Mathf.Lerp(previousLift, lift, blend);
+                float turn = Front ? steering : 0f;
+                float spin = roll + rollStep * blend;
+                if (Visual != null)
+                    Visual.SetLocalPositionAndRotation(hub + Vector3.up * height, Quaternion.Euler(spin, turn, 0f));
+                else
+                    model.PoseWheel(index, height, turn, spin);
             }
         }
     }

@@ -1,242 +1,150 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace FeicuiCampus.Combat
 {
-    /// <summary>
-    /// Runtime-only shoulder prop for the fictional rocket launcher. It is intentionally a
-    /// stylised game object assembled from primitives, so no external model package is needed.
-    /// </summary>
+    /// <summary>Fictional shoulder prop. The controller still owns the aim, shot and projectile.</summary>
     [DisallowMultipleComponent]
     public sealed class CampusRocketLauncherModel : MonoBehaviour
     {
-        private Transform modelRoot;
-        private Transform muzzle;
-        private Renderer[] renderers;
-        private Light muzzleLight;
-        private ParticleSystem muzzleFlash;
-        private Material bodyMaterial;
-        private Material accentMaterial;
-        private Material muzzleMaterial;
-        private Transform currentAnchor;
-        private bool hidden;
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        private static readonly int Emission = Shader.PropertyToID("_EmissionColor");
+        private static readonly Color Exhaust = new(.98f, .22f, .035f);
+        private static readonly Color Vapour = new(.13f, .14f, .15f, .9f);
+        private const float KickTime = .22f;
+        private const float HeatTime = .49f;
+
+        private Transform modelRoot, muzzle, currentAnchor;
+        private MeshRenderer housing;
+        private MaterialPropertyBlock gauge;
         private float fireStarted = -10f;
-        private float recoilUntil = -10f;
-        private bool currentAiming;
+        private bool firstPerson, currentAiming, hidden, hot, recovering, attached, released;
 
         public Transform Muzzle => muzzle;
         public bool IsHidden => hidden;
-        public bool IsFiring => Time.time < recoilUntil;
+        public bool IsFiring => Time.time - fireStarted < KickTime;
         public Transform CurrentAnchor => currentAnchor;
 
         /// <summary>Creates the prop under an optional shoulder/hand anchor.</summary>
         public static CampusRocketLauncherModel Create(Transform parent = null, bool firstPerson = false)
         {
-            GameObject root = new GameObject("Campus Fiction Rocket Launcher");
-            root.hideFlags = HideFlags.DontSave;
-            CampusRocketLauncherModel model = root.AddComponent<CampusRocketLauncherModel>();
+            var root = new GameObject("Campus Fiction Rocket Launcher");
+            var model = root.AddComponent<CampusRocketLauncherModel>();
             model.Build(firstPerson);
-            if (parent != null) model.Pose(parent, false, 0f);
+            if (parent != null) model.Pose(parent, false);
             return model;
         }
 
-        /// <summary>
-        /// Attaches and poses the launcher. The anchor can be a shoulder, chest, hand, or a
-        /// first-person camera rig socket supplied by the existing controller.
-        /// </summary>
+        private void Build(bool viewModel)
+        {
+            firstPerson = viewModel;
+            modelRoot = new GameObject("Launcher · jade housing").transform;
+            modelRoot.SetParent(transform, false);
+            modelRoot.localScale = Vector3.one * (firstPerson ? 1.18f : 1.08f);
+            var filter = modelRoot.gameObject.AddComponent<MeshFilter>();
+            housing = modelRoot.gameObject.AddComponent<MeshRenderer>();
+            RocketFXLauncherMesh.Attach(filter, firstPerson, housing);
+            attached = true;
+            housing.shadowCastingMode = firstPerson ? ShadowCastingMode.Off : ShadowCastingMode.On;
+            gauge = new MaterialPropertyBlock();
+
+            muzzle = new GameObject("Rocket Muzzle Socket").transform;
+            muzzle.SetParent(modelRoot, false);
+            muzzle.localPosition = Vector3.forward * RocketFXLauncherMesh.Lip;
+        }
+
+        /// <summary>Use the player root for the shoulder version, or the camera for the view model.</summary>
         public void Pose(Transform anchor, bool aiming, float recoil = 0f)
         {
-            if (anchor == null || modelRoot == null) return;
+            if (!anchor || !modelRoot || released) return;
             currentAnchor = anchor;
             currentAiming = aiming;
             if (transform.parent != anchor) transform.SetParent(anchor, false);
 
-            float kick = Mathf.Clamp01(Mathf.Max(recoil, Time.time < recoilUntil ?
-                1f - (Time.time - fireStarted) / .2f : 0f));
-            bool shoulderMount = !firstPersonScale;
-            Vector3 carriedPosition = shoulderMount ? new Vector3(.34f, 1.12f, .14f) :
-                new Vector3(.14f, -.12f, .06f);
-            Vector3 aimedPosition = shoulderMount ? new Vector3(.24f, 1.17f, .40f) :
-                new Vector3(.03f, -.035f, .15f);
-            transform.localPosition = Vector3.Lerp(carriedPosition, aimedPosition, aiming ? 1f : 0f);
-            transform.localPosition -= Vector3.forward * (.095f * kick);
-
-            Quaternion carriedRotation = shoulderMount ? Quaternion.Euler(-4f, -7f, 5f) :
-                Quaternion.Euler(-8f, -12f, 10f);
-            Quaternion aimedRotation = shoulderMount ? Quaternion.Euler(-1f, 0f, 0f) :
-                Quaternion.Euler(-1f, 0f, 0f);
-            transform.localRotation = Quaternion.Slerp(carriedRotation, aimedRotation, aiming ? 1f : 0f) *
-                Quaternion.Euler(-8f * kick, 0f, 2.5f * Mathf.Sin(Time.time * 22f) * kick);
-            modelRoot.localScale = firstPersonScale ? firstPersonScaleValue : Vector3.one * 1.08f;
+            float t = Mathf.Clamp01((Time.time - fireStarted) / KickTime);
+            float kick = Mathf.Max(Mathf.Clamp01(recoil), 1f - Mathf.SmoothStep(0f, 1f, t));
+            Vector3 seat, tilt;
+            if (firstPerson)
+            {
+                // Keep the top of the flared lip below the reticle, including at the narrower aim FOV.
+                seat = aiming ? new(.104f, -.15f, .094f) : new(.136f, -.183f, .066f);
+                tilt = aiming ? new(-.4f, -3.4f, -.5f) : new(-1.5f, -5.2f, -3.5f);
+            }
+            else
+            {
+                seat = aiming ? new(.24f, 1.17f, .4f) : new(.34f, 1.12f, .14f);
+                tilt = aiming ? new(-1f, 0f, 0f) : new(-4f, -7f, 5f);
+            }
+            seat.z -= (firstPerson ? .034f : .086f) * kick;
+            tilt.x -= (firstPerson ? .72f : 5.6f) * kick;
+            tilt.z += 2.1f * kick * Mathf.Sin(t * 7.4f);
+            transform.SetLocalPositionAndRotation(seat, Quaternion.Euler(tilt));
         }
 
-        /// <summary>Starts the prop's recoil, muzzle flash, light pulse and heat glow.</summary>
+        /// <summary>Kick, local gauge response and a detached world-space flash. Does not fire a projectile.</summary>
         public void Fire()
         {
-            if (hidden || modelRoot == null) return;
+            if (hidden || !muzzle || released) return;
             fireStarted = Time.time;
-            recoilUntil = Time.time + .22f;
-            if (muzzleFlash != null)
-            {
-                muzzleFlash.Clear(true);
-                muzzleFlash.Play(false);
-            }
-            if (muzzleLight != null)
-            {
-                muzzleLight.enabled = true;
-                muzzleLight.intensity = 5.5f;
-            }
-            if (accentMaterial != null && accentMaterial.HasProperty("_BaseColor"))
-                accentMaterial.SetColor("_BaseColor", new Color(1f, .22f, .04f, 1f));
-        }
-
-        /// <summary>Shows or hides every visible part while keeping the component reusable.</summary>
-        public void Hide(bool value)
-        {
-            hidden = value;
-            if (modelRoot != null) modelRoot.gameObject.SetActive(!value);
-            if (muzzleLight != null) muzzleLight.enabled = !value && Time.time < recoilUntil;
-        }
-
-        /// <summary>Destroys this runtime-only prop and its generated materials.</summary>
-        public void Release()
-        {
-            if (bodyMaterial != null) Destroy(bodyMaterial);
-            if (accentMaterial != null) Destroy(accentMaterial);
-            if (muzzleMaterial != null) Destroy(muzzleMaterial);
-            if (gameObject != null) Destroy(gameObject);
-        }
-
-        private Vector3 firstPersonScaleValue = Vector3.one;
-        private bool firstPersonScale;
-
-        private void Build(bool firstPerson)
-        {
-            firstPersonScale = firstPerson;
-            firstPersonScaleValue = firstPerson ? new Vector3(1.18f, 1.18f, 1.18f) : Vector3.one;
-            modelRoot = new GameObject("Launcher Prop Geometry").transform;
-            modelRoot.SetParent(transform, false);
-            bodyMaterial = MakeLitMaterial("Launcher Graphite", new Color(.035f, .05f, .065f, 1f), .68f, .3f);
-            accentMaterial = MakeLitMaterial("Launcher Energy Trim", new Color(.07f, .44f, .62f, 1f), .22f, .72f);
-
-            AddPart(PrimitiveType.Cylinder, "Main Energy Tube", new Vector3(0f, 0f, .18f),
-                new Vector3(.12f, .62f, .12f), Quaternion.Euler(90f, 0f, 0f), bodyMaterial);
-            AddPart(PrimitiveType.Cylinder, "Cooling Ring", new Vector3(0f, 0f, -.13f),
-                new Vector3(.16f, .035f, .16f), Quaternion.Euler(90f, 0f, 0f), accentMaterial);
-            AddPart(PrimitiveType.Cube, "Shoulder Brace", new Vector3(0f, -.105f, -.28f),
-                new Vector3(.2f, .16f, .3f), Quaternion.identity, bodyMaterial);
-            AddPart(PrimitiveType.Cube, "Forward Sight", new Vector3(0f, .12f, .08f),
-                new Vector3(.035f, .1f, .18f), Quaternion.identity, accentMaterial);
-            AddPart(PrimitiveType.Cube, "Grip", new Vector3(0f, -.12f, .05f),
-                new Vector3(.075f, .24f, .095f), Quaternion.Euler(-15f, 0f, 0f), bodyMaterial);
-            AddPart(PrimitiveType.Cube, "Left Stabilizer", new Vector3(-.13f, 0f, -.23f),
-                new Vector3(.12f, .025f, .2f), Quaternion.Euler(0f, -18f, 0f), accentMaterial);
-            AddPart(PrimitiveType.Cube, "Right Stabilizer", new Vector3(.13f, 0f, -.23f),
-                new Vector3(.12f, .025f, .2f), Quaternion.Euler(0f, 18f, 0f), accentMaterial);
-
-            GameObject muzzleObject = new GameObject("Rocket Muzzle Socket");
-            muzzle = muzzleObject.transform;
-            muzzle.SetParent(modelRoot, false);
-            muzzle.localPosition = Vector3.forward * .86f;
-            muzzle.localRotation = Quaternion.identity;
-
-            muzzleFlash = BuildMuzzleParticles(muzzle);
-            muzzleLight = muzzleObject.AddComponent<Light>();
-            muzzleLight.type = LightType.Point;
-            muzzleLight.color = new Color(1f, .25f, .06f);
-            muzzleLight.range = 2.8f;
-            muzzleLight.shadows = LightShadows.None;
-            muzzleLight.enabled = false;
-
-            renderers = GetComponentsInChildren<Renderer>(true);
+            hot = recovering = true;
+            float rearDistance = firstPerson ? 0f : Vector3.Distance(muzzle.position,
+                modelRoot.TransformPoint(Vector3.forward * RocketFXLauncherMesh.Vent));
+            CampusRocketVfx.PlayLaunch(muzzle.position, muzzle.forward, Exhaust, Vapour, rearDistance);
+            Heat(1f);
         }
 
         private void Update()
         {
-            if (muzzleLight == null) return;
-            if (Time.time >= recoilUntil)
+            if (!hot || hidden || released) return;
+            if (recovering)
             {
-                muzzleLight.enabled = false;
-                if (accentMaterial != null && accentMaterial.HasProperty("_BaseColor"))
-                    accentMaterial.SetColor("_BaseColor", new Color(.07f, .44f, .62f, 1f));
+                Pose(currentAnchor, currentAiming);
+                recovering = IsFiring;
+            }
+            float age = (Time.time - fireStarted) / HeatTime;
+            hot = age < 1f;
+            Heat(1f - Mathf.SmoothStep(0f, 1f, age));
+        }
+
+        private void Heat(float amount)
+        {
+            if (!housing || !housing.enabled) return;
+            if (amount <= 0f)
+            {
+                housing.SetPropertyBlock(null, RocketFXLauncherMesh.GaugeIndex);
                 return;
             }
-            float t = Mathf.Clamp01((Time.time - fireStarted) / .22f);
-            muzzleLight.intensity = Mathf.Lerp(5.5f, 0f, t);
-            Pose(currentAnchor, currentAiming, 1f - t);
+            Color tint = Color.Lerp(RocketFXLauncherMesh.Ready, new Color(1f, .32f, .045f), amount);
+            gauge.SetColor(BaseColor, tint);
+            gauge.SetColor(Emission, tint.linear * (.85f + 2.65f * amount));
+            housing.SetPropertyBlock(gauge, RocketFXLauncherMesh.GaugeIndex);
         }
 
-        private Transform AddPart(PrimitiveType primitive, string name, Vector3 localPosition,
-            Vector3 localScale, Quaternion localRotation, Material material)
+        public void Hide(bool value)
         {
-            GameObject part = GameObject.CreatePrimitive(primitive);
-            part.name = name;
-            part.transform.SetParent(modelRoot, false);
-            part.transform.localPosition = localPosition;
-            part.transform.localRotation = localRotation;
-            part.transform.localScale = localScale;
-            Collider collider = part.GetComponent<Collider>();
-            if (collider != null) Destroy(collider);
-            Renderer renderer = part.GetComponent<Renderer>();
-            renderer.sharedMaterial = material;
-            return part.transform;
-        }
-
-        private ParticleSystem BuildMuzzleParticles(Transform parent)
-        {
-            GameObject root = new GameObject("Muzzle Flash");
-            root.transform.SetParent(parent, false);
-            ParticleSystem system = root.AddComponent<ParticleSystem>();
-            ParticleSystem.MainModule main = system.main;
-            main.playOnAwake = false;
-            main.loop = false;
-            main.simulationSpace = ParticleSystemSimulationSpace.Local;
-            main.startLifetime = .09f;
-            main.startSpeed = 3.2f;
-            main.startSize = .11f;
-            main.startColor = new Color(1f, .35f, .08f, 1f);
-            main.maxParticles = 12;
-            ParticleSystem.EmissionModule emission = system.emission;
-            emission.enabled = false;
-            ParticleSystem.ShapeModule shape = system.shape;
-            shape.enabled = true;
-            shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 8f;
-            shape.radius = .015f;
-            ParticleSystemRenderer renderer = system.GetComponent<ParticleSystemRenderer>();
-            renderer.renderMode = ParticleSystemRenderMode.Billboard;
-            muzzleMaterial = MakeLitMaterial("Launcher Flash", new Color(1f, .3f, .05f, 1f), 0f, 1f);
-            renderer.material = muzzleMaterial;
-            return system;
-        }
-
-        private static Material MakeLitMaterial(string name, Color color, float metallic, float smoothness)
-        {
-            Material template = Resources.Load<Material>("FeicuiLit");
-            Material material = template != null && template.shader != null
-                ? new Material(template)
-                : CreateLitShaderFallback();
-            if (material == null)
+            if (hidden == value || released) return;
+            hidden = value;
+            if (hidden && hot)
             {
-                Debug.LogWarning("Rocket launcher material could not find a supported shader: " + name);
-                return null;
+                Heat(0f);
+                hot = recovering = false;
             }
-            material.name = name;
-            material.hideFlags = HideFlags.DontSave;
-            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
-            if (material.HasProperty("_Color")) material.SetColor("_Color", color);
-            if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
-            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
-            return material;
+            if (modelRoot) modelRoot.gameObject.SetActive(!value);
         }
 
-        private static Material CreateLitShaderFallback()
+        public void Release()
         {
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit") ??
-                Shader.Find("Standard") ?? Shader.Find("Unlit/Color") ??
-                Shader.Find("Hidden/InternalErrorShader");
-            return shader != null ? new Material(shader) : null;
+            if (!this || released) return;
+            Hide(true);
+            released = true;
+            Destroy(gameObject);
+        }
+
+        private void OnDestroy()
+        {
+            // Covers both explicit Release and destruction of the owning player or camera.
+            if (attached) RocketFXLauncherMesh.Detach();
+            attached = false;
         }
     }
 }
-
-

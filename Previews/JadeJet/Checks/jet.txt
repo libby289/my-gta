@@ -1,0 +1,25 @@
+2026/12/20 16:43:12
+jet location=(142.80, 0.68, 574.60), start=(150.70, 0.03, 596.30), seat=(141.81, 0.84, 574.60), step=(141.81, 0.01, 577.74), eye=(141.49, 1.41, 574.60), dist=23.46458, mounts=(143.33, 0.46, 573.23), colliders=10, lights=3, meshes=24 materials=JetDark:FeicuiCampus/Jade Jet PBR;JetSilver:FeicuiCampus/Jade Jet PBR;JetGlass:FeicuiCampus/Jade Jet PBR;JetTire:FeicuiCampus/Jade Jet PBR;JetPaint:FeicuiCampus/Jade Jet PBR;JetCyan:FeicuiCampus/Jade Jet PBR;JetAmber:FeicuiCampus/Jade Jet PBR;JetRed:FeicuiCampus/Jade Jet PBR;JetSeatMat:FeicuiCampus/Jade Jet PBR;JetGreen:FeicuiCampus/Jade Jet PBR;Jade · twin turbine:FeicuiCampus/JadeJetExhaust
+Albedo 4096x4096 BC7 mip=13 assigned=True
+Normal 4096x4096 BC5 mip=13 assigned=True
+MetallicSmoothness 4096x4096 BC7 mip=13 assigned=True
+AO 4096x4096 DXT1 mip=13 assigned=True
+Glass 4096x4096 BC7 mip=13 assigned=True
+Wear 4096x4096 BC4 mip=13 assigned=True
+near=Feicui Falcon · Campus (FeicuiCampus.CampusFighterJet)
+E input=False current=True active=True near= flying=True
+board t=0.00p=(142.80, 0.68, 574.60) spd=0.0 tilt=(0.00, 270.00, 0.00) gear=True boarded=True/True fp=False eyeErr=10.80599
+inside t=0.55p=(142.80, 0.68, 574.60) spd=0.0 tilt=(0.00, 270.00, 0.00) gear=True boarded=True/True fp=True eyeErr=0
+exit t=1.20p=(142.80, 0.68, 574.60) spd=0.0 tilt=(0.00, 270.00, 0.00) gear=True boarded=False/False fp=False eyeErr=1.508422
+leaving=(141.81, 0.03, 577.74)
+reenter t=1.57p=(142.80, 0.68, 574.60) spd=0.0 tilt=(0.00, 270.00, 0.00) gear=True boarded=True/True fp=False eyeErr=10.80599
+roll t=0.70p=(134.95, 1.38, 574.60) spd=114.0 tilt=(346.58, 270.00, 0.00) gear=True boarded=True/True fp=False eyeErr=11.03063
+lift t=1.04p=(123.50, 5.09, 574.60) spd=172.8 tilt=(331.54, 270.00, 0.00) gear=True boarded=True/True fp=False eyeErr=11.1721
+climb t=1.89p=(72.69, 37.23, 574.60) spd=392.3 tilt=(326.68, 270.00, 0.00) gear=False boarded=True/True fp=False eyeErr=11.65824
+boost=True fx=0.9999835
+released=True first JetBombL next JetBombR cooldown=True
+flight t=2.36p=(27.04, 67.24, 574.60) spd=511.5 tilt=(326.68, 270.00, 0.00) gear=False boarded=True/True fp=False eyeErr=11.94514
+cockpit in flight t=3.13p=(-77.17, 135.76, 574.60) spd=713.7 tilt=(326.68, 270.00, 0.00) gear=False boarded=True/True fp=True eyeErr=0
+second released=True
+return t=3.56p=(142.80, 0.68, 574.60) spd=0.0 tilt=(0.00, 270.00, 0.00) gear=True boarded=False/False fp=False eyeErr=1.518843
+end

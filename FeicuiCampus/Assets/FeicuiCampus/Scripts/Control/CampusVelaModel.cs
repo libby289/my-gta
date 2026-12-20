@@ -48,11 +48,12 @@ namespace FeicuiCampus
         internal void PoseWheel(int index, float lift, float steering, float roll) =>
             rigs[index].Pose(lift, steering, roll);
 
-        private readonly struct WheelRig
+        private struct WheelRig
         {
             private readonly Transform carrier, roller;
             private readonly Vector3 hub, up, axle;
             private readonly Quaternion carrierRest, rollerRest;
+            private float lastLift, lastSteering, lastRoll;
 
             internal WheelRig(Transform model, Transform carrier, Transform roller)
             {
@@ -64,13 +65,21 @@ namespace FeicuiCampus
                 // The imported Car node changes axes. Express each axis in its pivot's parent space.
                 up = carrier.parent.InverseTransformVector(model.up);
                 axle = carrier.InverseTransformDirection(model.right);
+                lastLift = lastSteering = lastRoll = 0f;
             }
 
             internal void Pose(float lift, float steering, float roll)
             {
-                // The caliper belongs to Carrier. Its concentric Wheel child alone spins.
-                carrier.SetLocalPositionAndRotation(hub + up * lift, Quaternion.AngleAxis(steering, up) * carrierRest);
+                // A spinning tire need not dirty the carrier and its stationary caliper.
+                if (lift != lastLift || steering != lastSteering)
+                {
+                    carrier.SetLocalPositionAndRotation(hub + up * lift, Quaternion.AngleAxis(steering, up) * carrierRest);
+                    lastLift = lift;
+                    lastSteering = steering;
+                }
+                if (roll == lastRoll) return;
                 roller.localRotation = Quaternion.AngleAxis(roll, axle) * rollerRest;
+                lastRoll = roll;
             }
         }
 

@@ -19,7 +19,8 @@ namespace FeicuiCampus
         private const float DoorRange = 1.55f;
         private const float SwimOffset = 1.01f;
         private const float SwimSpeed = 2.68f;
-        private const float FighterBoardRange = 2.55f;
+        private const float FighterBoardRange = 1.65f; // Around the marked step on the gate side.
+        private const float FighterSeatRange = 3.55f; // Also reachable from the opposite wing.
         private static readonly Vector2[] ExitOffsets =
         {
             new(-1.57f, 0.18f), new(1.57f, 0.18f), new(-1.70f, -1.15f), new(1.70f, -1.15f),
@@ -44,6 +45,8 @@ namespace FeicuiCampus
         private CampusBicycle bicycle;
         private CampusFighterJet fighterJet;
         private CampusFighterJet ownedFighterJet;
+        private CampusFighterHud fighterHud;
+        private float retryFighterAt;
         private bool fighterAboard;
         private float swimTime, wakeDelay, swimVertical, swimPhase, gestureStart;
         private Vector3 lastBoardingPosition;
@@ -88,6 +91,7 @@ namespace FeicuiCampus
 
         public bool IsDriving => vehicle != null && vehicle.Driver == this;
         public bool IsCycling => bicycle != null && bicycle.IsRidden;
+        internal CampusFighterJet Fighter => fighterJet;
         public bool IsFlying => fighterAboard && fighterJet != null && fighterJet.IsOccupied && fighterJet.Pilot == gameObject;
         public bool IsMounted => IsDriving || IsCycling || IsFlying;
         public bool IsSwimming { get; private set; }
@@ -141,7 +145,7 @@ namespace FeicuiCampus
             combat.Initialize();
             orbit = new CampusOrbitCamera(camera);
             orbit.Snap(transform, false, 0f);
-            EnsureFighterJet();
+            ConfigureFighter();
             UpdateCursor();
         }
 
@@ -151,7 +155,7 @@ namespace FeicuiCampus
         {
             combat?.ReadInput(false, null, null);
             hands?.Hide();
-            if (fighterAboard)
+            if (fighterAboard && (!fighterJet || !fighterJet.Seat || fighterJet.Seat.gameObject.activeInHierarchy))
                 LeaveFighterJet();
             if (aboard)
                 LeaveVehicle();
@@ -163,6 +167,7 @@ namespace FeicuiCampus
         {
             hands?.Release();
             avatar?.Release();
+            if (fighterHud) Destroy(fighterHud.gameObject);
             if (ownedFighterJet)
                 Destroy(ownedFighterJet.gameObject);
         }
@@ -204,6 +209,7 @@ namespace FeicuiCampus
 
         // Batch Play Mode uses a virtual keyboard and mouse without a focused Game view.
         private static bool VirtualInput => Application.isEditor && Application.isBatchMode;
+        internal Keyboard VerificationKeys { private get; set; }
         private void Update()
         {
             if (orbit == null)
@@ -213,9 +219,9 @@ namespace FeicuiCampus
             if (aboard && !IsDriving)
                 LeaveVehicle();
 
-            Keyboard keyboard = Keyboard.current;
-            Mouse mouse = Mouse.current;
-            bool readInput = ControlsEnabled && (Application.isFocused || VirtualInput) && Time.timeScale > 0;
+            Keyboard keyboard = VerificationKeys ?? Keyboard.current;
+            Mouse mouse = VerificationKeys == null ? Mouse.current : null;
+            bool readInput = ControlsEnabled && (Application.isFocused || VirtualInput || VerificationKeys != null) && Time.timeScale > 0;
             if (readInput && keyboard != null && keyboard.vKey.wasPressedThisFrame) TogglePerspective();
             if (readInput && mouse != null)
             {
@@ -310,8 +316,7 @@ namespace FeicuiCampus
 
         private Vector3 SeatEye => IsCycling ? bicycle.transform.InverseTransformPoint(bicycle.Seat.position) +
             new Vector3(0, .85f, .112f) :
-            IsFlying && fighterJet.Seat != null ? fighterJet.transform.InverseTransformPoint(fighterJet.Seat.position) +
-            new Vector3(0f, .20f, .24f) :
+            IsFlying ? fighterJet.Eye.localPosition :
             vehicle && vehicle.HasOpeningDoors ? new Vector3(-.424f, 1.052f, -.365f) : new Vector3(-.325f, 1.39f, .801f);
 
         private void Gesture(CampusFrogActor.Motion action, float duration)
@@ -458,9 +463,8 @@ namespace FeicuiCampus
             }
             else if (IsFlying)
             {
-                // CampusFighterJet parents the player to its seat. Keep the frog in the
-                // seat and advance the existing drive clip without exposing weapon hands.
-                avatar.Actor.MascotPose(CampusFrogActor.Motion.Drive, Time.deltaTime, Vector3.zero, 0f);
+                // Pin the hips to JetSeat, not the feet of a standing character.
+                avatar.Actor.DrivePose(false, 0f);
             }
             else if (IsCycling)
             {
@@ -500,7 +504,7 @@ namespace FeicuiCampus
 
         public bool TryToggleVehicle()
         {
-            if (IsFlying) { LeaveFighterJet(); return true; }
+            if (IsFlying) return TryLeaveFighterJet();
             if (IsDriving) return TryLeaveVehicle();
             if (IsCycling) { LeaveBicycle(); return true; }
             if (!ControlsEnabled || orbit == null || !isActiveAndEnabled || aboard || IsSwimming || combatHealth.IsDown)
@@ -543,14 +547,17 @@ namespace FeicuiCampus
             controller.enabled = false;
             combat.ReadInput(false, null, null);
             avatar.Stand();
+            avatar.Root.localScale = Vector3.one * .60f; // Seated eye height ~0.55 m above the pan.
+            hands.Hide();
             orbit.SeatEye = SeatEye;
+            orbit.Snap(jet.transform, true, jet.SpeedKph);
             return true;
         }
 
-        private void EnsureFighterJet()
+        private void ConfigureFighter()
         {
-            if (fighterJet) return;
-
+            // Preserve a preplaced, unoccupied jet. Discovery is a one-time setup cost,
+            // never part of VehiclePrompt, the HUD or a failed parking retry.
             CampusFighterJet[] jets = FindObjectsByType<CampusFighterJet>(FindObjectsInactive.Exclude);
             float nearest = float.PositiveInfinity;
             for (int i = 0; i < jets.Length; i++)
@@ -562,89 +569,87 @@ namespace FeicuiCampus
                 nearest = distance;
                 fighterJet = candidate;
             }
-            if (fighterJet) return;
-
-            Vector3 spawn = SafeFighterSpawn(out Quaternion rotation);
-            Transform parent = transform.root == transform ? null : transform.root;
-            ownedFighterJet = CampusFighterJet.Create(parent, spawn, rotation,
-                new Color(.13f, .48f, .95f, 1f), "Feicui Falcon · Campus");
-            fighterJet = ownedFighterJet;
+            if (!fighterJet) TrySpawnFighter();
+            fighterHud = CampusFighterHud.Create(this);
         }
 
-        private Vector3 SafeFighterSpawn(out Quaternion rotation)
+        private void TrySpawnFighter()
         {
-            // Prefer a clear apron outside the north wall. This keeps the procedural
-            // jet out of buildings, interiors, lake water and the playable road lanes.
-            CampusGate gate = CampusSitePlan.MainNorthGate;
-            rotation = Quaternion.Euler(0f, gate.Yaw, 0f);
-            Vector3 outward = -(rotation * Vector3.forward);
-            Vector3 lateral = rotation * Vector3.right;
-            Vector3 localForward = Quaternion.Euler(0f, transform.eulerAngles.y, 0f) * Vector3.forward;
-            Vector3[] candidates =
+            // Configure runs in the same Awake as the gate, landscape and parked vehicles.
+            Physics.SyncTransforms();
+            if (!TryFighterStand(out Vector3 spawn, out Quaternion rotation))
             {
-                gate.Position + outward * 34f + lateral * 12f,
-                gate.Position + outward * 34f - lateral * 12f,
-                gate.Position + outward * 48f,
-                transform.position - localForward * 28f + Vector3.right * 8f,
-                transform.position - localForward * 28f - Vector3.right * 8f
-            };
-
-            for (int i = 0; i < candidates.Length; i++)
-                if (TrySafeFighterSpawn(candidates[i], rotation, out Vector3 safe))
-                    return safe;
-
-            // The north-gate fallback is deliberately outside the authored boundary.
-            Vector3 fallback = gate.Position + outward * 52f;
-            fallback.y = CampusLayout.GroundHeight(fallback) + .68f;
-            return fallback;
+                // Never force a spawn on a blocked stand. VehiclePrompt is polled frequently.
+                retryFighterAt = Time.unscaledTime + 5f;
+                return;
+            }
+            Transform parent = transform.root == transform ? null : transform.root;
+            ownedFighterJet = CampusFighterJet.Create(parent, spawn, rotation, displayName: "Feicui Falcon · Campus");
+            fighterJet = ownedFighterJet;
+            // A missing import is not a blocked stand. Never reload the FBX every HUD tick.
+            if (!fighterJet) retryFighterAt = float.PositiveInfinity;
         }
 
-        private static bool TrySafeFighterSpawn(Vector3 candidate, Quaternion rotation, out Vector3 spawn)
+        private static bool TryFighterStand(out Vector3 spawn, out Quaternion rotation)
         {
-            spawn = candidate;
-            if (CampusSitePlan.ContainsCampus(candidate) ||
-                CampusLayout.LakeDistance(candidate) < 8f ||
-                CampusLayout.InBuildingPlot(candidate, 10f))
+            // Gate-local +X is west, +Z is into campus. The strip behind the right jamb
+            // runs west, parallel to the feeder road. Keep the whole jet past the
+            // pedestrian opening (18.10..23.82), away from both lanes and the frog patrol.
+            CampusGate gate = CampusSitePlan.MainNorthGate;
+            Quaternion frame = Quaternion.Euler(0f, gate.Yaw, 0f);
+            rotation = Quaternion.Euler(0f, gate.Yaw + 90f, 0f);
+            return TryClearStand(gate.Position + frame * new Vector3(28.7f, 0f, 6.2f), rotation, out spawn) ||
+                   TryClearStand(gate.Position + frame * new Vector3(30f, 0f, 5.9f), rotation, out spawn) ||
+                   TryClearStand(gate.Position + frame * new Vector3(37f, 0f, 5.2f), rotation, out spawn);
+        }
+
+        private static bool TryClearStand(Vector3 candidate, Quaternion rotation, out Vector3 spawn)
+        {
+            spawn = default;
+            if (CampusSitePlan.OnRoute(candidate, 5f, false) || CampusLayout.LakeDistance(candidate) < 8f ||
+                CampusLayout.InBuildingPlot(candidate, 5f)) return false;
+
+            // A roof, car or missing terrain isn't an apron, even if the ray hits a flat face.
+            if (!Physics.Raycast(candidate + Vector3.up * 2f, Vector3.down, out var ground, 2.5f,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) || ground.rigidbody ||
+                ground.normal.y < .98f || Mathf.Abs(ground.point.y - CampusLayout.GroundHeight(candidate)) > .12f)
                 return false;
 
-            if (Physics.Raycast(candidate + Vector3.up * 60f, Vector3.down, out RaycastHit ground, 120f,
-                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            {
-                if (ground.normal.y < .72f) return false;
-                spawn.y = ground.point.y + .68f;
-            }
-            else
-            {
-                spawn.y = CampusLayout.GroundHeight(candidate) + .68f;
-            }
+            // Cover tips, nose, fins and the wing-side dismount, not just the narrow hull.
+            // Sweep the same clearance over the first 28 m of straight travel in one query.
+            const float run = 28f;
+            Vector3 center = ground.point + rotation * new Vector3(0f, 4.08f, run * .5f);
+            if (Physics.CheckBox(center, new Vector3(3.65f, 4f, 3.9f + run * .5f), rotation,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return false;
 
-            Vector3 center = spawn + rotation * new Vector3(0f, .08f, 0f);
-            return !Physics.CheckBox(center, new Vector3(1.3f, .64f, 3.35f), rotation,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            spawn = ground.point + Vector3.up * .68f;
+            return true;
         }
 
         private CampusFighterJet FindFighterJet()
         {
             if (!fighterJet)
             {
-                EnsureFighterJet();
+                if (Time.unscaledTime < retryFighterAt ||
+                    (transform.position - CampusSitePlan.Gate).sqrMagnitude > 48f * 48f) return null;
+                TrySpawnFighter();
                 if (!fighterJet) return null;
             }
-            if (fighterJet.IsOccupied || fighterJet.Seat == null) return null;
+            if (!fighterJet.isActiveAndEnabled || fighterJet.IsOccupied || fighterJet.Seat == null) return null;
 
-            Vector3 reach = transform.position + Vector3.up * .78f;
+            Vector3 feet = transform.position;
+            Vector3 reach = feet + Vector3.up * .78f;
             Vector3 seat = fighterJet.Seat.position;
-            float distance = (seat - reach).sqrMagnitude;
-            if (distance >= FighterBoardRange * FighterBoardRange ||
-                Mathf.Abs(seat.y - reach.y) > 1.7f ||
-                !ClearLine(reach, seat, fighterJet.transform))
-                return null;
-            return fighterJet;
+            bool nearStep = (fighterJet.ExitPoint.position - feet).sqrMagnitude < FighterBoardRange * FighterBoardRange;
+            bool nearSeat = (seat - reach).sqrMagnitude < FighterSeatRange * FighterSeatRange;
+            return (nearStep || nearSeat) && Mathf.Abs(seat.y - reach.y) <= 1.7f &&
+                ClearLine(reach, seat, fighterJet.transform) ? fighterJet : null;
         }
 
         private bool TryLeaveFighterJet()
         {
             if (!fighterAboard && !IsFlying) return false;
+            if (IsFlying && !CapsuleClear(fighterJet.ExitPoint.position + Vector3.up * .04f)) return false;
             LeaveFighterJet();
             return true;
         }

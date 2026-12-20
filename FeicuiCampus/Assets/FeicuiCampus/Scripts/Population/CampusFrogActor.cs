@@ -15,7 +15,6 @@ namespace FeicuiCampus
         private const string ModelPath = "Rebuild/MilkFrog/MilkFrog";
         private const string SkinPath = "Rebuild/MilkFrog/MilkFrog_Skin";
         private const int ClipCount = 4;
-        private readonly Dictionary<string, Transform> bones = new Dictionary<string, Transform>(StringComparer.OrdinalIgnoreCase);
         private readonly AnimationClipPlayable[] clips = new AnimationClipPlayable[ClipCount];
         private readonly float[] durations = new float[ClipCount];
         private readonly float[] times = new float[ClipCount];
@@ -32,6 +31,10 @@ namespace FeicuiCampus
         private Pose leftAnkle, rightAnkle;
         private Gait gait;
         private int lastGaitFrame;
+        private int lastPopulationFrame = -1;
+        private Pose populationStart;
+        private float poseElapsed, poseCountdown, poseInterval;
+        private bool clipOnlyGait;
 
         // Distances for the pose layer are in body heights, relative to the actor, never the map.
         private struct Plant
@@ -109,8 +112,21 @@ namespace FeicuiCampus
                 renderer.skinnedMotionVectors = true;
                 renderer.localBounds = new Bounds(renderer.localBounds.center, Vector3.one * 3.2f);
             }
+            // Only the resolved transforms need to live as long as the actor.
+            var bones = new Dictionary<string, Transform>(StringComparer.OrdinalIgnoreCase);
             foreach (var child in visual.GetComponentsInChildren<Transform>(true))
-                if (child && !bones.ContainsKey(child.name)) bones.Add(child.name, child);
+                if (child) bones.TryAdd(child.name, child);
+            Transform Find(string first, string second = null, string third = null)
+            {
+                if (bones.TryGetValue(first, out var bone) ||
+                    (second != null && bones.TryGetValue(second, out bone)) ||
+                    (third != null && bones.TryGetValue(third, out bone))) return bone;
+                foreach (var pair in bones)
+                    if (pair.Key.IndexOf(first, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        (second != null && pair.Key.IndexOf(second, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                        (third != null && pair.Key.IndexOf(third, StringComparison.OrdinalIgnoreCase) >= 0)) return pair.Value;
+                return null;
+            }
             hips = Find("Hips", "Hip");
             chest = Find("Chest", "Spine");
             head = Find("Head");
@@ -157,16 +173,6 @@ namespace FeicuiCampus
 
         private Pose RestAnkle(Transform foot) => new Pose(transform.InverseTransformPoint(foot.position) / height,
             Quaternion.Inverse(transform.rotation) * foot.rotation);
-
-        private Transform Find(params string[] names)
-        {
-            foreach (var name in names)
-                if (bones.TryGetValue(name, out var result)) return result;
-            foreach (var pair in bones)
-                foreach (var name in names)
-                    if (pair.Key.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0) return pair.Value;
-            return null;
-        }
 
         private void BindClips()
         {
@@ -226,22 +232,30 @@ namespace FeicuiCampus
                 blend = 0f;
             }
             clock += dt;
-            float fade = desired == Motion.Walk ? .13f : desired == Motion.Jump ? .09f :
-                desired == Motion.Idle && weights[(int)Motion.Walk] > 0f ? .22f : .156f;
-            blend = Mathf.MoveTowards(blend, 1f, dt / fade);
-            float mix = Mathf.SmoothStep(0f, 1f, blend);
-            for (int i = 0; i < ClipCount; i++)
+            if (blend >= 1f) AdvanceClip((int)clipMotion, dt);
+            else
             {
-                float weight = Mathf.Lerp(weights[i], i == (int)clipMotion ? 1f : 0f, mix);
-                mixer.SetInputWeight(i, weight);
-                if (weight <= .00001f) continue;
-                // A fading Walk must not keep ticking when the controller is blocked or airborne.
-                if (i == (int)Motion.Walk) times[i] = phase * durations[i];
-                else if (i == (int)Motion.Idle) times[i] = Mathf.Repeat(times[i] + dt, durations[i]);
-                else times[i] = Mathf.Min(times[i] + dt, durations[i]);
-                clips[i].SetTime(times[i]);
+                float fade = desired == Motion.Walk ? .13f : desired == Motion.Jump ? .09f :
+                    desired == Motion.Idle && weights[(int)Motion.Walk] > 0f ? .22f : .156f;
+                blend = Mathf.MoveTowards(blend, 1f, dt / fade);
+                float mix = Mathf.SmoothStep(0f, 1f, blend);
+                for (int i = 0; i < ClipCount; i++)
+                {
+                    float weight = Mathf.Lerp(weights[i], i == (int)clipMotion ? 1f : 0f, mix);
+                    mixer.SetInputWeight(i, weight);
+                    if (weight > .00001f) AdvanceClip(i, dt);
+                }
             }
             graph.Evaluate(0f);
+        }
+
+        private void AdvanceClip(int i, float dt)
+        {
+            // A fading Walk must not keep ticking when the controller is blocked or airborne.
+            if (i == (int)Motion.Walk) times[i] = phase * durations[i];
+            else if (i == (int)Motion.Idle) times[i] = Mathf.Repeat(times[i] + dt, durations[i]);
+            else times[i] = Mathf.Min(times[i] + dt, durations[i]);
+            clips[i].SetTime(times[i]);
         }
 
         private void Twist(Transform bone, float pitch, float yaw = 0f, float roll = 0f)
@@ -253,9 +267,10 @@ namespace FeicuiCampus
         // Analytic two-bone solve. The bend direction is in frog space and the goal in world space.
         private void Reach(Transform start, Transform hinge, Transform end, Vector3 goal, Vector3 bend)
         {
-            Vector3 delta = goal - start.position;
-            float a = Vector3.Distance(start.position, hinge.position);
-            float b = Vector3.Distance(hinge.position, end.position);
+            Vector3 origin = start.position, joint = hinge.position;
+            Vector3 delta = goal - origin;
+            float a = Vector3.Distance(origin, joint);
+            float b = Vector3.Distance(joint, end.position);
             if (a < .0005f || b < .0005f || delta.sqrMagnitude < .00001f) return;
             Vector3 axis = delta.normalized;
             float d = Mathf.Clamp(delta.magnitude, Mathf.Abs(a - b) + .0002f, a + b - .0002f);
@@ -263,9 +278,9 @@ namespace FeicuiCampus
             Vector3 pole = Vector3.ProjectOnPlane(transform.TransformDirection(bend), axis).normalized;
             if (pole.sqrMagnitude < .01f) pole = Vector3.Cross(axis, transform.right).normalized;
             Vector3 elbow = along * axis + pole * Mathf.Sqrt(Mathf.Max(0f, a * a - along * along));
-            start.rotation = Quaternion.FromToRotation(hinge.position - start.position, elbow) * start.rotation;
-            hinge.rotation = Quaternion.FromToRotation(end.position - hinge.position,
-                start.position + axis * d - hinge.position) * hinge.rotation;
+            start.rotation = Quaternion.FromToRotation(joint - origin, elbow) * start.rotation;
+            joint = hinge.position; // Both children moved when the parent rotated.
+            hinge.rotation = Quaternion.FromToRotation(end.position - joint, origin + axis * d - joint) * hinge.rotation;
         }
 
         private void Arm(int side, Vector3 localGoal) => HandTo(side, transform.TransformPoint(localGoal * height));
@@ -372,6 +387,12 @@ namespace FeicuiCampus
             gait.bank = Mathf.Lerp(gait.bank, Mathf.Clamp(turning / 410f, -1f, 1f), 1f - Mathf.Exp(-12f * dt));
 
             Sample(act, dt);
+            if (clipOnlyGait)
+            {
+                // The baked walk still follows actual travel. Never carry a stale world contact back into IK.
+                gait.left = gait.right = default;
+                return act;
+            }
             float walk = mixer.GetInputWeight((int)Motion.Walk);
             float drive = 9f * gait.run * walk + 7f * gait.lean;
             float pitch = drive * gait.direction.z + compression * 15f + air * (7f - 6f * gait.rise - 4f * gait.fall);
@@ -525,6 +546,55 @@ namespace FeicuiCampus
                 FootTo(side, transform.TransformPoint(new Vector3(side * .167f,
                     .058f + Mathf.Max(0f, -side * sway) * .122f, .041f) * height));
             }
+        }
+
+        // Opt-in for residents only. Driving also calls MascotPose, so never throttle that API itself.
+        private float PopulationInterval(float distanceSq)
+        {
+            if (distanceSq <= 24f * 24f) return 0f;
+            foreach (var skin in skins)
+                if (skin && skin.isVisible)
+                    return distanceSq <= 55f * 55f ? 1f / 30f : distanceSq <= 115f * 115f ? 1f / 15f : 1f / 8f;
+            return .32f;
+        }
+
+        // Only defer presentation. Accumulate actual post-collision displacement and yaw across samples.
+        internal bool TryPopulationStep(Transform root, Pose before, float dt, float distanceSq, bool priority,
+            out float elapsed, out Vector3 velocity, out float turning)
+        {
+            int frame = Time.frameCount;
+            bool interrupted = lastPopulationFrame < 0 || frame != lastPopulationFrame + 1;
+            lastPopulationFrame = frame;
+            if (interrupted) poseElapsed = 0f; // Hit, physics takeover, or re-enabled interior.
+            if (poseElapsed == 0f) populationStart = before;
+            poseElapsed += dt;
+            float interval = priority ? 0f : PopulationInterval(distanceSq);
+            bool promote = interval < poseInterval;
+            if (interrupted || interval != poseInterval)
+            {
+                // Distribute work over the interval, including after a mass visibility change.
+                poseCountdown = interval * Mathf.Repeat(seed * .618034f, 1f);
+                poseInterval = interval;
+            }
+            else poseCountdown -= dt;
+            if (poseCountdown > 0f && !interrupted && !promote)
+            {
+                lastGaitFrame = frame; // An intentional skip is not a gait interruption.
+                elapsed = turning = 0f;
+                velocity = default;
+                return false;
+            }
+            if (poseCountdown <= 0f) poseCountdown = Mathf.Max(0f, poseCountdown + interval);
+            clipOnlyGait = interval >= 1f / 15f;
+            elapsed = poseElapsed;
+            poseElapsed = 0f;
+            root.GetPositionAndRotation(out var end, out var facing);
+            Vector3 step = end - populationStart.position;
+            step.y = 0f;
+            velocity = root.InverseTransformDirection(step) / elapsed;
+            turning = facing.Equals(populationStart.rotation) ? 0f :
+                Mathf.DeltaAngle(populationStart.rotation.eulerAngles.y, facing.eulerAngles.y) / elapsed;
+            return true;
         }
 
         internal void NpcPose(float dt, Vector3 velocity, float turning, CampusNpc.Activity activity, Vector3 gaze)

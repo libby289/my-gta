@@ -38,12 +38,17 @@ namespace FeicuiCampus
         private Text areaText, objectiveText, progressText, hintText, speedText, toastTitle, toastBody, finishSummary;
         private RectTransform guidePanel, compactGuide, footControls, mountedControls, swimControls;
         private Text guideContext, dismountAction, refillAction;
+        private bool flying, guideCollapsed;
         private readonly (Image cap, Text glyph, Text action)[] slots = new (Image, Text, Text)[5];
         private enum Travel { Walking, Cycling, Driving, Swimming }
         private (Travel travel, bool firstPerson, int slot) lastControls = (Travel.Walking, false, -1);
         private CanvasGroup toastGroup;
         private GameObject overlay;
         private int lastCompleted = -1, lastTotal = -1, lastSpeed = -1;
+        private float lastGaugeRange;
+        private readonly string[] speedReadings = new string[1000];
+        private Vector2 mapPosition, mapHeading;
+        private Vector2? mapGoal;
         private string lastHint;
         private double toastUntil;
 
@@ -75,27 +80,47 @@ namespace FeicuiCampus
             areaText.text = string.IsNullOrWhiteSpace(area) ? "翡翠湖校园" : area;
             objectiveText.text = string.IsNullOrWhiteSpace(objective) ? "自由探索" : objective;
             UpdateProgress(completed, total);
-            UpdateHint(hint);
-
-            speedPanel.gameObject.SetActive(driving);
-            if (driving)
+            // IsMounted includes the jet, whose instruments belong to CampusFighterHud.
+            if (!flying)
             {
-                int kph = Mathf.Max(0, Mathf.RoundToInt(speedKph));
-                if (kph != lastSpeed)
-                {
-                    lastSpeed = kph;
-                    speedText.text = kph.ToString();
-                    SetMeter(speedFill, kph / Mathf.Max(1f, gaugeRangeKph));
-                }
+                UpdateHint(hint);
+                UpdateSpeed(driving, speedKph, gaugeRangeKph);
             }
 
-            playerMarker.anchoredPosition = CampusHudMap.Project(position);
-            UpdateWaypoint();
-            if (heading.x * heading.x + heading.z * heading.z > 0.0001f)
-                playerMarker.localRotation = Quaternion.Euler(0, 0, -Mathf.Atan2(heading.x, heading.z) * Mathf.Rad2Deg);
-            goalMarker.gameObject.SetActive(objectivePosition.HasValue);
-            if (objectivePosition.HasValue)
-                goalMarker.anchoredPosition = CampusHudMap.Project(objectivePosition.Value);
+            // Both maps share these local coordinates, even when the marker layer is reparented.
+            Vector2 point = CampusHudMap.Project(position);
+            if (!point.Equals(mapPosition))
+            {
+                playerMarker.anchoredPosition = mapPosition = point;
+                if (pinPosition.HasValue) UpdateWaypoint();
+            }
+            Vector2 direction = new(heading.x, heading.z);
+            if (!direction.Equals(mapHeading) && direction.sqrMagnitude > .0001f)
+            {
+                mapHeading = direction;
+                playerMarker.localRotation = Quaternion.Euler(0, 0, -Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg);
+            }
+            Vector2? goal = objectivePosition.HasValue ? CampusHudMap.Project(objectivePosition.Value) : null;
+            if (!Nullable.Equals(mapGoal, goal))
+            {
+                if (goal.HasValue) goalMarker.anchoredPosition = goal.Value;
+                if (mapGoal.HasValue != goal.HasValue) goalMarker.gameObject.SetActive(goal.HasValue);
+                mapGoal = goal;
+            }
+        }
+
+        private void UpdateSpeed(bool driving, float speedKph, float range)
+        {
+            int kph = driving ? Mathf.Max(0, Mathf.RoundToInt(speedKph)) : -1;
+            if (driving != (lastSpeed >= 0)) speedPanel.gameObject.SetActive(driving);
+            if (driving && (kph != lastSpeed || range != lastGaugeRange))
+            {
+                if (kph != lastSpeed)
+                    speedText.text = kph < speedReadings.Length ? (speedReadings[kph] ??= kph.ToString()) : kph.ToString();
+                SetMeter(speedFill, kph / Mathf.Max(1f, range));
+                lastGaugeRange = range;
+            }
+            lastSpeed = kph;
         }
 
         public void Toast(string title, string body, float seconds = 3.2f)
@@ -108,6 +133,7 @@ namespace FeicuiCampus
                 toastUntil = Time.unscaledTimeAsDouble + seconds;
                 toastGroup.alpha = 1f;
             }
+            else toastUntil = 0;
             toastGroup.gameObject.SetActive(show);
         }
 
@@ -123,14 +149,16 @@ namespace FeicuiCampus
         private void Update()
         {
             if (MapExpanded) UpdateAtlas();
-            if (toastGroup == null || !toastGroup.gameObject.activeSelf)
-                return;
+            if (toastUntil == 0) return;
 
             float remaining = (float)(toastUntil - Time.unscaledTimeAsDouble);
             if (remaining <= 0f)
+            {
+                toastUntil = 0;
                 toastGroup.gameObject.SetActive(false);
-            else
-                toastGroup.alpha = Mathf.Clamp01(remaining / ToastFade);
+            }
+            else if (remaining < ToastFade)
+                toastGroup.alpha = remaining / ToastFade;
         }
 
         private void OnDestroy()
@@ -166,6 +194,7 @@ namespace FeicuiCampus
             speedText = Label(speedPanel, "Speed", "0", 32, 148, 6, 148, 46, Ivory, TextAnchor.MiddleRight, bold: true);
             Label(speedPanel, "Unit", "公里/时", 15, 304, 20, 64, 28, Mist, TextAnchor.MiddleRight);
             speedFill = Meter(speedPanel, 16, 58, 352, Jade);
+            speedPanel.gameObject.SetActive(false);
 
             hintPanel = Card(gameplay, "InteractionHint", Bottom, 0, 64, 160, 56, Jade);
             hintKey = Keycap(hintPanel, "E", 12, 12, 32);
@@ -202,11 +231,28 @@ namespace FeicuiCampus
             if (player == null)
                 return;
 
+            bool inFlight = player.IsFlying;
+            if (flying != inFlight)
+            {
+                flying = inFlight;
+                RefreshGuideVisibility();
+                if (flying)
+                {
+                    // Clear ground UI immediately, even between two UpdateView ticks.
+                    UpdateSpeed(false, 0f, 1f);
+                    UpdateHint(null);
+                    UpdateFestivalHud(player, false);
+                }
+            }
+            if (flying) return;
+
             Travel travel = player.IsCycling ? Travel.Cycling : player.IsDriving ? Travel.Driving :
                 player.IsSwimming ? Travel.Swimming : Travel.Walking;
-            bool fists = player.Combat == null || (int)player.Combat.CurrentWeaponType == 0;
-            UpdateFestivalHud(player, travel == Travel.Walking);
-            ShowControls(travel, player.FirstPerson, fists ? 0 : (int)player.Combat.CurrentWeaponType);
+            // The combat strip animates on foot; on departure it only needs to be hidden once.
+            bool walking = travel == Travel.Walking;
+            if (walking || lastControls.travel == Travel.Walking) UpdateFestivalHud(player, walking);
+            var combat = player.Combat;
+            ShowControls(travel, player.FirstPerson, combat == null ? 0 : (int)combat.CurrentWeaponType);
         }
 
         private void ShowControls(Travel travel, bool firstPerson, int slot)
@@ -237,22 +283,31 @@ namespace FeicuiCampus
                 refillAction.color = slot == 0 ? Mist : Ivory;
             }
 
-            string mode = travel switch
+            if (lastControls.travel != travel || lastControls.firstPerson != firstPerson || lastControls.slot < 0)
             {
-                Travel.Cycling => "骑行",
-                Travel.Driving => "驾驶",
-                Travel.Swimming => "游泳",
-                _ => "步行"
-            };
-            guideContext.text = mode + (firstPerson ? "  ·  第一人称" : "  ·  第三人称");
+                string mode = travel switch
+                {
+                    Travel.Cycling => "骑行",
+                    Travel.Driving => "驾驶",
+                    Travel.Swimming => "游泳",
+                    _ => "步行"
+                };
+                guideContext.text = mode + (firstPerson ? "  ·  第一人称" : "  ·  第三人称");
+            }
             lastControls = (travel, firstPerson, slot);
         }
 
         public void ToggleGuide()
         {
-            bool compact = guidePanel.gameObject.activeSelf;
-            guidePanel.gameObject.SetActive(!compact);
-            compactGuide.gameObject.SetActive(compact);
+            if (flying) return;
+            guideCollapsed = !guideCollapsed;
+            RefreshGuideVisibility();
+        }
+
+        private void RefreshGuideVisibility()
+        {
+            guidePanel.gameObject.SetActive(!flying && !guideCollapsed);
+            compactGuide.gameObject.SetActive(!flying && guideCollapsed);
         }
 
         private void BuildControls(RectTransform parent)
@@ -261,6 +316,8 @@ namespace FeicuiCampus
             Shortcut(compactGuide, 10, 10, "F1", "键鼠指南", 40, 76);
             compactGuide.gameObject.SetActive(false);
             guidePanel = Card(parent, "Controls", BottomRight, -Margin, Margin, GuideWidth, 314, Jade);
+            // Keep the many mostly static keycaps out of the moving HUD's batch rebuilds.
+            guidePanel.gameObject.AddComponent<Canvas>();
             Label(guidePanel, "Title", "键鼠指南", 19, 16, 8, 85, 30, Ivory, bold: true);
             Label(guidePanel, "Collapse", "F1 收起", 14, 108, 8, 74, 30, Mist);
             guideContext = Label(guidePanel, "Mode", "", 16, 184, 8, 184, 30, Jade, TextAnchor.MiddleRight);
@@ -282,6 +339,8 @@ namespace FeicuiCampus
             slots[2] = Shortcut(footControls, 188, 110, "3", "彩喷枪", 26, 54);
             slots[3] = Shortcut(footControls, 282, 110, "4", "连发枪", 26, 54);
             slots[4] = Shortcut(footControls, 16, 178, "5", "火箭炮", 26, 70);
+            Shortcut(footControls, 124, 178, "F8", "复原校园", 32, 68);
+            Label(footControls, "RestoreNote", "仅室外，保留校园节进度", 12, 232, 178, 136, 26, Mist);
             Shortcut(footControls, 16, 144, "左键", "攻击", 44);
             Shortcut(footControls, 136, 144, "右键", "瞄准", 44);
             refillAction = Shortcut(footControls, 256, 144, "R", "补充").action;
@@ -323,6 +382,8 @@ namespace FeicuiCampus
             Vector2 size = CampusHudMap.Size;
             mapPanel = Card(parent, "Minimap", TopRight, -Margin, -Margin,
                 size.x + 2f * inset, mapTop + size.y + footerHeight, Jade);
+            // Inherit sorting and scaling, but isolate moving markers from the rest of gameplay.
+            mapPanel.gameObject.AddComponent<Canvas>();
             Label(mapPanel, "Title", "翡翠湖 · 校园", 17, inset, 8, 116, 28, Ivory, bold: true);
             Label(mapPanel, "MapScaleAction", "M  放大", 15, size.x - 102, 8, 66, 28, Jade, TextAnchor.MiddleRight);
             Label(mapPanel, "North", "↑ 北", 15, size.x + inset - 48f, 8, 48, 28, Mist, TextAnchor.MiddleRight);
@@ -353,6 +414,7 @@ namespace FeicuiCampus
             LandmarkLabel("Towers", "科教楼", CampusHudMap.Project(CampusLayout.Building("science").Position), new Vector2(21, 3));
             LandmarkLabel("Residence", "生活区", CampusHudMap.Project(CampusLayout.Building("dorm-g").Position), new Vector2(-24, 3));
             goalMarker = Diamond(markerLayer, Center, 0, 0);
+            goalMarker.gameObject.SetActive(false);
             playerMarker = Arrow(markerLayer, Center, 0, 0);
 
             float legendY = mapTop + size.y + 6f;
@@ -378,6 +440,8 @@ namespace FeicuiCampus
 
                     captions.Add(bounds);
                     var caption = Label(compactLabels, name, text, fontSize, bounds.x, bounds.y, width, height, tint ?? Mist, TextAnchor.MiddleCenter);
+                    // Static captions are already inset; only the movable markers need per-frame clipping.
+                    caption.maskable = false;
                     caption.gameObject.AddComponent<UnityEngine.UI.Outline>().effectColor = Navy;
                     return;
                 }
@@ -406,12 +470,11 @@ namespace FeicuiCampus
                 return;
 
             lastHint = hint;
-            string action = HintAction(hint);
+            string action = HintAction(hint, out bool keyboardAction);
             hintPanel.gameObject.SetActive(action.Length > 0);
             if (action.Length == 0)
                 return;
 
-            bool keyboardAction = hint.TrimStart().StartsWith("E ", StringComparison.Ordinal);
             hintKey.gameObject.SetActive(keyboardAction);
             float textLeft = keyboardAction ? 56f : 16f;
             hintText.text = action;
@@ -421,17 +484,20 @@ namespace FeicuiCampus
             hintText.rectTransform.sizeDelta = new Vector2(width - textLeft - 16f, 48f);
         }
 
-        private static string HintAction(string hint)
+        private static string HintAction(string hint, out bool keyboardAction)
         {
-            if (string.IsNullOrWhiteSpace(hint))
-                return string.Empty;
-
-            hint = hint.Trim();
-            if (hint == "E" || hint == "e")
-                return "互动";
-            if (hint.Length > 1 && (hint[0] == 'E' || hint[0] == 'e') && (char.IsWhiteSpace(hint[1]) || "·:：—-".Contains(hint[1])))
-                hint = hint.Substring(1).Trim().TrimStart('·', ':', '：', '—', '-').TrimStart();
-            return hint;
+            var text = hint.AsSpan().TrimStart();
+            keyboardAction = text.Length > 1 && text[0] == 'E' && text[1] == ' ';
+            text = text.TrimEnd();
+            if (text.IsEmpty) return string.Empty;
+            if (text[0] == 'E' || text[0] == 'e')
+            {
+                if (text.Length == 1) return "互动";
+                const string separators = "·:：—-";
+                if (char.IsWhiteSpace(text[1]) || separators.IndexOf(text[1]) >= 0)
+                    text = text.Slice(1).TrimStart().TrimStart(separators.AsSpan()).TrimStart();
+            }
+            return text.Length == hint.Length ? hint : text.ToString();
         }
 
         private static RectTransform Arrow(RectTransform parent, Vector2 anchor, float x, float y)
@@ -508,8 +574,11 @@ namespace FeicuiCampus
             return Paint(Stretch(track, "Fill"), color);
         }
 
-        private static void SetMeter(RectTransform fill, float fraction) =>
-            fill.anchorMax = new Vector2(Mathf.Clamp01(fraction), 1);
+        private static void SetMeter(RectTransform fill, float fraction)
+        {
+            Vector2 end = new(Mathf.Clamp01(fraction), 1);
+            if (!fill.anchorMax.Equals(end)) fill.anchorMax = end;
+        }
 
         private static RectTransform Block(Transform parent, string name, float x, float y, float width, float height,
             Color color) => Paint(Top(parent, name, x, y, width, height), color);

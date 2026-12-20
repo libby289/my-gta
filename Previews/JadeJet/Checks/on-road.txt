@@ -1,0 +1,13 @@
+2026/12/20 16:52:28
+walk-run: frames=109 avg=32.71 ms p95=45.03 max=83.86 >33ms=38
+walked=20.35638
+prompt=E  ·  驾驶 VELA GT  /  F 开关门 position=(162.00, 0.00, 592.10) orientation=(0.00, 180.00, 0.00)
+in car=True
+driving: frames=143 avg=31.75 ms p95=36.95 max=42.48 >33ms=41
+car=(162.01, 0.00, 543.58) speed=75.10443
+driver-view: frames=67 avg=29.82 ms p95=39.56 max=40.51 >33ms=19
+car=(162.02, 0.00, 487.33) speed=104.8796 fp=True
+rocket sequence: frames=248 avg=31.35 ms p95=39.87 max=107.90 >33ms=71
+collapse hp=0
+F8 restore hp=420 floor=True
+end

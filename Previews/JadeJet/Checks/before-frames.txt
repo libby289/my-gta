@@ -1,0 +1,34 @@
+NVIDIA GeForce RTX 4060 Laptop GPU Direct3D11 6000.6.11f1 (150.11, 2.32, 600.23) (10.49, 171.95, 0.00) vsync=1 cap=60 2.35
+spawn renders=199
+wall(ms) avg=16.69 p50=16.69 p95=23.13 max=25.70
+Draw Calls Count avg=14385.71 p50=14371.00 p95=14461.00 max=14467.00
+Triangles Count avg=20308453.29 p50=20262381.00 p95=20561234.00 max=20561554.00
+SetPass Calls Count avg=234.73 p50=233.00 p95=241.00 max=241.00
+GC Allocated In Frame avg=1178.18 p50=488.00 p95=1182.00 max=38579.00
+Main Thread avg=14911156.88 p50=14770900.00 p95=21844600.00 max=22803000.00
+Update.ScriptRunBehaviourUpdate avg=1433026.88 p50=1395800.00 p95=1751400.00 max=2007300.00
+walk renders=200
+wall(ms) avg=16.70 p50=16.63 p95=17.67 max=21.97
+Draw Calls Count avg=13993.53 p50=14010.00 p95=14155.00 max=14225.00
+Triangles Count avg=18875688.83 p50=18936708.00 p95=19725556.00 max=19928196.00
+SetPass Calls Count avg=233.28 p50=231.00 p95=239.00 max=243.00
+GC Allocated In Frame avg=6499.41 p50=568.00 p95=33328.00 max=35352.00
+Main Thread avg=16694543.75 p50=16661400.00 p95=16687000.00 max=22104300.00
+Update.ScriptRunBehaviourUpdate avg=1208891.88 p50=1197900.00 p95=1429700.00 max=2684000.00
+turn renders=200
+wall(ms) avg=16.67 p50=16.66 p95=17.89 max=19.99
+Draw Calls Count avg=4287.90 p50=3224.00 p95=11824.00 max=13637.00
+Triangles Count avg=8763766.31 p50=8017377.00 p95=18089620.00 max=19471160.00
+SetPass Calls Count avg=110.68 p50=99.00 p95=209.00 max=237.00
+GC Allocated In Frame avg=11115.64 p50=659.00 p95=51512.00 max=100968.00
+Main Thread avg=16660534.38 p50=16660300.00 p95=16686000.00 max=16692100.00
+Update.ScriptRunBehaviourUpdate avg=1114481.25 p50=1087900.00 p95=1466600.00 max=2047300.00
+lakeside renders=200
+wall(ms) avg=16.67 p50=16.75 p95=20.35 max=21.61
+Draw Calls Count avg=8595.45 p50=7309.00 p95=11338.00 max=11386.00
+Triangles Count avg=13085332.14 p50=11355478.00 p95=16803478.00 max=16868294.00
+SetPass Calls Count avg=191.80 p50=161.00 p95=254.00 max=257.00
+GC Allocated In Frame avg=8398.69 p50=620.00 p95=47432.00 max=54464.00
+Main Thread avg=16637965.63 p50=16660800.00 p95=16682500.00 max=20433400.00
+Update.ScriptRunBehaviourUpdate avg=982961.88 p50=977400.00 p95=1153100.00 max=1233100.00
+end

@@ -80,6 +80,9 @@ namespace FeicuiCampus.Combat
         public delegate void ImpactHandler(in Impact impact);
 
         private static readonly Stack<CampusRocketProjectile> Pool = new Stack<CampusRocketProjectile>(16);
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void BeginSession() => Pool.Clear();
+
         private static readonly RaycastHit[] CastHits = new RaycastHit[48];
         private static readonly Collider[] OverlapHits = new Collider[192];
         private static readonly HashSet<Rigidbody> VisitedRigidbodies = new HashSet<Rigidbody>(128);
@@ -87,20 +90,14 @@ namespace FeicuiCampus.Combat
         private static readonly LaunchSettings Defaults = new LaunchSettings();
 
         private Transform ownerRoot;
-        private Rigidbody body;
         private SphereCollider sphere;
-        private Transform visual;
-        private Renderer bodyRenderer;
-        private Renderer noseRenderer;
-        private Material bodyMaterial;
-        private Material noseMaterial;
         private CampusRocketVfx flightVfx;
         private LaunchSettings settings;
-        private Vector3 previousPosition;
+        private Vector3 velocity;
         private Vector3 direction;
         private float expiresAt;
         private bool active;
-        private bool exploded;
+        private bool exploded, checkOrigin;
 
         public ImpactHandler ImpactCallback { get; set; }
         public bool IsLaunched => active;
@@ -121,14 +118,14 @@ namespace FeicuiCampus.Combat
         public void LaunchFrom(GameObject owner, Vector3 position, Vector3 forward,
             LaunchSettings launchSettings = null, ImpactHandler impactCallback = null)
         {
-            if (active) ReleaseToPool();
+            if (active) flightVfx?.Release();
 
             settings = launchSettings ?? Defaults;
-            ownerRoot = owner != null ? owner.transform.root : null;
+            ownerRoot = owner != null ? owner.transform : null;
             direction = forward.sqrMagnitude > .0001f ? forward.normalized : Vector3.forward;
             transform.SetPositionAndRotation(position, Quaternion.LookRotation(direction, Vector3.up));
             transform.localScale = Vector3.one;
-            previousPosition = position;
+            velocity = direction * settings.Speed;
             expiresAt = Time.time + Mathf.Max(.25f, settings.Lifetime);
             exploded = false;
             active = true;
@@ -137,17 +134,9 @@ namespace FeicuiCampus.Combat
             EnsureBuilt();
             gameObject.layer = 2; // Ignore Raycast; collision is handled by the continuous sphere cast below.
             sphere.radius = Mathf.Max(.02f, settings.ProjectileRadius);
-            sphere.enabled = true;
-            body.isKinematic = true;
-            body.useGravity = false;
-            body.detectCollisions = true;
-            body.linearVelocity = Vector3.zero;
-            body.angularVelocity = Vector3.zero;
-            bodyRenderer.enabled = true;
-            noseRenderer.enabled = true;
-            bodyMaterial.color = settings.EnergyColor;
-            noseMaterial.color = Color.Lerp(settings.EnergyColor, Color.white, .35f);
+            sphere.enabled = false; // Query-only: the sweep below owns the first impact.
             gameObject.SetActive(true);
+            checkOrigin = true;
 
             flightVfx = CampusRocketVfx.AcquireFlight(transform, settings.EnergyColor, settings.SmokeColor);
         }
@@ -155,71 +144,35 @@ namespace FeicuiCampus.Combat
         private static CampusRocketProjectile Acquire()
         {
             CampusRocketProjectile rocket;
-            if (Pool.Count > 0)
+            while (Pool.Count > 0)
             {
                 rocket = Pool.Pop();
+                if (!rocket) continue;
                 rocket.gameObject.SetActive(true);
                 return rocket;
             }
 
             GameObject root = new GameObject("Campus Fiction Rocket Projectile");
-            root.hideFlags = HideFlags.DontSave;
             rocket = root.AddComponent<CampusRocketProjectile>();
             return rocket;
         }
 
         private void EnsureBuilt()
         {
-            if (body != null) return;
-
-            body = gameObject.AddComponent<Rigidbody>();
-            body.isKinematic = true;
-            body.useGravity = false;
-            body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
-
+            if (sphere) return;
             sphere = gameObject.AddComponent<SphereCollider>();
             sphere.isTrigger = true;
-            sphere.radius = .075f;
+            RocketFXLauncherMesh.AttachRound(gameObject);
+        }
 
-            visual = new GameObject("Rocket Visual").transform;
-            visual.SetParent(transform, false);
-
-            GameObject cylinder = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            cylinder.name = "Energy Capsule";
-            cylinder.transform.SetParent(visual, false);
-            cylinder.transform.localPosition = Vector3.zero;
-            cylinder.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            cylinder.transform.localScale = new Vector3(.11f, .32f, .11f);
-            RemovePrimitiveCollider(cylinder);
-            bodyRenderer = cylinder.GetComponent<Renderer>();
-            bodyMaterial = MakeLitMaterial("Rocket Energy", new Color(.95f, .32f, .08f, 1f), .35f);
-            bodyRenderer.sharedMaterial = bodyMaterial;
-
-            GameObject nose = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            nose.name = "Energy Nose";
-            nose.transform.SetParent(visual, false);
-            nose.transform.localPosition = Vector3.forward * .35f;
-            nose.transform.localScale = new Vector3(.13f, .13f, .17f);
-            RemovePrimitiveCollider(nose);
-            noseRenderer = nose.GetComponent<Renderer>();
-            noseMaterial = MakeLitMaterial("Rocket Nose", new Color(1f, .65f, .22f, 1f), .65f);
-            noseRenderer.sharedMaterial = noseMaterial;
-
-            GameObject fin = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            fin.name = "Stabilizer Fin";
-            fin.transform.SetParent(visual, false);
-            fin.transform.localPosition = Vector3.back * .22f;
-            fin.transform.localScale = new Vector3(.26f, .035f, .13f);
-            RemovePrimitiveCollider(fin);
-            Renderer finRenderer = fin.GetComponent<Renderer>();
-            finRenderer.sharedMaterial = MakeLitMaterial("Rocket Fin", new Color(.06f, .08f, .1f, 1f), .1f);
-
-            visual.localScale = Vector3.one;
+        private void OnDestroy()
+        {
+            if (sphere) RocketFXLauncherMesh.Detach();
         }
 
         private void Update()
         {
-            if (!active || exploded) return;
+            if (!active || exploded || Time.deltaTime <= 0f) return;
             if (Time.time >= expiresAt)
             {
                 Explode(transform.position, -direction, null);
@@ -228,10 +181,22 @@ namespace FeicuiCampus.Combat
 
             float dt = Mathf.Max(Time.deltaTime, .0001f);
             Vector3 start = transform.position;
-            Vector3 velocity = direction * settings.Speed;
+            if (checkOrigin)
+            {
+                checkOrigin = false;
+                int overlaps = Physics.OverlapSphereNonAlloc(start, sphere.radius, OverlapHits,
+                    settings.CollisionMask, settings.HitTriggers ? QueryTriggerInteraction.Collide : QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < overlaps; i++)
+                {
+                    Collider c = OverlapHits[i];
+                    if (!c || IsOwnedCollider(c)) continue;
+                    Explode(start, -direction, c);
+                    return;
+                }
+            }
             if (settings.UseGravity)
             {
-                velocity += Physics.gravity * (Time.time - (expiresAt - settings.Lifetime));
+                velocity += Physics.gravity * dt;
                 direction = velocity.sqrMagnitude > .0001f ? velocity.normalized : direction;
                 transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
             }
@@ -245,7 +210,6 @@ namespace FeicuiCampus.Combat
             }
 
             transform.position = end;
-            previousPosition = start;
             flightVfx?.SetFlightState(transform.position, direction, dt);
         }
 
@@ -274,18 +238,9 @@ namespace FeicuiCampus.Combat
             return found;
         }
 
-        private void OnTriggerEnter(Collider other)
-        {
-            if (!active || exploded || other == null || IsOwnedCollider(other)) return;
-            Vector3 point = other.ClosestPoint(transform.position);
-            Vector3 normal = point - transform.position;
-            if (normal.sqrMagnitude < .0001f) normal = -direction;
-            Explode(point, normal.normalized, other);
-        }
-
         private bool IsOwnedCollider(Collider other)
         {
-            return ownerRoot != null && (other.transform == ownerRoot || other.transform.IsChildOf(ownerRoot));
+            return other.transform.IsChildOf(transform) || (ownerRoot && other.transform.IsChildOf(ownerRoot));
         }
 
         private void Explode(Vector3 point, Vector3 normal, Collider directCollider)
@@ -302,6 +257,9 @@ namespace FeicuiCampus.Combat
 
             VisitedRigidbodies.Clear();
             VisitedColliders.Clear();
+            var manager = CampusDestructionManager.Instance;
+            if (manager) manager.ApplyProjectile(point, normal, directCollider, settings.ExplosionRadius,
+                settings.DirectDamage, settings.SplashDamage, ownerRoot ? ownerRoot.gameObject : null);
             if (directCollider != null && !IsOwnedCollider(directCollider))
                 ReportImpact(directCollider, point, normal, settings.DirectDamage, true);
 
@@ -318,7 +276,8 @@ namespace FeicuiCampus.Combat
                 }
                 else if (!VisitedColliders.Add(hit)) continue;
 
-                Vector3 hitPoint = hit.ClosestPoint(point);
+                if (!hitBody && ImpactCallback == null) continue;
+                Vector3 hitPoint = CampusDestructibleObject.SurfacePoint(hit, point);
                 Vector3 offset = hitPoint - point;
                 float distance = offset.magnitude;
                 Vector3 push = distance > .001f ? offset / distance : (normal.sqrMagnitude > .001f ? normal.normalized : Vector3.up);
@@ -326,7 +285,7 @@ namespace FeicuiCampus.Combat
                 float damage = Mathf.Lerp(0f, settings.SplashDamage, falloff * falloff);
                 if (hitBody != null && !hitBody.isKinematic)
                     hitBody.AddForceAtPosition(push * (settings.ExplosionImpulse * falloff), hitPoint, ForceMode.Impulse);
-                ReportImpact(hit, hitPoint, push, damage, hit == directCollider);
+                if (hit != directCollider) ReportImpact(hit, hitPoint, push, damage, false);
             }
 
             ReleaseToPool();
@@ -350,7 +309,6 @@ namespace FeicuiCampus.Combat
                 flightVfx.Release();
                 flightVfx = null;
             }
-            if (body != null) body.linearVelocity = Vector3.zero;
             ImpactCallback = null;
             ownerRoot = null;
             settings = null;
@@ -358,44 +316,5 @@ namespace FeicuiCampus.Combat
             gameObject.SetActive(false);
             Pool.Push(this);
         }
-
-        private static Material MakeLitMaterial(string name, Color color, float metallic)
-        {
-            // Use a serialized Resources material first so the Windows player keeps the URP
-            // shader even when runtime Shader.Find strings are stripped from the build.
-            Material template = Resources.Load<Material>("FeicuiLit");
-            Material material = template != null && template.shader != null
-                ? new Material(template)
-                : CreateLitShaderFallback();
-            if (material == null)
-            {
-                Debug.LogWarning("Campus rocket projectile material could not find a supported shader: " + name);
-                return null;
-            }
-
-            material.name = name;
-            material.hideFlags = HideFlags.DontSave;
-            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
-            if (material.HasProperty("_Color")) material.SetColor("_Color", color);
-            if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
-            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", .82f);
-            return material;
-        }
-
-        private static Material CreateLitShaderFallback()
-        {
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit") ??
-                Shader.Find("Standard") ?? Shader.Find("Unlit/Color") ??
-                Shader.Find("Hidden/InternalErrorShader");
-            return shader != null ? new Material(shader) : null;
-        }
-
-        private static void RemovePrimitiveCollider(GameObject part)
-        {
-            Collider collider = part.GetComponent<Collider>();
-            if (collider != null) Destroy(collider);
-        }
     }
 }
-
-

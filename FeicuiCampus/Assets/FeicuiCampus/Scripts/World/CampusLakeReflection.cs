@@ -144,6 +144,7 @@ namespace FeicuiCampus
             _mirror.allowHDR = true;
             _mirror.allowMSAA = false;
             _mirror.useOcclusionCulling = false;
+            CampusSceneryBudget.SetRanges(_mirror, true);
             var data = _mirror.GetUniversalAdditionalCameraData();
             data.renderPostProcessing = false;
             data.renderShadows = false;
