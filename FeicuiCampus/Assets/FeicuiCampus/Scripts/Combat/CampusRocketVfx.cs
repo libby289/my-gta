@@ -284,7 +284,7 @@ namespace FeicuiCampus.Combat
             bool lit = power > .02f;
             if (pulse.enabled != lit) pulse.enabled = lit;
             if (!lit) return;
-            pulse.intensity = power;
+            pulse.intensity = power * (1f + .055f * Mathf.Sin(Time.time * 43f + seed * 6.28f));
             pulse.range = range;
         }
 
@@ -379,77 +379,103 @@ namespace FeicuiCampus.Combat
 
         private void DrawExplosion(float t)
         {
-            // Layer 1: fast bright pressure ring. Layer 2: slower dust ring rolling over the ground.
-            float shock = Mathf.Clamp01(t / .34f);
+            // The pressure front is deliberately short and low-energy. The visible read is
+            // carried by depth-faded dust and soot, not by two perfectly clean neon rings.
+            float shock = Mathf.Clamp01(t / .28f);
             if (shock < 1f)
-                batch.Ring(origin + axis * (.085f * scale), right, up, (.25f + 5.6f * Expand(shock)) * scale,
-                    shock, Opacity(Color.Lerp(Honey, Chalk, .52f), .95f * Fade(shock)));
-            float roll = Mathf.Clamp01(t / 1.0f);
+            {
+                float wobble = Mathf.Sin(seed * 8.1f + t * 19f) * .06f * scale;
+                Vector3 centre = origin + axis * (.075f * scale) + right * wobble;
+                batch.Ring(centre, right, up, (.24f + 4.9f * Expand(shock)) * scale,
+                    shock, Opacity(Color.Lerp(Honey, Chalk, .58f), .38f * Fade(shock)));
+            }
+            float roll = Mathf.Clamp01(t / 1.12f);
             if (roll < 1f)
-                batch.Ring(origin + axis * (.07f * scale), right, up, (.3f + 3.9f * Expand(roll)) * scale,
-                    roll, Opacity(Color.Lerp(Loam, smokeColor, .4f), .46f * Fade(roll)));
+            {
+                Vector3 drift = right * (Mathf.Sin(seed * 5.7f + t * 4.3f) * .1f * scale);
+                batch.Ring(origin + axis * (.055f * scale) + drift, right, up,
+                    (.34f + 3.65f * Expand(roll)) * scale, roll,
+                    Opacity(Color.Lerp(Loam, smokeColor, .48f), .22f * Fade(roll)));
+            }
 
-            // Layer 3: a soft smoke shell that balloons off the fireball for the first half second.
-            float shell = Mathf.Clamp01(t / .55f);
+            // A soft shell balloons off the impact, with different birth phases so the
+            // silhouette keeps moving after the first flash instead of stamping one disc.
+            float shell = Mathf.Clamp01(t / .62f);
             if (shell < 1f)
             {
-                for (int i = 0; i < 12; i++)
+                for (int i = 0; i < 11; i++)
                 {
                     float f = Phase(i + 31);
-                    Vector3 dir = (Radial(i * GoldenAngle + seed * 2.3f) * (.62f + .38f * f) +
-                        axis * (.2f + .72f * Phase(i * 3))).normalized;
-                    float reach = scale * (.52f + 2.55f * Expand(shell)) * (.8f + .45f * f);
-                    Vector3 p = origin + dir * reach + axis * (.12f * scale);
-                    batch.Puff(Shape.Smoke, p, scale * (.32f + .95f * Expand(shell)) * (.72f + .5f * f), shell, f,
-                        Opacity(Color.Lerp(smokeColor, Chalk, .16f), .4f * Fade(shell)));
+                    Vector3 dir = (Radial(i * GoldenAngle + seed * 2.3f) * (.58f + .42f * f) +
+                        axis * (.18f + .74f * Phase(i * 3))).normalized;
+                    float reach = scale * (.46f + 2.35f * Expand(shell)) * (.78f + .5f * f);
+                    Vector3 p = origin + dir * reach + axis * (.1f * scale);
+                    batch.Puff(Shape.Smoke, p, scale * (.3f + .86f * Expand(shell)) * (.72f + .5f * f),
+                        shell, f, Opacity(Color.Lerp(smokeColor, Chalk, .14f), .34f * Fade(shell)));
                 }
             }
 
-            // A low skirt rushes across the contact plane, leaving space for the central column.
-            for (int i = 0; i < 19; i++)
+            // The contact skirt is uneven and hugs the hit plane. It is the main visual
+            // bridge between the explosion and the surrounding ground/building surface.
+            for (int i = 0; i < 18; i++)
             {
                 float f = Phase(i);
-                float age = t / (1.04f + .54f * f);
+                float age = t / (1.08f + .58f * f);
                 if (age >= 1f) continue;
-                Vector3 outward = Radial((i + seed) * .3307f);
-                float reach = (.24f + (2.25f + 1.68f * f) * Expand(age));
-                Vector3 p = origin + scale * (outward * reach + axis * (.12f + (.24f + f) * age));
-                Color dust = Color.Lerp(smokeColor, Loam, .58f + .39f * f);
-                batch.Puff(Shape.Smoke, p, scale * (.15f + Expand(age) * (1.1f + f * .68f)), age, f,
-                    Opacity(dust, .75f * Fade(age)));
+                Vector3 outward = Radial((i + seed * 1.7f) * .3307f);
+                float reach = .2f + (2.08f + 1.74f * f) * Expand(age);
+                Vector3 p = origin + scale * (outward * reach + axis * (.08f + (.18f + f) * age));
+                Color dust = Color.Lerp(smokeColor, Loam, .55f + .4f * f);
+                batch.Puff(Shape.Smoke, p, scale * (.12f + Expand(age) * (1.02f + f * .7f)),
+                    age, f, Opacity(dust, .62f * Fade(age)));
             }
 
-            // Each lobe blooms hot, rolls out, then leaves a larger rising cap of illuminated soot.
-            for (int i = 0; i < 13; i++)
+            // A second, denser layer sits close to the surface and fades against depth. It
+            // keeps dust from looking like a separate transparent sticker on the ground.
+            for (int i = 0; i < 9; i++)
+            {
+                float f = Phase(i + 47);
+                float age = t / (.72f + .48f * f);
+                if (age >= 1f) continue;
+                Vector3 outward = Radial(i * GoldenAngle + seed * 4.2f);
+                Vector3 p = origin + outward * scale * (1.15f + 1.5f * Expand(age)) + axis * (.035f * scale);
+                batch.Puff(Shape.Smoke, p, scale * (.2f + .42f * Expand(age)), age, f,
+                    Opacity(Color.Lerp(Loam, smokeColor, .35f), .25f * Fade(age)));
+            }
+
+            // Each lobe blooms hot, rolls outward, then leaves a rising soot cap. The stagger
+            // prevents the fireball from reading as a single texture animation.
+            for (int i = 0; i < 12; i++)
             {
                 float f = Phase(i + 8);
-                float local = t - (i == 0 ? 0f : f * .145f);
+                float local = t - (i == 0 ? 0f : f * .15f);
                 if (local < 0f) continue;
-                Vector3 side = i == 0 ? Vector3.zero : Radial(i * GoldenAngle + seed * 6.28f) * (.55f + f * 1.14f);
-                Vector3 rise = axis * (.54f + Phase(i * 3) * 1.24f) + side;
-                float life = local / (1.85f + f * .65f);
+                Vector3 side = i == 0 ? Vector3.zero : Radial(i * GoldenAngle + seed * 6.28f) * (.5f + f * 1.12f);
+                Vector3 rise = axis * (.5f + Phase(i * 3) * 1.2f) + side;
+                float life = local / (1.9f + f * .7f);
                 if (life < 1f)
                 {
-                    Vector3 drift = Vector3.up * (life * (1.05f + 1.56f * f)) + right * (.46f * life * life);
-                    Vector3 cap = origin + scale * (axis * .18f + rise * Expand(life) + drift);
-                    float alpha = Mathf.Clamp01(local * 5.5f) * Fade((life - .18f) / .82f);
-                    Color ash = Color.Lerp(smokeColor, Chalk, .08f + .32f * life);
-                    batch.Puff(Shape.Smoke, cap, scale * (.46f + Expand(life) * (1.26f + .86f * f)),
-                        life, f, Opacity(ash, .93f * alpha));
+                    Vector3 drift = Vector3.up * (life * (1.02f + 1.5f * f)) + right * (.42f * life * life);
+                    Vector3 cap = origin + scale * (axis * .16f + rise * Expand(life) + drift);
+                    float alpha = Mathf.Clamp01(local * 5.1f) * Fade((life - .16f) / .84f);
+                    Color ash = Color.Lerp(smokeColor, Chalk, .08f + .3f * life);
+                    batch.Puff(Shape.Smoke, cap, scale * (.42f + Expand(life) * (1.2f + .82f * f)),
+                        life, f, Opacity(ash, .86f * alpha));
                 }
-                float burn = local / (.49f + .43f * (1f - f));
+                float burn = local / (.5f + .44f * (1f - f));
                 if (burn >= 1f) continue;
-                Vector3 centre = origin + scale * (axis * .3f + rise * (.76f * Expand(burn)) + Vector3.up * (.58f * burn));
-                float radius = (.26f + 1.45f * Expand(Mathf.Min(1f, burn * 2.2f))) * (1f - .43f * f);
-                batch.Puff(Shape.Fire, centre, scale * radius, burn, f, Opacity(energyColor, Fade((burn - .5f) * 2f)));
+                Vector3 centre = origin + scale * (axis * .28f + rise * (.72f * Expand(burn)) + Vector3.up * (.54f * burn));
+                float radius = (.23f + 1.32f * Expand(Mathf.Min(1f, burn * 2.15f))) * (1f - .42f * f);
+                batch.Puff(Shape.Fire, centre, scale * radius, burn, f,
+                    Opacity(energyColor, Fade((burn - .48f) * 2f)));
             }
 
             DrawCinders(t);
-            float flash = Fade(t / .17f);
-            batch.Puff(Shape.Flare, origin + axis * (.44f * scale), scale * (2.1f + 2.6f * shock),
-                shock, seed, Opacity(Honey, flash));
-            float afterglow = Fade(t / .57f) * (.91f + .09f * Mathf.Sin(t * 44f));
-            LightPulse((15f * flash + 6.4f * afterglow) * scale, scale * (5.1f + 4f * afterglow));
+            float flash = Fade(t / .14f);
+            batch.Puff(Shape.Flare, origin + axis * (.36f * scale), scale * (1.55f + 1.85f * shock),
+                shock, seed, Opacity(Honey, flash * .78f));
+            float afterglow = Fade(t / .66f) * (.94f + .06f * Mathf.Sin(t * 37f));
+            LightPulse((20f * flash + 4.8f * afterglow) * scale, scale * (4.6f + 3.6f * afterglow));
         }
 
         private void DrawCinders(float t)

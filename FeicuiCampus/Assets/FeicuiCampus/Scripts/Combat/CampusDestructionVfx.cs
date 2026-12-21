@@ -28,7 +28,9 @@ public static class CampusDestructionVfx
         root.transform.SetPositionAndRotation(position, Quaternion.FromToRotation(Vector3.up, normal));
         root.transform.localScale = Vector3.one * Mathf.Clamp(profile.scale, .1f, 10f);
         var life = root.AddComponent<BlastLifetime>();
-        life.duration = Mathf.Max(.5f, profile.lifetime);
+        // Let the soot and ground haze outlive the bright flash. The caller's lifetime
+        // remains the minimum visual duration, not a hard cut through the smoke tail.
+        life.duration = Mathf.Max(1.5f, Mathf.Max(profile.lifetime, 4.4f));
         AddLight(root.transform, profile);
         AddShockwave(root.transform, profile);
 
@@ -37,10 +39,14 @@ public static class CampusDestructionVfx
         Color hot = Color.Lerp(profile.fireColor, Color.white, .62f);
         AddParticles(root.transform, "Fireball", hot, 54, .24f, .78f, .34f, 1.15f, .9f, 3.8f, 28,
             ParticleSystemShapeType.Sphere, 0f, false, 0f, false, "fireball", 1.35f, heat: HeatGradient(profile.fireColor), spin: 48f);
-        AddParticles(root.transform, "Smoke", profile.smokeColor, 43, 1.5f, 3.4f, 1.1f, 3.0f, .3f, 1.35f, 18,
-            ParticleSystemShapeType.Sphere, 0f, true, 0f, false, "smoke_puff", .10f, spin: 16f);
-        AddParticles(root.transform, "Dust", profile.dustColor, 42, 1.0f, 2.6f, .8f, 2.4f, .9f, 4.2f, 42,
-            ParticleSystemShapeType.Cone, 46f, false, 0f, false, "smoke_billow", .06f, spin: 12f);
+        AddParticles(root.transform, "Smoke", profile.smokeColor, 43, 1.7f, 3.8f, 1.1f, 3.0f, .22f, 1.2f, 18,
+            ParticleSystemShapeType.Sphere, 0f, true, 0f, false, "smoke_puff", .08f, spin: 13f, noiseStrength: .46f, softFade: .48f);
+        // A low, slow dust sheet catches the ground depth buffer instead of reading as a
+        // separate flat ring. It is intentionally less opaque than the rising soot.
+        AddParticles(root.transform, "Dust", profile.dustColor, 42, 1.0f, 2.8f, .75f, 2.25f, .55f, 3.2f, 36,
+            ParticleSystemShapeType.Cone, 52f, false, 0f, false, "smoke_billow", .045f, spin: 10f, noiseStrength: .32f, softFade: .34f);
+        AddParticles(root.transform, "GroundHaze", Color.Lerp(profile.dustColor, profile.smokeColor, .42f), 24, .55f, 1.5f, .45f, 1.35f, .18f, 1.1f, 16,
+            ParticleSystemShapeType.Cone, 78f, false, 0f, false, "smoke_billow", .025f, spin: 8f, noiseStrength: .24f, softFade: .22f);
         AddParticles(root.transform, "StoneDebris", profile.debrisColor, 100, .5f, 1.6f, .025f, .13f, 2f, 7f,
             Mathf.RoundToInt(44 * Mathf.Clamp01(profile.debrisAmount)), ParticleSystemShapeType.Cone, 70f, false, -9.81f);
         AddParticles(root.transform, "GlassFragments", new Color(.5f, .86f, 1f, .95f), 60, .4f, 1.2f, .025f, .09f, 2.5f, 8f, 24,
@@ -126,34 +132,48 @@ public static class CampusDestructionVfx
         go.transform.localPosition = Vector3.up * .18f;
         var light = go.AddComponent<Light>();
         light.type = LightType.Point;
-        light.color = new Color(1f, .32f, .06f);
+        light.color = Color.Lerp(new Color(1f, .18f, .025f), profile.fireColor, .35f);
         light.intensity = Mathf.Clamp(profile.lightIntensity, 1f, 40f);
         light.range = Mathf.Clamp(profile.lightRange, 1f, 40f);
-        light.shadows = LightShadows.Soft;
+        // The light still illuminates the surrounding campus, but shadow-map updates for
+        // every blast are too expensive during a salvo and create noisy shadow pops.
+        light.shadows = LightShadows.None;
         var pulse = go.AddComponent<LightPulse>();
         pulse.target = light;
-        pulse.duration = Mathf.Max(.6f, profile.lifetime * .55f);
+        pulse.duration = Mathf.Max(.9f, profile.lifetime * .7f);
     }
 
     private static void AddShockwave(Transform root, BlastProfile profile)
     {
-        var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        go.name = "Shockwave";
+        // Use a shallow, textured dust sheet rather than a bright expanding sphere. Its
+        // soft-particle material and irregular sprite edge make the pressure front merge
+        // with the ground and nearby smoke instead of reading as a HUD-like ring.
+        var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        go.name = "GroundPressureHaze";
         go.transform.SetParent(root, false);
-        go.transform.localScale = Vector3.one * .14f;
+        go.transform.localPosition = Vector3.up * .018f;
+        go.transform.localRotation = Quaternion.FromToRotation(Vector3.forward, Vector3.up);
+        go.transform.localScale = Vector3.one * .12f;
         var collider = go.GetComponent<Collider>();
         if (collider != null) Object.Destroy(collider);
         var renderer = go.GetComponent<Renderer>();
-        if (renderer != null) renderer.sharedMaterial = MakeMaterial(new Color(1f, .34f, .08f, .22f), true, null, new Color(1f, .34f, .08f, 1f));
+        if (renderer != null)
+        {
+            renderer.sharedMaterial = MakeParticleMaterial(new Color(.7f, .34f, .16f, .18f),
+                Resources.Load<Texture2D>("Vfx/smoke_billow"), new Color(.55f, .12f, .025f, .15f), .3f);
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+        }
         var pulse = go.AddComponent<ShockwavePulse>();
-        pulse.duration = .45f;
-        pulse.maxScale = Mathf.Clamp(4f * profile.scale, 1f, 18f);
+        pulse.duration = .62f;
+        pulse.maxScale = Mathf.Clamp(3.2f * profile.scale, .8f, 15f);
         pulse.target = renderer;
+        pulse.baseColor = new Color(.7f, .34f, .16f, .18f);
     }
 
     private static void AddParticles(Transform root, string name, Color color, int maxParticles, float minLife, float maxLife, float minSize, float maxSize, float minSpeed, float maxSpeed, int burst,
         ParticleSystemShapeType shapeType, float coneAngle, bool rising, float gravity = 0f, bool stretch = false,
-        string texture = null, float emission = 0f, Gradient heat = null, float spin = 0f)
+        string texture = null, float emission = 0f, Gradient heat = null, float spin = 0f, float noiseStrength = .2f, float softFade = .35f)
     {
         var go = new GameObject(name);
         go.transform.SetParent(root, false);
@@ -167,32 +187,47 @@ public static class CampusDestructionVfx
         main.startSpeed = new ParticleSystem.MinMaxCurve(minSpeed, maxSpeed);
         main.startSize = new ParticleSystem.MinMaxCurve(minSize, maxSize);
         main.maxParticles = maxParticles;
+        main.scalingMode = ParticleSystemScalingMode.Hierarchy;
         var emissionModule = ps.emission;
+        emissionModule.rateOverTime = 0f;
         emissionModule.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)Mathf.Max(1, burst)) });
         var shape = ps.shape;
         shape.shapeType = shapeType;
         shape.radius = .15f;
+        shape.randomDirectionAmount = shapeType == ParticleSystemShapeType.Cone ? .16f : .08f;
         if (shapeType == ParticleSystemShapeType.Cone) shape.angle = coneAngle;
+
         if (rising)
         {
             var velocity = ps.velocityOverLifetime;
             velocity.enabled = true;
-            velocity.space = ParticleSystemSimulationSpace.Local;
-            velocity.y = new ParticleSystem.MinMaxCurve(.45f, 1.45f);
-            var noise = ps.noise;
-            noise.enabled = true;
-            noise.strength = .65f;
-            noise.frequency = .38f;
+            velocity.space = ParticleSystemSimulationSpace.World;
+            velocity.x = new ParticleSystem.MinMaxCurve(-.12f, .12f);
+            velocity.y = new ParticleSystem.MinMaxCurve(.34f, 1.26f);
+            velocity.z = new ParticleSystem.MinMaxCurve(-.12f, .12f);
         }
+        var noise = ps.noise;
+        noise.enabled = true;
+        noise.strength = Mathf.Max(.05f, noiseStrength);
+        noise.frequency = rising ? .32f : .48f;
+        noise.scrollSpeed = rising ? .12f : .22f;
+        noise.damping = true;
+        noise.octaveCount = 1;
+        noise.quality = ParticleSystemNoiseQuality.Medium;
         if (gravity != 0f)
         {
             var force = ps.forceOverLifetime;
             force.enabled = true;
             force.y = gravity;
         }
+        var limit = ps.limitVelocityOverLifetime;
+        limit.enabled = true;
+        limit.limit = Mathf.Max(.4f, maxSpeed);
+        limit.dampen = rising ? .12f : .2f;
         if (texture != null)
         {
-            // Random facing so repeated puffs never read as stamped squares; slow roll as they rise.
+            // Random facing and a gentle roll break up sprite repetition without adding
+            // another particle system or per-particle material instance.
             main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
             if (spin != 0f)
             {
@@ -200,15 +235,12 @@ public static class CampusDestructionVfx
                 rotation.enabled = true;
                 rotation.z = new ParticleSystem.MinMaxCurve(-spin * Mathf.Deg2Rad, spin * Mathf.Deg2Rad);
             }
-            // Soft landing: puffs decelerate and stop ballooning at the end of their life.
-            var limit = ps.limitVelocityOverLifetime;
-            limit.enabled = true;
-            limit.dampen = .06f;
-            limit.limit = maxSpeed;
         }
         var size = ps.sizeOverLifetime;
         size.enabled = true;
-        size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, .35f, 1f, rising ? 1.25f : 0f));
+        size.size = new ParticleSystem.MinMaxCurve(1f,
+            rising ? AnimationCurve.EaseInOut(0f, .35f, 1f, 1.25f) :
+            AnimationCurve.EaseInOut(0f, .24f, 1f, .82f));
         if (heat != null)
         {
             var fade = ps.colorOverLifetime;
@@ -219,22 +251,60 @@ public static class CampusDestructionVfx
         {
             var fade = ps.colorOverLifetime;
             fade.enabled = true;
-            fade.color = new ParticleSystem.MinMaxGradient(AlphaFade(rising ? .5f : .3f));
+            fade.color = new ParticleSystem.MinMaxGradient(AlphaFade(rising ? .56f : .34f));
         }
         var renderer = ps.GetComponent<ParticleSystemRenderer>();
         renderer.renderMode = stretch ? ParticleSystemRenderMode.Stretch : ParticleSystemRenderMode.Billboard;
+        renderer.enableGPUInstancing = true;
+        renderer.sortingFudge = rising ? -.02f : .04f;
         if (texture != null)
         {
             Texture2D sprite = Resources.Load<Texture2D>("Vfx/" + texture);
-            Material material = MakeMaterial(Color.white, true, sprite, Color.Lerp(color, Color.white, .2f) * emission);
-            renderer.sharedMaterial = material;
-            renderer.sortingFudge = rising ? 0f : .05f;
+            renderer.sharedMaterial = MakeParticleMaterial(Color.white, sprite,
+                Color.Lerp(color, Color.white, .12f) * emission, softFade);
         }
         else
         {
-            renderer.sharedMaterial = MakeMaterial(color, true, null, color);
+            renderer.sharedMaterial = MakeParticleMaterial(color, null, color * emission, softFade);
         }
         ps.Play();
+    }
+
+    private static Material MakeParticleMaterial(Color color, Texture2D map, Color emission, float softFade)
+    {
+        Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit") ??
+            Shader.Find("Particles/Standard Unlit") ?? Shader.Find("Sprites/Default");
+        var material = shader != null ? new Material(shader) : CreateShaderFallback();
+        if (material == null) return null;
+        material.name = "Campus_Destruction_SoftParticle";
+        if (map != null)
+        {
+            if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", map);
+            if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", map);
+        }
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
+        if (material.HasProperty("_Color")) material.SetColor("_Color", color);
+        if (material.HasProperty("_EmissionColor")) material.SetColor("_EmissionColor", emission);
+        if (material.HasProperty("_Surface")) material.SetFloat("_Surface", 1f);
+        if (material.HasProperty("_Blend")) material.SetFloat("_Blend", 0f);
+        if (material.HasProperty("_SrcBlend")) material.SetFloat("_SrcBlend", (float)BlendMode.One);
+        if (material.HasProperty("_DstBlend")) material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+        if (material.HasProperty("_SrcBlendAlpha")) material.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+        if (material.HasProperty("_DstBlendAlpha")) material.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+        if (material.HasProperty("_ZWrite")) material.SetFloat("_ZWrite", 0f);
+        if (material.HasProperty("_SoftParticlesEnabled")) material.SetFloat("_SoftParticlesEnabled", 1f);
+        if (material.HasProperty("_SoftParticlesNearFadeDistance")) material.SetFloat("_SoftParticlesNearFadeDistance", .02f);
+        if (material.HasProperty("_SoftParticlesFarFadeDistance")) material.SetFloat("_SoftParticlesFarFadeDistance", Mathf.Max(.08f, softFade));
+        if (material.HasProperty("_SoftParticleFadeParams"))
+            material.SetVector("_SoftParticleFadeParams", new Vector4(.02f, 1f / Mathf.Max(.06f, softFade - .02f), 0f, 0f));
+        if (material.HasProperty("_CameraFadingEnabled")) material.SetFloat("_CameraFadingEnabled", 1f);
+        if (material.HasProperty("_CameraNearFadeDistance")) material.SetFloat("_CameraNearFadeDistance", .15f);
+        if (material.HasProperty("_CameraFarFadeDistance")) material.SetFloat("_CameraFarFadeDistance", 1.25f);
+        material.EnableKeyword("_SOFTPARTICLES_ON");
+        material.EnableKeyword("_FADING_ON");
+        material.SetOverrideTag("RenderType", "Transparent");
+        material.renderQueue = 3000;
+        return material;
     }
 
     private static Material MakeMaterial(Color color, bool transparent, Texture2D map = null, Color? emission = null)
@@ -345,7 +415,13 @@ public static class CampusDestructionVfx
         private void Update()
         {
             elapsed += Time.deltaTime;
-            if (target != null) target.intensity = initial * (1f - Mathf.Clamp01(elapsed / Mathf.Max(.01f, duration)));
+            float t = Mathf.Clamp01(elapsed / Mathf.Max(.01f, duration));
+            // A short white-hot flash followed by a weaker orange bounce reads as local
+            // illumination on the environment instead of a constant emissive orb.
+            float flash = 1f - Mathf.SmoothStep(0f, .18f, t);
+            float warm = 1f - Mathf.SmoothStep(.08f, 1f, t);
+            if (target != null) target.intensity = initial * (.78f * flash + .22f * warm);
+            if (t >= 1f && target != null) target.enabled = false;
         }
     }
 
@@ -354,6 +430,7 @@ public static class CampusDestructionVfx
         public float duration;
         public float maxScale;
         public Renderer target;
+        public Color baseColor = new Color(.7f, .34f, .16f, .18f);
         private float elapsed;
         private MaterialPropertyBlock block;
         private void Awake() { block = new MaterialPropertyBlock(); }
@@ -361,11 +438,13 @@ public static class CampusDestructionVfx
         {
             elapsed += Time.deltaTime;
             var t = Mathf.Clamp01(elapsed / Mathf.Max(.01f, duration));
-            transform.localScale = Vector3.one * Mathf.Lerp(.14f, maxScale, 1f - Mathf.Pow(1f - t, 3f));
+            float expand = 1f - Mathf.Pow(1f - t, 2.4f);
+            transform.localScale = new Vector3(maxScale * (1.18f + .12f * t), maxScale * (.58f + .08f * t), 1f) * Mathf.Lerp(.12f, 1f, expand);
             if (target != null)
             {
                 target.GetPropertyBlock(block);
-                var color = new Color(1f, .3f, .06f, (1f - t) * .22f);
+                Color color = baseColor;
+                color.a *= (1f - Mathf.SmoothStep(.08f, 1f, t)) * .72f;
                 block.SetColor("_BaseColor", color);
                 block.SetColor("_Color", color);
                 target.SetPropertyBlock(block);
