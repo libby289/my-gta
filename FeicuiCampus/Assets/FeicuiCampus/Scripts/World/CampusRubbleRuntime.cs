@@ -14,7 +14,8 @@ internal sealed class CampusRubbleRuntime : MonoBehaviour
     private readonly List<Site> pending = new List<Site>(48);
     private readonly List<Plume> plumes = new List<Plume>(128);
     private readonly AudioSource[] voices = new AudioSource[8];
-    private AudioClip crack, collapse;
+    private AudioClip crack, collapse, glassClip;
+    private AudioSource glassVoice;
     private Material rubble, air;
     private ParticleSystem chunks, panes, dust;
     private Camera view;
@@ -36,6 +37,7 @@ internal sealed class CampusRubbleRuntime : MonoBehaviour
     private void OnDestroy()
     {
         foreach (var voice in voices) if (voice) voice.Stop();
+        if (glassVoice) glassVoice.Stop();
         foreach (var pile in piles) if (pile.mesh) Destroy(pile.mesh);
         foreach (var asset in owned) if (asset) Destroy(asset);
     }
@@ -65,6 +67,8 @@ internal sealed class CampusRubbleRuntime : MonoBehaviour
         if (!panes) panes = Shards(true);
         if (!crack) crack = CampusRubbleSound.RealClip(false) ?? Own(CampusRubbleSound.Synthesize(false));
         if (!collapse) collapse = CampusRubbleSound.RealClip(true) ?? Own(CampusRubbleSound.Synthesize(true));
+        // Resources-backed clip: never Own it, so scene reset does not destroy the cached asset.
+        if (!glassClip) glassClip = CampusRubbleSound.RealGlassClip();
     }
 
     private readonly List<(GameObject owner, Mesh mesh)> piles = new();
@@ -74,6 +78,7 @@ internal sealed class CampusRubbleRuntime : MonoBehaviour
         pending.Clear();
         plumes.Clear();
         foreach (var voice in voices) if (voice) voice.Stop();
+        if (glassVoice) glassVoice.Stop();
         foreach (var fx in new[] { chunks, panes, dust })
             if (fx) fx.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
         foreach (var pile in piles)
@@ -268,6 +273,34 @@ internal sealed class CampusRubbleRuntime : MonoBehaviour
             });
         }
         Sound(hit, scale / 1.8f, false);
+        if (glass > 0) GlassSound(hit, scale, glass);
+    }
+
+    // A short recorded glass crack layered over the stone hit when this strike threw panes.
+    // Kept on its own source so it can ring alongside the crack/collapse pool without stealing a voice.
+    private void GlassSound(Vector3 at, float scale, int shards)
+    {
+        if (!glassClip) return;
+        float range = 34f + 46f * scale;
+        float distance = Vector3.Distance(Listener, at);
+        if (distance >= range) return;
+        if (!glassVoice)
+        {
+            glassVoice = Child("Rubble • glass break").AddComponent<AudioSource>();
+            glassVoice.playOnAwake = false;
+            glassVoice.spatialBlend = 1;
+            glassVoice.dopplerLevel = 0;
+            glassVoice.rolloffMode = AudioRolloffMode.Linear;
+        }
+        float weight = Mathf.Clamp01(shards / 16f);
+        glassVoice.Stop();
+        glassVoice.transform.position = at;
+        glassVoice.clip = glassClip;
+        glassVoice.minDistance = 3f;
+        glassVoice.maxDistance = range;
+        glassVoice.volume = (.15f + .22f * weight) * (1f - distance / range);
+        glassVoice.pitch = dice.Range(.95f, 1.09f) * (1.18f - .20f * Mathf.Clamp01(scale));
+        glassVoice.Play();
     }
 
     private void Puff(Plume puff)

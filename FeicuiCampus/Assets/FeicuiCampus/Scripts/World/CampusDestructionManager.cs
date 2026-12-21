@@ -297,6 +297,13 @@ public class CampusDestructionManager : MonoBehaviour
         foreach (var plant in felled) if (plant) plant.gameObject.SetActive(true);
         felled.Clear();
         if (exterior) exterior.GetComponent<CampusSceneryBudget>()?.Invalidate();
+        // Civilians downed by the nuke must stand back up too: the health component heals on its
+        // own after a few seconds, but the F8 reset is expected to restore the whole scene at once.
+        // ResetFromBlast is a no-op for civilians that are still standing and unhurt.
+        foreach (var npc in FindObjectsByType<CampusNpc>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            npc.ResetFromBlast();
+        foreach (var mascot in FindObjectsByType<CampusMilkFrog>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            mascot.ResetFromBlast();
         // An exterior temporarily hidden during an interior visit is absent from Registered.
         var targets = new HashSet<CampusDestructibleObject>(Registered);
         targets.UnionWith(byId.Values);

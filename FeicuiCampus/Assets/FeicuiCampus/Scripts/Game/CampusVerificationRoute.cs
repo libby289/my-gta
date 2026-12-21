@@ -55,6 +55,13 @@ namespace FeicuiCampus
             player.VerificationKeys = keyboard;
             void Press(params Key[] keys) => InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys));
             bool ok = true;
+            int DownedCivilians()
+            {
+                int down = 0;
+                foreach (var h in FindObjectsByType<CampusCombatHealth>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                    if (h && h.Team == CampusCombatTeam.Civilian && h.IsDown) down++;
+                return down;
+            }
             var samples = new float[2048];
             IEnumerator Sample(string label, float seconds)
             {
@@ -375,6 +382,14 @@ namespace FeicuiCampus
                     $"brake={brakeStart:F0}->{brakeEnd:F0} dive={diving} pitchY={jet.transform.forward.y:F2}");
                 ok &= !jet.Grounded && airTurn > 8f && banked < -5f && Mathf.Abs(leveled) < 3f &&
                     brakeEnd < brakeStart - 10f && diving;
+                // A sustained dive can bring the jet inside the 14 m gear-deploy threshold by the
+                // time the cockpit sample runs, which would flip `retracted` false even though the
+                // aircraft behaved correctly. Clamp to a safe altitude before that sample, exactly
+                // as the hover test already does; this only repositions, it does not alter controls.
+                Vector3 flightPad = jet.transform.position;
+                flightPad.y = Mathf.Max(flightPad.y, 260f);
+                jet.Pose(flightPad, jet.transform.rotation, jet.SpeedMps);
+                yield return Sample("flight-pad", .3f);
                 var mount = jet.BombHardpoint;
                 Press(Key.W, Key.LeftShift, Key.B);
                 player.TogglePerspective();
@@ -443,14 +458,16 @@ namespace FeicuiCampus
                 yield return Sample("nuke-blast", 2.5f);
                 bool nuked = damage.Ruined("library") && damage.Ruined("science") && damage.Ruined("teach-a") &&
                     damage.Ruined("welcome") && damage.Ruined("Gate_North_LodgeE") && damage.Ruined("Gate_North_NameWall");
+                int downedAtBlast = DownedCivilians();
                 Debug.Log($"Route nuke active={nukeBefore}->{nukeAfter} fall={fallTime:F1}s nuked={nuked} " +
-                    $"library={damage.Ruined("library")} science={damage.Ruined("science")} teach={damage.Ruined("teach-a")}");
+                    $"civiliansDown={downedAtBlast} library={damage.Ruined("library")} science={damage.Ruined("science")} teach={damage.Ruined("teach-a")}");
                 ok &= nukeAfter == nukeBefore + 1 && nuked;
                 damage.ResetAll();
                 bool nukeRestored = !damage.Ruined("library") && !damage.Ruined("science") && !damage.Ruined("teach-a") &&
                     !damage.Ruined("welcome") && !damage.Ruined("Gate_North_LodgeE") && !damage.Ruined("Gate_North_NameWall");
-                Debug.Log($"Route nuke reset restored={nukeRestored}");
-                ok &= nukeRestored;
+                int downedAfterReset = DownedCivilians();
+                Debug.Log($"Route nuke reset restored={nukeRestored} civiliansDown {downedAtBlast}->{downedAfterReset}");
+                ok &= nukeRestored && downedAfterReset == 0;
                 Debug.Log($"Route complete | passed={ok}");
             }
             finally

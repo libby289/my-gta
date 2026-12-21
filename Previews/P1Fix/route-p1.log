@@ -1,0 +1,317 @@
+Mono path[0] = 'C:/Users/34570/Desktop/我的项目/my-gta/Builds/FeicuiCampus/Windows/Feicui Campus_Data/Managed'
+Mono config path = 'C:/Users/34570/Desktop/我的项目/my-gta/Builds/FeicuiCampus/Windows/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Initialize engine version: 6000.6.11f1 (34837772f4f8)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=262144, entitiesPerBlock=1024, blocksPerSlotPage=0, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path C:/Users/34570/Desktop/我的项目/my-gta/Builds/FeicuiCampus/Windows/Feicui Campus_Data/UnitySubsystems
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: Intel(R) Iris(R) Xe Graphics (ID=0x46a6)
+    Vendor:   Intel
+    VRAM:     8054 MB
+    Driver:   31.0.101.4502
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.011 seconds
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+UnloadTime: 2.566800 ms
+CampusLittoral: placed surveyed Liren Lake beds with 15 runtime LOD groups.
+Feicui Campus ready 0.11.0 | buildings=48 | exteriorNPCs=26 | graphics=high
+Campus verification | aircraft=True | damage owners=447 | display=960x540
+Route camera 1920x1080 | automatic=False active=True renders=8
+Route spawn | frames=52 rendered=52 mean=48.96 p95=52.30 worst=54.78 ms at 0.59s late=52 speed=0.0 fp=False fly=False grounded=True
+Route photo spawn | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-spawn-bb2ce42ffcb647ee8fbc93aed8835244.jpg
+Route run | frames=68 rendered=68 mean=44.51 p95=51.49 worst=55.42 ms at 2.03s late=61 speed=0.0 fp=False fly=False grounded=True
+Route photo run | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-run-7cb1598619ba4e629efbfc67ec4cd3ab.jpg
+Route distance=19.04
+Route science-facade | frames=44 rendered=44 mean=41.53 p95=49.31 worst=52.33 ms at 1.09s late=37 speed=0.0 fp=False fly=False grounded=True
+Route photo science-facade | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-science-facade-0736b2ad8a9243a482034752f1066c70.jpg
+Route name-wall | frames=38 rendered=38 mean=42.23 p95=51.74 worst=54.72 ms at 1.51s late=31 speed=0.0 fp=False fly=False grounded=True
+Route photo name-wall | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-name-wall-61ecdba8255241d1b3bcf5b1224f7107.jpg
+Route drive | frames=79 rendered=79 mean=50.76 p95=54.63 worst=57.08 ms at 1.56s late=79 speed=53.6 fp=False fly=False grounded=True
+Route photo drive | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-drive-e7a0666ad48b466089c651bda8230d27.jpg
+Route vela-audio playing=4/4 peak=0.39 speed=54 Vela V8 engine loop:0.13@1.45 Vela road and wind loop:0.02@0.89 eng_v8_rev:0.39@1.34 eng_v8_idle:0.24@1.15 
+Route driver-view | frames=43 rendered=43 mean=47.84 p95=57.27 worst=58.34 ms at 2.06s late=36 speed=89.0 fp=True fly=False grounded=True
+Route photo driver-view | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-driver-view-09848a0eeafa4593865017abe58f12cc.jpg
+Route welcome grid bays=2 tiers=1 cells=2 cellMax=210
+Route fire-probe welcome-left at=(141.5, 4.7, 460.0) -> Building collision · left d=13.5 y=4.7 owner=welcome
+Route burst-welcome-left | frames=8 rendered=8 mean=46.72 p95=51.26 worst=56.48 ms at 0.20s late=8 speed=0.0 fp=False fly=False grounded=True
+Route photo burst-welcome-left | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-burst-welcome-left-89166582af024b26a4e69016b55d9870.jpg
+Route fire-cells welcome-left 0/(210)x 210/(210) | 
+Route welcome-left | frames=24 rendered=24 mean=52.49 p95=68.33 worst=70.38 ms at 0.35s late=18 speed=0.0 fp=False fly=False grounded=True
+Route photo welcome-left | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-welcome-left-8494693589b2447dbf8baa96969da727.jpg
+Route welcome-left leftDown=True rightUp=True health=210 standing=1/2 destroyed=False
+Route fire-probe welcome-right at=(141.5, 4.7, 474.0) -> Building collision · right d=13.5 y=4.7 owner=welcome
+Route burst-welcome-right | frames=8 rendered=8 mean=51.14 p95=51.49 worst=52.56 ms at 0.31s late=8 speed=0.0 fp=False fly=False grounded=True
+Route photo burst-welcome-right | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-burst-welcome-right-4cd26284c1424e94a1cd20588064329f.jpg
+Route fire-cells welcome-right 0/(210)x 0/(210)x | 
+Route welcome-right | frames=25 rendered=25 mean=48.09 p95=63.19 worst=64.51 ms at 0.45s late=19 speed=0.0 fp=False fly=False grounded=True
+Route photo welcome-right | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-welcome-right-91024ab2ea1f48d2bc06c4365435387e.jpg
+Route welcome-right destroyed=True health=0
+Route welcome reset restored=True standing=2/2 health=420
+Route teach-a grid bays=4 tiers=2 alongX=True cells=8 cellMax=212
+Route fire-probe teach-top-left at=(202.9, 13.2, -98.5) -> Building collision · right d=13.5 y=13.2 owner=teach-a
+Route burst-teach-top-left | frames=11 rendered=11 mean=32.87 p95=34.37 worst=36.09 ms at 0.20s late=5 speed=0.0 fp=False fly=False grounded=True
+Route photo burst-teach-top-left | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-burst-teach-top-left-c9403441867b4ac0a9977a310cef8a5c.jpg
+Route fire-cells teach-top-left 212/(212) 212/(212) 212/(212) 212/(212) | 0/(212)x 212/(212) 212/(212) 212/(212) | 
+Route teach-top-left | frames=27 rendered=27 mean=46.67 p95=61.87 worst=66.96 ms at 1.20s late=20 speed=0.0 fp=False fly=False grounded=True
+Route photo teach-top-left | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-teach-top-left-72a7142276024a6894f4b7c57b0c06ea.jpg
+Route teach-top-left topOnly=True othersFull=True baseIntact=True standing=7/8 destroyed=False
+Route fire-probe teach-base-right at=(233.7, 4.4, -98.5) -> Building collision · left d=13.5 y=4.4 owner=teach-a
+Route burst-teach-base-right | frames=9 rendered=9 mean=41.80 p95=43.79 worst=46.21 ms at 0.34s late=9 speed=0.0 fp=False fly=False grounded=True
+Route photo burst-teach-base-right | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-burst-teach-base-right-1b2d876fae7c457cb7b94189dffcfac8.jpg
+Route fire-cells teach-base-right 212/(212) 212/(212) 0/(212)x 212/(212) | 0/(212)x 212/(212) 0/(212)x 212/(212) | 
+Route teach-base-right | frames=23 rendered=23 mean=52.39 p95=72.53 worst=79.16 ms at 0.71s late=17 speed=0.0 fp=False fly=False grounded=True
+Route photo teach-base-right | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-teach-base-right-ac1b671b58214cc897ca1d2bca8e03ee.jpg
+Route teach-base-right bay=2 rightGone=True untouchedBay=1 middleStanding=True standing=5/8 destroyed=False
+Route fire-probe teach-base-left at=(202.9, 4.4, -98.5) -> Cell collider d=13.5 y=4.4 owner=teach-a
+Route burst-teach-base-left | frames=9 rendered=9 mean=41.22 p95=44.47 worst=45.40 ms at 0.29s late=9 speed=0.0 fp=False fly=False grounded=True
+Route photo burst-teach-base-left | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-burst-teach-base-left-495ef469f69745f1ad6632250227e130.jpg
+Route fire-cells teach-base-left 0/(212)x 212/(212) 0/(212)x 212/(212) | 0/(212)x 212/(212) 0/(212)x 212/(212) | 
+Route teach-base-left | frames=25 rendered=25 mean=48.24 p95=63.94 worst=65.73 ms at 1.02s late=18 speed=0.0 fp=False fly=False grounded=True
+Route photo teach-base-left | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-teach-base-left-83ec0e57dd084761a5f77ae5f14c254b.jpg
+Route teach-base-left leftGone=True untouchedBay=1:2/2 standing=4/8 destroyed=False
+Route teach reset allBack=True standing=8/8 health=1699
+Route gate-lodge | frames=44 rendered=44 mean=34.16 p95=42.62 worst=45.99 ms at 0.13s late=16 speed=0.0 fp=False fly=False grounded=True
+Route photo gate-lodge | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-gate-lodge-4426bbe713f644e4bb7aedd462dfd028.jpg
+Route north-gate lodgeE destroyed=True lodgeW=False nameWall=False health E/W/wall=0/280/280
+Route north-gate reset lodgeE=280 lodgeW=280 wall=280
+Route taxi | frames=26 rendered=26 mean=39.67 p95=46.08 worst=51.01 ms at 0.24s late=26 speed=38.8 fp=False fly=True grounded=True
+Route photo taxi | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-taxi-6041e5a68aa748a9bbd68847d0d5fde2.jpg
+Route taxi-turn | frames=23 rendered=23 mean=27.18 p95=36.10 worst=40.36 ms at 0.19s late=5 speed=72.9 fp=False fly=True grounded=True
+Route photo taxi-turn | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-taxi-turn-17ae35b320a44a499bc3665305654e72.jpg
+Route taxi grounded=True speed=38.8 turned=33.4
+Route lift | frames=120 rendered=120 mean=25.06 p95=30.87 worst=33.44 ms at 1.02s late=1 speed=342.4 fp=False fly=True grounded=False
+Route photo lift | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-lift-5cc60f2f68e64a1bb22d3353b155e1ca.jpg
+Route boost | frames=73 rendered=73 mean=16.49 p95=17.32 worst=17.69 ms at 1.09s late=0 speed=601.6 fp=False fly=True grounded=False
+Route photo boost | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-boost-4ed1bbaca51040bf805a13346444cd28.jpg
+Route jet-audio playing=7/8 peak=0.53 boost=True Jet turbine loop:0.14@1.33 Jet exhaust roar:0.13@1.25 Jet afterburner loop:0.12@1.12 Jet slipstream loop:0.14@1.11 eng_jet_cockpit:0.53@1.14 eng_jet_cruise:0.40@1.14 eng_jet_burner:0.52@1.10 
+Route bank-turn | frames=61 rendered=61 mean=16.48 p95=17.33 worst=18.07 ms at 0.39s late=0 speed=666.0 fp=False fly=True grounded=False
+Route photo bank-turn | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-bank-turn-2aeecd0e30764bf4a09c77d0a73aee64.jpg
+Route level | frames=61 rendered=61 mean=16.51 p95=17.91 worst=19.99 ms at 0.89s late=0 speed=666.0 fp=False fly=True grounded=False
+Route photo level | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-level-fbcab4d789c74d1f8684ea96c4e862cf.jpg
+Route airbrake | frames=49 rendered=49 mean=16.43 p95=18.19 worst=18.80 ms at 0.52s late=0 speed=503.6 fp=False fly=True grounded=False
+Route photo airbrake | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-airbrake-e6634071de9a484ab44f832c526beaf3.jpg
+Route dive | frames=49 rendered=49 mean=16.41 p95=17.61 worst=19.01 ms at 0.49s late=0 speed=582.1 fp=False fly=True grounded=False
+Route photo dive | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-dive-e7ef665c257741c09cb542c9c3bb7f6e.jpg
+Route air grounded=False turn=31.3 bank=-29.8 level=-0.2 brake=666->504 dive=True pitchY=-0.14
+Route flight-pad | frames=19 rendered=19 mean=16.09 p95=16.96 worst=19.26 ms at 0.11s late=0 speed=618.8 fp=False fly=True grounded=False
+Route photo flight-pad | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-flight-pad-5a959f3dfdd44f43a10ca2235a3d1e7a.jpg
+Route cockpit | frames=91 rendered=91 mean=16.54 p95=17.52 worst=19.19 ms at 0.16s late=0 speed=846.0 fp=True fly=True grounded=False
+Route photo cockpit | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-cockpit-f097adde895d4a979641e550e964429b.jpg
+Route flight=True boost=True retracted=True released=True
+Route hover-pad | frames=19 rendered=19 mean=16.02 p95=17.11 worst=17.16 ms at 0.09s late=0 speed=846.0 fp=True fly=True grounded=False
+Route photo hover-pad | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-hover-pad-53856c530c364a2d9dfdbc3524d6b7a9.jpg
+Route hover-stop | frames=271 rendered=271 mean=16.63 p95=17.42 worst=23.95 ms at 3.88s late=0 speed=0.0 fp=True fly=True grounded=False
+Route photo hover-stop | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-hover-stop-08f42af77e5a43c38293b81898028762.jpg
+Route hover-hold | frames=49 rendered=49 mean=16.42 p95=17.35 worst=17.72 ms at 0.62s late=0 speed=0.0 fp=True fly=True grounded=False
+Route photo hover-hold | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-hover-hold-9c1663ced4cd49168c3ef7ea55c8cf8f.jpg
+Route hover speedAfterBrake=0.0 now=0.0 grounded=False flying=True alt=313
+Route shell-audio playing=4 launchClip=True
+Route aim-shell dotWanted=1.0000 dotFwd=1.00 aimDist=1502 dir=(-0.17, 0.00, 0.99)
+Route ammo afterQ=Nuke name=核弹 cd=4
+Nuclear blast at (-337.53, 0.75, 682.15): 447 structures demolished, 4626 plants felled, 26 civilians down
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Route nuke-blast | frames=150 rendered=150 mean=16.68 p95=18.02 worst=23.89 ms at 0.02s late=0 speed=0.0 fp=True fly=True grounded=False
+Route photo nuke-blast | C:/Users/34570/AppData/Local/Temp/DefaultCompany/Feicui Campus\route-nuke-blast-6ec4db6ea0304138bbdf76a0c0c2c04d.jpg
+Route nuke active=0->1 fall=8.5s nuked=True civiliansDown=26 library=True science=True teach=True
+Route nuke reset restored=True civiliansDown 26->0
+Route complete | passed=True
+Particle Velocity curves must all be in the same mode
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+CodeReloadManager destroyed

@@ -49,6 +49,16 @@ namespace FeicuiCampus
         public CampusCombatHealth CombatHealth => _combatHealth;
         internal bool TryBlast(Vector3 contact, Vector3 heading, float force) => _impact != null && _impact.BeginBlast(contact, heading, force);
         internal CampusFrogActor FrogActor => _frog;
+
+        /// <summary>F8 campus reset: stand a knocked-down citizen back up. Only touches an actor
+        /// that is actually down or mid-impact, so conversations and schedules keep running.</summary>
+        internal void ResetFromBlast()
+        {
+            if (!_combatHealth || (!_combatHealth.IsDown && _impact?.Active != true)) return;
+            _impact?.Cancel();
+            _combatHealth.ResetHealth();
+            _combatHealth.InImpact = false;
+        }
         internal bool CanInteract => isActiveAndEnabled && _impact?.Active != true && _combatHealth &&
             !_combatHealth.IsDown && Time.time - _combatHealth.LastHit > .96f;
         public string ActivityLabel => CurrentActivity switch

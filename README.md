@@ -10,6 +10,7 @@
 | `Previews/Cinema/` | Unity 实时 4K 截图、Blender 离线 4K 成片与本轮通行测试 |
 | `Previews/Survey/` | 0.11.0 校园总平面、Unity 运行截图、通行测试和模型细节 |
 | `Previews/AudioReal/` | CC0 真实音效接入说明、路线验证日志与截图 |
+| `Previews/P1Fix/` | 平民复原、起落架断言稳定与玻璃破碎音接入的验证截图与日志 |
 | `Previews/Rebuild/` | 角色、建筑、室内、地标、道路和载具预览 |
 | `Scripts/` | 本地构建脚本 |
 | `Builds/FeicuiCampus/Windows/` | 最近一次成功的 Windows 游戏包 |

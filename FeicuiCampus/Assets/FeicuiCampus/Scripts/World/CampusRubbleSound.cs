@@ -13,6 +13,12 @@ internal static class CampusRubbleSound
         return CampusRealAudio.Get(collapse ? CampusRealAudio.DebsCollapse : CampusRealAudio.DebsDebris);
     }
 
+    // Recorded glass break, layered on short glancing hits that actually throw glazing shards.
+    internal static AudioClip RealGlassClip()
+    {
+        return CampusRealAudio.Get(CampusRealAudio.DebsGlass);
+    }
+
     internal static AudioClip Synthesize(bool collapse)
     {
         var dice = new CampusRubble.Dice(collapse ? 742919 : 315881);

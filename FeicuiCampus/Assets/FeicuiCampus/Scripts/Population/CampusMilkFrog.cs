@@ -26,6 +26,15 @@ namespace FeicuiCampus
         internal bool IsPerforming => _motion == Motion.Laugh;
         internal bool TryBlast(Vector3 contact, Vector3 heading, float force) => _impact != null && _impact.BeginBlast(contact, heading, force);
 
+        /// <summary>F8 campus reset: stand the mascot back up after a blast.</summary>
+        internal void ResetFromBlast()
+        {
+            if (!_health || (!_health.IsDown && _impact?.Active != true)) return;
+            _impact?.Cancel();
+            _health.ResetHealth();
+            _health.InImpact = false;
+        }
+
         internal static CampusMilkFrog Create(Transform parent, CampusPlayer player)
         {
             var root = new GameObject(DisplayName);
