@@ -100,6 +100,29 @@ namespace FeicuiCampus
                 float distance = Vector3.Distance(origin, player.transform.position);
                 Debug.Log($"Route distance={distance:F2}");
                 ok &= distance > 5;
+                // Visual review stops (photos only when -feicui-shots is passed): the science
+                // centre's west frontage and a straight-on view of the north gate name wall.
+                var sciencePlan = CampusLayout.Building("science");
+                Vector3 sciFrom = sciencePlan.Position + sciencePlan.Rotation *
+                    new Vector3(0f, 0f, -(sciencePlan.Depth * .5f + 64f));
+                Vector3 sciLook = sciencePlan.Position - sciFrom;
+                sciLook.y = 0f;
+                player.Warp(new Vector3(sciFrom.x, .1f, sciFrom.z), Quaternion.LookRotation(sciLook.normalized));
+                yield return Sample("science-facade", 1.8f);
+                Transform wallOwner = null;
+                foreach (var node in outside.GetComponentsInChildren<Transform>(true))
+                    if (node.name == "Gate_North_NameWall") { wallOwner = node; break; }
+                if (wallOwner)
+                {
+                    var wallRenderer = wallOwner.GetComponentInChildren<Renderer>();
+                    if (wallRenderer)
+                    {
+                        Bounds wallBounds = wallRenderer.bounds;
+                        Vector3 wallFrom = new Vector3(wallBounds.center.x, .1f, wallBounds.max.z + 9f);
+                        player.Warp(wallFrom, Quaternion.LookRotation(Vector3.back));
+                        yield return Sample("name-wall", 1.6f);
+                    }
+                }
                 Transform car = outside.Find("VELA GT");
                 player.Warp(car.TransformPoint(new Vector3(-1.52f, .1f, -.17f)), car.rotation);
                 yield return new WaitForSecondsRealtime(.3f);
@@ -356,6 +379,12 @@ namespace FeicuiCampus
                 Debug.Log($"Route flight={player.IsFlying} boost={jet.Boosting} retracted={!jet.GearDown} released={mount != jet.BombHardpoint}");
                 ok &= player.IsFlying && player.FirstPerson && jet.Boosting && !jet.GearDown && mount != jet.BombHardpoint;
 
+                // Keep the hover test comfortably above ground: the preceding dive can bring the
+                // aircraft close to the deck, where a 4.5 s airbrake would legitimately touch down.
+                Vector3 hoverPad = jet.transform.position;
+                hoverPad.y = Mathf.Max(hoverPad.y, 260f);
+                jet.Pose(hoverPad, jet.transform.rotation, jet.SpeedMps);
+                yield return Sample("hover-pad", .3f);
                 // S airbrake bleeds all speed to a hover; 0 m/s stays airborne without touching down.
                 Press(Key.S);
                 yield return Sample("hover-stop", 4.5f);

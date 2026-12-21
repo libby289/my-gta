@@ -35,12 +35,21 @@ bool high = CampusRuntimeVisualQuality.High;
 
 ## 光照与材质
 
-- Windows 的 `QualitySettings.asset` 选择 PC。沿用 `PC_RPAsset` 和 `PC_Renderer` 的 Forward+、HDR、1× 采样、原生分辨率、4096 主光阴影图、138 米四级级联、附加光阴影图集和 SSAO。两档都不改这些资产、Renderer Feature、全局质量等级或探针刷新策略。
+- Windows 的 `QualitySettings.asset` 选择 PC。沿用 `PC_RPAsset` 和 `PC_Renderer` 的 Forward+、HDR、1× 采样、原生分辨率、4096 主光阴影图、138 米四级级联、附加光阴影图集和 SSAO；SSAO 参数在 `PC_Renderer` 中调高为强度 1.6、半径 1.0 m、直接光 0.30（原 0.86 / 0.44 / 0.16）。两档都不在运行时改这些资产、Renderer Feature、全局质量等级或探针刷新策略。
 - `CampusMaterials.cs` 的 `SetPeriod` 控制主光方向、三色环境光、线性雾、环境反射、灯具、天空和湖水。画质组件按时段调整曝光、对比度、饱和度、Bloom 与窗光。切档保留当前时段。午后从西侧打光，蓝调时刻保留暖地平线，夜间由反方向的冷光勾边。光照角度与色彩是美术设定。
 - `Resources/CampusSky.shader` 采样项目的 `Surfaces/CampusClouds`，压低照片中固定太阳的峰值，再按主光方向生成日月亮区。地平线共用雾色。天空或湖面资源异常会报告错误。
 - `CampusSurfaceFinishes.cs` 在 `Start` 时遍历一次校园根节点下的 MeshRenderer，只按确切的源材质引用替换对应槽位。五种 FCX 玻璃和四种道路各共享一份运行时副本。销毁时只还原仍由它持有的槽位。原 FBX、材质、颜色图和法线图保持不变。
 - 四张 `Resources/CampusFinish_Road*.png` 是 512² 线性数据图。按原道路颜色与法线的颗粒、接缝和坡度生成，红通道为 0，Alpha 是绝对光滑度。高档使用项目已有的 Lit 变体 `_NORMALMAP` + `_METALLICSPECGLOSSMAP`。若重新生成道路纹理，应同步核对四张遮罩的 UV 对齐。256² 的 `CampusWindowLight.png` 利用现有单窗 UV 表现顶灯、暗窗框和室内漫射，五类玻璃分档点亮。它不改变白天玻璃的底图。
 - `PC_RPAsset` 引用的 `SampleSceneProfile` 使用 HQ Bloom 合成。项目会裁剪未用的后处理变体，默认 Profile 中低质量 Bloom 的强度为 0。两档都继承 HQ 合成，均衡档降低模糊开销。
+
+## 画质 P0 增补（2026-12-20，零成本）
+
+- **SSAO**：`PC_Renderer.asset` 的 `ScreenSpaceAmbientOcclusion` 强度 1.6、半径 1.0、直接光 0.30，两档共用。
+- **实时反射探针**：`CampusReflectionProbes.cs` 在 `CampusGame.Awake` 的 `CampusSceneryBudget.Bind` 之后创建 8 个 `ReflectionProbe`（北门广场、科教楼西广场、科教楼北广场、图书馆南广场、游客中心广场、东风广场、励人湖东岸、教学区中心），128² HDR、Box Projection、`IndividualFaces` 逐面渲染、`ViaScripting`。首个场景帧后统一 `RenderProbe()`，并通过 `CampusLighting.PeriodChanged` 在每次切换时段后重渲，不产生整帧卡顿。`CampusLighting` 只新增该回调字段。
+- **4K 天空**：`Resources/Surfaces/CampusClouds.hdr` 由 2048×1024 换为同源 Poly Haven 4096×2048，`.meta` 上限提到 4096；`CampusSky` 着色器与三时段调色代码不变。
+- **后处理**：`CampusRuntimeVisualQuality` 在私有 Volume Profile 追加 `WhiteBalance`、`ShadowsMidtonesHighlights`、`FilmGrain`、`ScreenSpaceLensFlare`，在 `SetPeriod` 按时段调色（午后清爽、蓝调偏暖、夜间冷调并增强光晕），均衡档关闭颗粒与光晕。默认 Volume Profile 已含这些组件，构建裁剪不会剔除变体。
+- **2K 贴图**：新目录 `Resources/Rebuild/Textures2K/`（Poly Haven CC0，2K dff + OpenGL 法线，采用与 `Stone_Normal.png` 相同的 Normal Map 导入设置）。北门：`DanxiaPorphyry`←`granite_tile_04`、`DanxiaCalacatta`←`marble_01`、`DanxiaBasalt`←`granite_tile`、`DanxiaAshlar`←`sandstone_blocks_05`、`DanxiaOchre`←`white_plaster_02`、`DanxiaRoad`←已有 `worn_asphalt`（修正其法线 meta）。科教楼：`FCX_TowerStone`←`concrete_wall_007`、`FCX_StoneMid`←`white_plaster_02`、`FCX_GraniteCool`←`granite_tile`、`FCX_Foundation`←`concrete`。全部为铝/石材类非金属，只改 `_BaseMap/_BumpMap/_BumpScale/_Smoothness/_BaseColor`，不引入金属贴图。
+- **北门主门楼灯箱**：`CampusGateModels.BuildNorthGate` 把 FBX 中的 `DanxiaOpal` 槽替换为共享 `materials.Lamp`，与侧门同样随 `B` 时段变亮/变暗。截图为自动路线 `-feicui-shots` 产出，归档在 `Previews/QualityP0/`。
 
 ## 室外与室内分流
 

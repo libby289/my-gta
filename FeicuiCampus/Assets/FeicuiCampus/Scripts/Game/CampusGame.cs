@@ -18,6 +18,7 @@ namespace FeicuiCampus
         private CampusPlayer _player;
         private CampusHud _hud;
         private CampusLighting _lighting;
+        private CampusReflectionProbes _probes;
         private CampusSound _sound;
         private CampusMaterials _materials;
         private Transform _outside, _interiors;
@@ -79,6 +80,8 @@ namespace FeicuiCampus
             _destruction = destructionHost.AddComponent<CampusDestructionManager>();
             _destruction.ScanHierarchy(_outside);
             CampusSceneryBudget.Bind(_outside, sceneCamera);
+            _probes = CampusReflectionProbes.Create(transform);
+            _lighting.PeriodChanged = period => _probes?.Refresh();
             _player = CampusGeometry.Child(transform, "Player · festival volunteer").AddComponent<CampusPlayer>();
             _player.transform.SetPositionAndRotation(CampusLayout.PlayerStart, CampusLayout.StartRotation);
             _player.Configure(sceneCamera);
@@ -103,6 +106,9 @@ namespace FeicuiCampus
         {
             // Signal readiness after the first player, camera and HUD updates.
             yield return null;
+            // Capture all reflection probes once the assembled campus is active. IndividualFaces
+            // spreads the cubes over the following frames, so this never hitches a frame.
+            _probes?.Refresh();
             if (_player && _player.Frog && _player.Frog.IsInitialized && _hud && sceneCamera && _outside)
                 Debug.Log($"Feicui Campus ready {Application.version} | buildings={BuildingCount} | " +
                     $"exteriorNPCs={NpcCount} | graphics={(CampusRuntimeVisualQuality.High ? "high" : "balanced")}");

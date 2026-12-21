@@ -48,6 +48,20 @@ namespace FeicuiCampus
             if (gate)
             {
                 Transform gateInstance = Object.Instantiate(gate, root, false).transform;
+                // Main gate opal canopy glazing: route it through the shared period-driven lamp
+                // material instead of the bake-time always-on DanxiaOpal (as the side gates do).
+                var gateOpal = Resources.Load<Material>("Rebuild/Portal/DanxiaOpal");
+                if (gateOpal)
+                {
+                    foreach (var renderer in gateInstance.GetComponentsInChildren<MeshRenderer>(true))
+                    {
+                        var slots = renderer.sharedMaterials;
+                        int index = System.Array.IndexOf(slots, gateOpal);
+                        if (index < 0) continue;
+                        slots[index] = materials.Lamp;
+                        renderer.sharedMaterials = slots;
+                    }
+                }
                 // The gate FBX exports four spatial parts. The inscription wall and each
                 // porter lodge become their own damage owners (Gate_* ids) so two rockets on
                 // one lodge never drop the opposite lodge or the name wall; the forecourt

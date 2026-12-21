@@ -12,6 +12,17 @@ Bark       https://polyhaven.com/a/bark_brown_01
 Plaster    https://polyhaven.com/a/white_plaster_rough_01
 Sky        https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
 
+Added 2026-12-20 for the north gate and science centre facades (2K diff + normal, stored under
+Resources/Rebuild/Textures2K; sky re-imported at 4096x2048):
+granite_tile_04        https://polyhaven.com/a/granite_tile_04
+granite_tile           https://polyhaven.com/a/granite_tile
+sandstone_blocks_05    https://polyhaven.com/a/sandstone_blocks_05
+marble_01              https://polyhaven.com/a/marble_01
+white_plaster_02       https://polyhaven.com/a/white_plaster_02
+concrete_wall_007      https://polyhaven.com/a/concrete_wall_007
+concrete               https://polyhaven.com/a/concrete
+worn_asphalt (already cached in Resources/Rebuild/ExternalTextures/PolyHaven; first used by DanxiaRoad)
+
 The sky asset is used as a generic cloudscape. Campus geometry and room layouts are original.
 
 Site references
