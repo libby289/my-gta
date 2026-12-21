@@ -63,8 +63,8 @@ internal sealed class CampusRubbleRuntime : MonoBehaviour
         Prepare();
         if (!chunks) chunks = Shards(false);
         if (!panes) panes = Shards(true);
-        if (!crack) crack = Own(CampusRubbleSound.Synthesize(false));
-        if (!collapse) collapse = Own(CampusRubbleSound.Synthesize(true));
+        if (!crack) crack = CampusRubbleSound.RealClip(false) ?? Own(CampusRubbleSound.Synthesize(false));
+        if (!collapse) collapse = CampusRubbleSound.RealClip(true) ?? Own(CampusRubbleSound.Synthesize(true));
     }
 
     private readonly List<(GameObject owner, Mesh mesh)> piles = new();
@@ -382,8 +382,8 @@ internal sealed class CampusRubbleRuntime : MonoBehaviour
         }
         if (!source) return;
         bool longTail = falling && weight > .14f;
-        if (longTail && !collapse) collapse = Own(CampusRubbleSound.Synthesize(true));
-        if (!longTail && !crack) crack = Own(CampusRubbleSound.Synthesize(false));
+        if (longTail && !collapse) collapse = CampusRubbleSound.RealClip(true) ?? Own(CampusRubbleSound.Synthesize(true));
+        if (!longTail && !crack) crack = CampusRubbleSound.RealClip(false) ?? Own(CampusRubbleSound.Synthesize(false));
         source.Stop();
         source.transform.position = at;
         source.clip = longTail ? collapse : crack;

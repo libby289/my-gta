@@ -60,6 +60,20 @@ bool high = CampusRuntimeVisualQuality.High;
 - **材质回收**：`CampusDestructionVfx` 为每次爆炸创建的运行时材质挂 `RuntimeMaterialCleanup`，特效对象销毁时一并释放，持续轰炸不再累积孤立材质。
 - 截图（自动路线 `-feicui-shots`）：`Previews/VfxUpgrade/01-shell-burst.jpg`（炮弹命中瞬间：火球、双冲击环、火花、飞溅碎块）、`02-ember-burst.jpg`（余烬与烟团）、`03-settled-dust.jpg`（落定后的烟尘与瓦砾）。
 
+### VFX 第二梯队（2026-12-21 续）
+
+- **镜头震动**：新增 `Scripts/Combat/CampusCameraShake.cs`（`[DefaultExecutionOrder(320)]`，全局单例，`ShakeAt(origin, strength, radius, duration)` 按距离平滑衰减）。在每帧相机 rig 更新之后叠加位移/旋转抖动，下一帧或销毁时精确撤销自身增量，不会漂移；`CampusNukeVfx` 移除自己原有的震动代码改为调用 `ShakeAt(point, 1f, 700f, 3f)`，炮弹 `ShakeAt(point, .55f, 34f, .7f)`、火箭 `ShakeAt(point, .5f, 30f, .65f)`。强震进行中不会被弱震打断。
+- **RocketFX 烟团贴图遮罩**：`Resources/RocketFX.shader` 新增 `_SmokeAtlas`（默认白）与 `TEXCOORD4` 精灵坐标，`RocketFXBatch` 构造时载入 `Resources/Vfx/smoke_puff`；`Billow` 中把贴图 alpha 的云团轮廓以 62% 权重混入程序化密度，烟团/火球/蘑菇云全部受益，贴图缺失时自动退化为原程序化效果。
+- **核爆细化**：`CampusNukeVfx.DrawPlume` 新增尾随的 Mach-stem 亮环（0.12–1.45 s）、沿烟柱上升的冷凝环（0.55–3.2 s，水平环）、以及 14 团贴地 Base surge 尘团（0–1.9 s）。批处理用量约 93/192 quad。
+- 截图：`Previews/VfxUpgrade/04-burst-smoke-mask.jpg`、`05-settled-dust.jpg`、`06-ember-ring.jpg`。
+
+### VFX 第二梯队（2026-12-21 续）
+
+- **镜头震动**：新增 `Scripts/Combat/CampusCameraShake.cs`（`[DefaultExecutionOrder(320)]`，全局单例，`ShakeAt(origin, strength, radius, duration)` 按距离平滑衰减）。在每帧相机 rig 更新之后叠加位移/旋转抖动，下一帧或销毁时精确撤销自身增量，不会漂移；`CampusNukeVfx` 移除自己原有的震动代码改为调用 `ShakeAt(point, 1f, 700f, 3f)`，炮弹 `ShakeAt(point, .55f, 34f, .7f)`、火箭 `ShakeAt(point, .5f, 30f, .65f)`。强震进行中不会被弱震打断。
+- **RocketFX 烟团贴图遮罩**：`Resources/RocketFX.shader` 新增 `_SmokeAtlas`（默认白）与 `TEXCOORD4` 精灵坐标，`RocketFXBatch` 构造时载入 `Resources/Vfx/smoke_puff`；`Billow` 中把贴图 alpha 的云团轮廓以 62% 权重混入程序化密度，烟团/火球/蘑菇云全部受益，贴图缺失时自动退化为原程序化效果。
+- **核爆细化**：`CampusNukeVfx.DrawPlume` 新增尾随的 Mach-stem 亮环（0.12–1.45 s）、沿烟柱上升的冷凝环（0.55–3.2 s，水平环）、以及 14 团贴地 Base surge 尘团（0–1.9 s）。批处理用量约 93/192 quad。
+- 截图：`Previews/VfxUpgrade/04-burst-smoke-mask.jpg`、`05-settled-dust.jpg`、`06-ember-ring.jpg`。
+
 ## 爆炸与破坏 VFX 增补（2026-12-21，零成本）
 
 - **贴图化烟尘/火球**：`Resources/Vfx/` 新增 4 张 Kenney Particle Pack（CC0）粒子遮罩（`fireball`、`smoke_puff`、`smoke_billow`、`scorch`，白色 RGB + 亮度 alpha）。`CampusDestructionVfx` 的 `Fireball` 用热→橙→灰烬的 `colorOverLifetime` 渐变 + 自发光，`Smoke`/`Dust` 用柔软烟团贴图随机朝向、慢滚与淡出；`MakeMaterial` 修正为真正配置 URP Lit 透明混合（`_SURFACE_TYPE_TRANSPARENT`、`SrcAlpha/OneMinusSrcAlpha`、`_ZWrite=0`、`_Cull=Off`、`_EMISSION` 关键字），原实现只改了 `_Surface` 数值并没有启用透明混合。

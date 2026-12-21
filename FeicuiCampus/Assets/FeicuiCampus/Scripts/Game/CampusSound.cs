@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using FeicuiCampus.Combat;
 
 namespace FeicuiCampus
 {
@@ -18,8 +19,14 @@ namespace FeicuiCampus
             _effects = host.AddComponent<AudioSource>();
             _effects.playOnAwake = false;
             _effects.spatialBlend = 0;
-            var wind = Loop(host, Ambience(), .18f);
+            var wind = Loop(host, Ambience(), .105f); // synth bed, quieter under real ambience
             var music = Loop(host, Theme(), .24f);
+
+            // Optional CC0 ambience: real crowd chatter, leaves/wind and park birds as a 2D bed.
+            // Each is independent; a missing recording simply leaves the synth ambience intact.
+            RealLoop(host, CampusRealAudio.AmbCrowd, .085f, .96f);
+            RealLoop(host, CampusRealAudio.AmbWind, .12f, 1f);
+            RealLoop(host, CampusRealAudio.AmbPark, .055f, 1.03f);
             _motor = Loop(host, Synthesize("Electric shuttle · quiet motor", 1, (t, _) =>
                 (.65f * Mathf.Sin(Tau * 56 * t) + .25f * Mathf.Sin(Tau * 112 * t) + .10f * Mathf.Sin(Tau * 168 * t)) * .24f), 0);
             wind.priority = 135;
@@ -66,6 +73,21 @@ namespace FeicuiCampus
             a.volume = volume;
             a.Play();
             return a;
+        }
+
+        private static void RealLoop(GameObject parent, string key, float volume, float pitch)
+        {
+            AudioClip clip = CampusRealAudio.Get(key);
+            if (!clip) return;
+            var a = parent.AddComponent<AudioSource>();
+            a.playOnAwake = false;
+            a.spatialBlend = 0;
+            a.clip = clip;
+            a.loop = true;
+            a.volume = volume;
+            a.pitch = pitch;
+            a.priority = 140;
+            a.Play();
         }
 
         internal static AudioClip Synthesize(string name, float duration, Func<float, float, float> sample)

@@ -82,35 +82,58 @@ namespace FeicuiCampus.Combat
             source.Play();
         }
 
-        // Straight shell leaving a wing hardpoint: pressurised thump with a short crack and hiss.
+        // Real recording as the audible body, synth kept as a quiet low-frequency bed underneath.
+        // Both share the same position so they pan together; two voices are consumed per event.
+        private static void PlayLayered(AudioClip real, AudioClip synth, Vector3 position,
+            float realVolume, float synthVolume, float pitch, float minDistance, float maxDistance)
+        {
+            AudioClip body = real ? real : synth;
+            PlayAt(body, position, body == real ? realVolume : synthVolume * 2.2f, pitch, minDistance, maxDistance);
+            if (real && synth && synthVolume > 0f)
+                PlayAt(synth, position, synthVolume, pitch, minDistance, maxDistance);
+        }
+
+        // Straight shell leaving a wing hardpoint: real artillery recording over the synth thump.
         public static void PlayShellLaunch(Vector3 position)
         {
             if (!shellLaunchClip) shellLaunchClip = BuildShellLaunch();
-            PlayAt(shellLaunchClip, position, .86f, UnityEngine.Random.Range(.94f, 1.06f), 6f, 320f);
+            AudioClip real = CampusRealAudio.Get(CampusRealAudio.GunArtillery);
+            float pitch = UnityEngine.Random.Range(.94f, 1.06f);
+            PlayLayered(real, shellLaunchClip, position, .92f, .30f, pitch, 6f, 320f);
         }
 
         // Any round detonating anywhere: radius sets weight (shell 9 m, shoulder rocket 7.2 m).
+        // Two real takes alternate so repeated hits never sound like the same sample.
+        private static int explosionTake;
         public static void PlayExplosion(Vector3 position, float radius)
         {
             if (!explosionClip) explosionClip = BuildExplosion();
             float scale = Mathf.Clamp(radius / 9f, .55f, 2.4f);
             float pitch = Mathf.Clamp(1.12f - .12f * scale, .74f, 1.08f) * UnityEngine.Random.Range(.93f, 1.07f);
             float volume = Mathf.Clamp(.62f + .16f * scale, .62f, .98f);
-            PlayAt(explosionClip, position, volume, pitch, 10f, 140f + 110f * scale);
+            string key = (explosionTake++ & 1) == 0 ? CampusRealAudio.ExpCannon : CampusRealAudio.ExpLarge;
+            AudioClip real = CampusRealAudio.Get(key);
+            PlayLayered(real, explosionClip, position, volume, .28f, pitch, 10f, 140f + 110f * scale);
         }
 
-        // Belly release: latch clunk and a short venting hiss from under the fuselage.
+        // Belly release: real rocket-launch whoosh over the synth latch clunk.
         public static void PlayNukeDrop(Vector3 position)
         {
             if (!nukeDropClip) nukeDropClip = BuildNukeDrop();
-            PlayAt(nukeDropClip, position, .74f, UnityEngine.Random.Range(.96f, 1.04f), 5f, 300f);
+            AudioClip real = CampusRealAudio.Get(CampusRealAudio.GunRocket);
+            PlayLayered(real, nukeDropClip, position, .78f, .32f, UnityEngine.Random.Range(.96f, 1.04f), 5f, 300f);
         }
 
-        // Extra low pressure-front crack layered on the nuke rumble; heard campus-wide.
+        // Nuke pressure front: real astronomical blast + shockwave over the deep synth crack.
+        // Non-spatial bed so the whole campus hears it, matching the flash.
         public static void PlayNukeCrack(Vector3 position)
         {
             if (!nukeCrackClip) nukeCrackClip = BuildNukeCrack();
-            PlayAt(nukeCrackClip, position, 1f, UnityEngine.Random.Range(.97f, 1.03f), 40f, 6000f, .06f);
+            AudioClip nuke = CampusRealAudio.Get(CampusRealAudio.ExpNuke);
+            AudioClip shock = CampusRealAudio.Get(CampusRealAudio.ExpShockwave);
+            PlayAt(nuke ? nuke : nukeCrackClip, position, .82f, UnityEngine.Random.Range(.97f, 1.03f), 40f, 6000f, .06f);
+            if (shock) PlayAt(shock, position, .58f, 1f, 40f, 6000f, .06f);
+            if (nuke) PlayAt(nukeCrackClip, position, .32f, 1f, 40f, 6000f, .06f); // synth sub bed
         }
 
         // ------------------------------------------------------------------ shared clips
@@ -186,6 +209,15 @@ namespace FeicuiCampus.Combat
                 return velaRoadClip;
             }
         }
+
+        // ------------------------------------------------------------------ real CC0 layers
+        // These may all be null when the optional recording pack is absent.
+
+        public static AudioClip RealJetCockpit => CampusRealAudio.Get(CampusRealAudio.EngJetCockpit);
+        public static AudioClip RealJetCruise => CampusRealAudio.Get(CampusRealAudio.EngJetCruise);
+        public static AudioClip RealJetBurner => CampusRealAudio.Get(CampusRealAudio.EngJetBurner);
+        public static AudioClip RealV8Rev => CampusRealAudio.Get(CampusRealAudio.EngV8Rev);
+        public static AudioClip RealV8Idle => CampusRealAudio.Get(CampusRealAudio.EngV8Idle);
 
         // ------------------------------------------------------------------ synthesis core
 

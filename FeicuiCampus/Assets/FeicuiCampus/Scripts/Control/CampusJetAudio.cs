@@ -17,6 +17,7 @@ namespace FeicuiCampus
 
         private CampusFighterJet jet;
         private AudioSource turbine, roar, burner, wind, oneShot;
+        private AudioSource realCockpit, realCruise, realBurner; // optional CC0 field recordings
         private float power, burnerLevel, windLevel;
         private bool boosting;
 
@@ -27,6 +28,15 @@ namespace FeicuiCampus
             roar = MakeLoop("Exhaust roar", CampusCombatAudio.JetRoar, 7f, 240f, 30);
             burner = MakeLoop("Afterburner", CampusCombatAudio.JetBurner, 9f, 300f, 35);
             wind = MakeLoop("Slipstream", CampusCombatAudio.JetWind, 6f, 220f, 45);
+
+            // Real recordings layer on top of the synth bed. All are optional; a missing pack
+            // simply leaves these sources null and the original synthesised jet is unchanged.
+            AudioClip cockpit = CampusCombatAudio.RealJetCockpit;
+            AudioClip cruise = CampusCombatAudio.RealJetCruise;
+            AudioClip realBurnerClip = CampusCombatAudio.RealJetBurner;
+            if (cockpit) realCockpit = MakeLoop("Real cockpit loop", cockpit, 7f, 240f, 28);
+            if (cruise) realCruise = MakeLoop("Real turbofan loop", cruise, 7f, 240f, 29);
+            if (realBurnerClip) realBurner = MakeLoop("Real afterburner loop", realBurnerClip, 9f, 300f, 33);
 
             oneShot = gameObject.AddComponent<AudioSource>();
             oneShot.playOnAwake = false;
@@ -64,6 +74,9 @@ namespace FeicuiCampus
             Restart(roar);
             Restart(burner);
             Restart(wind);
+            Restart(realCockpit);
+            Restart(realCruise);
+            Restart(realBurner);
         }
 
         private static void Restart(AudioSource source)
@@ -100,14 +113,39 @@ namespace FeicuiCampus
 
             // Gate by power so the spool-down from a seated pilot reaches true silence.
             float audible = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(power * 8f));
+            bool hasCockpit = realCockpit;
+            bool hasCruise = realCruise;
+
+            // When a real recording is present it carries the body; the synthetic turbine/roar
+            // drop to a quiet sub-bed so the two do not phase-stack into a muddy roar.
+            float synthScale = (hasCockpit || hasCruise) ? .34f : 1f;
             turbine.pitch = .68f + .58f * power + .10f * burnerLevel;
-            turbine.volume = audible * (.06f + .38f * power);
+            turbine.volume = audible * (.06f + .38f * power) * synthScale;
             roar.pitch = .66f + .56f * power + .06f * burnerLevel;
-            roar.volume = audible * (.27f * power) + .12f * burnerLevel;
+            roar.volume = (audible * (.27f * power) + .12f * burnerLevel) * synthScale;
             burner.pitch = .92f + .28f * speed01;
-            burner.volume = .38f * burnerLevel;
+            burner.volume = (realBurner ? .12f : .38f) * burnerLevel;
             wind.pitch = .72f + .55f * speed01;
             wind.volume = .28f * windLevel * windLevel;
+
+            // Cockpit loop follows throttle/power with a mild pitch shift; the long turbofan
+            // loop fades in only once airborne so ground idle stays crisp.
+            if (realCockpit)
+            {
+                realCockpit.pitch = .82f + .34f * power;
+                realCockpit.volume = audible * (.10f + .46f * power);
+            }
+            if (realCruise)
+            {
+                float cruise = Mathf.SmoothStep(0f, 1f, power) * (grounded ? .22f : 1f);
+                realCruise.pitch = .86f + .24f * power + .05f * burnerLevel;
+                realCruise.volume = audible * .40f * cruise;
+            }
+            if (realBurner)
+            {
+                realBurner.pitch = .94f + .22f * speed01;
+                realBurner.volume = .52f * burnerLevel;
+            }
         }
     }
 }

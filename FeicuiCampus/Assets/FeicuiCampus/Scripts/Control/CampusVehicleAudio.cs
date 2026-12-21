@@ -14,6 +14,7 @@ namespace FeicuiCampus
 
         private CampusVehicle car;
         private AudioSource engine, road;
+        private AudioSource realRev, realIdle; // optional CC0 V8 recordings
         private int gear;
         private float rpm, load, roadSpeed;
 
@@ -27,6 +28,11 @@ namespace FeicuiCampus
             }
             engine = MakeLoop("Vela engine", CampusCombatAudio.VelaEngine, 4f, 110f, 35);
             road = MakeLoop("Vela road rush", CampusCombatAudio.VelaRoad, 4f, 80f, 60);
+
+            AudioClip revClip = CampusCombatAudio.RealV8Rev;
+            AudioClip idleClip = CampusCombatAudio.RealV8Idle;
+            if (revClip) realRev = MakeLoop("Real V8 rev", revClip, 4f, 110f, 34);
+            if (idleClip) realIdle = MakeLoop("Real V8 idle", idleClip, 4f, 110f, 34);
         }
 
         private AudioSource MakeLoop(string label, AudioClip clip, float minDistance, float maxDistance, int priority)
@@ -52,6 +58,8 @@ namespace FeicuiCampus
         {
             if (engine && engine.clip && !engine.isPlaying) engine.Play();
             if (road && road.clip && !road.isPlaying) road.Play();
+            if (realRev && !realRev.isPlaying) realRev.Play();
+            if (realIdle && !realIdle.isPlaying) realIdle.Play();
         }
 
         private void LateUpdate()
@@ -86,10 +94,25 @@ namespace FeicuiCampus
             roadSpeed = Mathf.MoveTowards(roadSpeed, driving ? speed01 : 0f, dt * 1.5f);
 
             float audible = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(rpm * 6f));
+            bool hasReal = realRev || realIdle;
+            float synthScale = hasReal ? .32f : 1f;
             engine.pitch = .62f + 1.28f * rpm + .06f * load;
-            engine.volume = audible * (.12f + .30f * rpm + .10f * load);
+            engine.volume = audible * (.12f + .30f * rpm + .10f * load) * synthScale;
             road.pitch = .78f + .42f * speed01;
             road.volume = .30f * roadSpeed * roadSpeed;
+
+            // Real V8: idle recording owns low revs, rev recording crossfades in as the
+            // pseudo-gearbox climbs. Pitch follows rpm so shifts audibly drop the note.
+            if (realIdle)
+            {
+                realIdle.pitch = .82f + .55f * rpm;
+                realIdle.volume = audible * .50f * (1f - Mathf.SmoothStep(.28f, .66f, rpm));
+            }
+            if (realRev)
+            {
+                realRev.pitch = .72f + .95f * rpm + .05f * load;
+                realRev.volume = audible * (.12f + .50f * Mathf.SmoothStep(.22f, .72f, rpm)) * (.7f + .3f * load);
+            }
         }
     }
 }

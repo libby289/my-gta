@@ -1,0 +1,286 @@
+Mono path[0] = 'C:/Users/34570/Desktop/我的项目/my-gta/Builds/FeicuiCampus/Windows/Feicui Campus_Data/Managed'
+Mono config path = 'C:/Users/34570/Desktop/我的项目/my-gta/Builds/FeicuiCampus/Windows/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Initialize engine version: 6000.6.11f1 (34837772f4f8)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=262144, entitiesPerBlock=1024, blocksPerSlotPage=0, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path C:/Users/34570/Desktop/我的项目/my-gta/Builds/FeicuiCampus/Windows/Feicui Campus_Data/UnitySubsystems
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: Intel(R) Iris(R) Xe Graphics (ID=0x46a6)
+    Vendor:   Intel
+    VRAM:     8054 MB
+    Driver:   31.0.101.4502
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.010 seconds
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+UnloadTime: 0.797300 ms
+CampusLittoral: placed surveyed Liren Lake beds with 15 runtime LOD groups.
+Feicui Campus ready 0.11.0 | buildings=48 | exteriorNPCs=26 | graphics=high
+Campus verification | aircraft=True | damage owners=447 | display=960x540
+Route camera 1920x1080 | automatic=False active=True renders=8
+Route spawn | frames=50 rendered=50 mean=50.59 p95=53.46 worst=55.35 ms at 1.01s late=50 speed=0.0 fp=False fly=False grounded=True
+Route run | frames=63 rendered=63 mean=47.77 p95=52.15 worst=54.21 ms at 0.05s late=63 speed=0.0 fp=False fly=False grounded=True
+Route distance=16.84
+Route science-facade | frames=39 rendered=39 mean=47.23 p95=50.08 worst=51.80 ms at 0.66s late=39 speed=0.0 fp=False fly=False grounded=True
+Route name-wall | frames=34 rendered=34 mean=47.86 p95=50.18 worst=53.22 ms at 1.48s late=34 speed=0.0 fp=False fly=False grounded=True
+Route drive | frames=80 rendered=80 mean=50.57 p95=53.47 worst=55.53 ms at 0.85s late=80 speed=53.9 fp=False fly=False grounded=True
+Route vela-audio playing=4/4 peak=0.39 speed=54 Vela V8 engine loop:0.13@1.45 Vela road and wind loop:0.02@0.89 eng_v8_rev:0.39@1.34 eng_v8_idle:0.24@1.15 
+Route driver-view | frames=37 rendered=37 mean=54.95 p95=59.60 worst=60.62 ms at 1.26s late=37 speed=84.6 fp=True fly=False grounded=True
+Route welcome grid bays=2 tiers=1 cells=2 cellMax=210
+Route fire-probe welcome-left at=(141.5, 4.7, 460.0) -> Building collision · left d=13.5 y=4.7 owner=welcome
+Route burst-welcome-left | frames=8 rendered=8 mean=47.20 p95=48.92 worst=61.72 ms at 0.25s late=8 speed=0.0 fp=False fly=False grounded=True
+Route fire-cells welcome-left 0/(210)x 210/(210) | 
+Route welcome-left | frames=19 rendered=19 mean=64.04 p95=70.57 worst=74.57 ms at 0.76s late=19 speed=0.0 fp=False fly=False grounded=True
+Route welcome-left leftDown=True rightUp=True health=210 standing=1/2 destroyed=False
+Route fire-probe welcome-right at=(141.5, 4.7, 474.0) -> Building collision · right d=13.5 y=4.7 owner=welcome
+Route burst-welcome-right | frames=7 rendered=7 mean=53.31 p95=54.87 worst=57.91 ms at 0.16s late=7 speed=0.0 fp=False fly=False grounded=True
+Route fire-cells welcome-right 0/(210)x 0/(210)x | 
+Route welcome-right | frames=20 rendered=20 mean=61.90 p95=65.36 worst=67.34 ms at 0.56s late=20 speed=0.0 fp=False fly=False grounded=True
+Route welcome-right destroyed=True health=0
+Route welcome reset restored=True standing=2/2 health=420
+Route teach-a grid bays=4 tiers=2 alongX=True cells=8 cellMax=212
+Route fire-probe teach-top-left at=(202.9, 13.2, -98.5) -> Building collision · right d=13.5 y=13.2 owner=teach-a
+Route burst-teach-top-left | frames=12 rendered=12 mean=33.92 p95=34.18 worst=51.57 ms at 0.41s late=2 speed=0.0 fp=False fly=False grounded=True
+Route fire-cells teach-top-left 212/(212) 212/(212) 212/(212) 212/(212) | 0/(212)x 212/(212) 212/(212) 212/(212) | 
+Route teach-top-left | frames=22 rendered=22 mean=55.01 p95=59.39 worst=60.91 ms at 1.21s late=22 speed=0.0 fp=False fly=False grounded=True
+Route teach-top-left topOnly=True othersFull=True baseIntact=True standing=7/8 destroyed=False
+Route fire-probe teach-base-right at=(233.7, 4.4, -98.5) -> Building collision · left d=13.5 y=4.4 owner=teach-a
+Route burst-teach-base-right | frames=9 rendered=9 mean=43.05 p95=45.27 worst=45.67 ms at 0.18s late=9 speed=0.0 fp=False fly=False grounded=True
+Route fire-cells teach-base-right 212/(212) 212/(212) 0/(212)x 212/(212) | 0/(212)x 212/(212) 0/(212)x 212/(212) | 
+Route teach-base-right | frames=19 rendered=19 mean=64.97 p95=70.55 worst=71.13 ms at 1.10s late=19 speed=0.0 fp=False fly=False grounded=True
+Route teach-base-right bay=2 rightGone=True untouchedBay=1 middleStanding=True standing=5/8 destroyed=False
+Route fire-probe teach-base-left at=(202.9, 4.4, -98.5) -> Cell collider d=13.5 y=4.4 owner=teach-a
+Route burst-teach-base-left | frames=9 rendered=9 mean=41.51 p95=42.89 worst=44.26 ms at 0.29s late=9 speed=0.0 fp=False fly=False grounded=True
+Route fire-cells teach-base-left 0/(212)x 212/(212) 0/(212)x 212/(212) | 0/(212)x 212/(212) 0/(212)x 212/(212) | 
+Route teach-base-left | frames=21 rendered=21 mean=58.96 p95=66.74 worst=69.61 ms at 1.04s late=21 speed=0.0 fp=False fly=False grounded=True
+Route teach-base-left leftGone=True untouchedBay=1:2/2 standing=4/8 destroyed=False
+Route teach reset allBack=True standing=8/8 health=1699
+Route gate-lodge | frames=45 rendered=45 mean=33.94 p95=42.48 worst=45.15 ms at 0.42s late=17 speed=0.0 fp=False fly=False grounded=True
+Route north-gate lodgeE destroyed=True lodgeW=False nameWall=False health E/W/wall=0/280/280
+Route north-gate reset lodgeE=280 lodgeW=280 wall=280
+Route taxi | frames=25 rendered=25 mean=40.66 p95=50.68 worst=53.38 ms at 0.25s late=25 speed=38.0 fp=False fly=True grounded=True
+Route taxi-turn | frames=17 rendered=17 mean=36.76 p95=41.74 worst=48.52 ms at 0.27s late=16 speed=63.4 fp=False fly=True grounded=True
+Route taxi grounded=True speed=38.0 turned=33.7
+Route lift | frames=105 rendered=105 mean=28.74 p95=35.01 worst=41.28 ms at 2.34s late=10 speed=299.2 fp=False fly=True grounded=False
+Route boost | frames=72 rendered=72 mean=16.72 p95=18.49 worst=21.88 ms at 0.66s late=0 speed=549.8 fp=False fly=True grounded=False
+Route jet-audio playing=7/8 peak=0.53 boost=True Jet turbine loop:0.14@1.32 Jet exhaust roar:0.13@1.24 Jet afterburner loop:0.12@1.10 Jet slipstream loop:0.12@1.07 eng_jet_cockpit:0.53@1.14 eng_jet_cruise:0.39@1.13 eng_jet_burner:0.52@1.08 
+Route bank-turn | frames=61 rendered=61 mean=16.67 p95=17.50 worst=18.48 ms at 0.39s late=0 speed=662.0 fp=False fly=True grounded=False
+Route level | frames=60 rendered=60 mean=16.69 p95=17.55 worst=18.67 ms at 0.97s late=0 speed=666.0 fp=False fly=True grounded=False
+Route airbrake | frames=49 rendered=49 mean=16.63 p95=17.35 worst=17.59 ms at 0.40s late=0 speed=507.6 fp=False fly=True grounded=False
+Route dive | frames=49 rendered=49 mean=16.66 p95=17.74 worst=19.07 ms at 0.70s late=0 speed=594.0 fp=False fly=True grounded=False
+Route air grounded=False turn=30.2 bank=-29.8 level=-0.2 brake=666->508 dive=True pitchY=-0.34
+Route cockpit | frames=90 rendered=90 mean=16.68 p95=17.81 worst=29.14 ms at 0.03s late=0 speed=846.0 fp=True fly=True grounded=False
+Route flight=True boost=True retracted=True released=True
+Route hover-pad | frames=19 rendered=19 mean=16.67 p95=17.46 worst=17.74 ms at 0.17s late=0 speed=846.0 fp=True fly=True grounded=False
+Route hover-stop | frames=270 rendered=270 mean=16.67 p95=17.59 worst=19.46 ms at 3.49s late=0 speed=0.0 fp=True fly=True grounded=False
+Route hover-hold | frames=48 rendered=48 mean=16.68 p95=17.91 worst=19.03 ms at 0.62s late=0 speed=0.0 fp=True fly=True grounded=False
+Route hover speedAfterBrake=0.0 now=0.0 grounded=False flying=True alt=213
+Route shell-audio playing=2 launchClip=True
+Route aim-shell dotWanted=1.0000 dotFwd=1.00 aimDist=1502 dir=(0.09, 0.00, 1.00)
+Route ammo afterQ=Nuke name=核弹 cd=4
+Nuclear blast at (84.54, 0.75, 682.00): 447 structures demolished, 4626 plants felled, 26 civilians down
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Particle Velocity curves must all be in the same mode
+Route nuke-blast | frames=151 rendered=151 mean=16.61 p95=18.51 worst=21.98 ms at 0.98s late=0 speed=0.0 fp=True fly=True grounded=False
+Route nuke active=0->1 fall=7.0s nuked=True library=True science=True teach=True
+Route nuke reset restored=True
+Route complete | passed=True
+Particle Velocity curves must all be in the same mode
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+CodeReloadManager destroyed

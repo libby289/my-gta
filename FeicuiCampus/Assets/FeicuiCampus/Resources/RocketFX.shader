@@ -3,6 +3,7 @@ Shader "FeicuiCampus/RocketFX"
     Properties
     {
         [NoScaleOffset] _Turbulence ("Billow height and gradient", 2D) = "gray" {}
+        [NoScaleOffset] _SmokeAtlas ("Smoke sprite mask (alpha)", 2D) = "white" {}
     }
     SubShader
     {
@@ -26,6 +27,8 @@ Shader "FeicuiCampus/RocketFX"
 
             TEXTURE2D(_Turbulence);
             SAMPLER(sampler_Turbulence);
+            TEXTURE2D(_SmokeAtlas);
+            SAMPLER(sampler_SmokeAtlas);
 
             struct Attributes
             {
@@ -42,6 +45,7 @@ Shader "FeicuiCampus/RocketFX"
                 half4 tint : TEXCOORD1;
                 float4 flow : TEXCOORD2; // moving field coordinates, view depth, fog
                 half3 key : TEXCOORD3;
+                float2 sprite : TEXCOORD4; // rotated sprite corner uv for the smoke mask
             };
 
             Varyings Vert(Attributes v)
@@ -56,13 +60,16 @@ Shader "FeicuiCampus/RocketFX"
                     o.tint.rgb = SRGBToLinear(o.tint.rgb);
                 #endif
                 o.flow.xy = v.uv.xy;
+                o.sprite = 0.5;
                 if (shape < 2.5) // smoke, fire, glare
                 {
                     view.xy += v.uv.xy * v.data.w;
                     float seed = v.data.x;
                     float s, c;
                     sincos(seed * 6.283185 + v.uv.w * (frac(seed * 5.33) - 0.5) * 2.2, s, c);
-                    o.flow.xy = mul(float2x2(c, -s, s, c), v.uv.xy) * 0.36 + seed * float2(3.7, 1.3);
+                    float2 rotated = mul(float2x2(c, -s, s, c), v.uv.xy);
+                    o.flow.xy = rotated * 0.36 + seed * float2(3.7, 1.3);
+                    o.sprite = rotated * 0.5 + 0.5;
                 }
                 else if (shape > 3.5) // sparks, jet and wake. Ring corners are already in the hit plane.
                 {
@@ -102,6 +109,10 @@ Shader "FeicuiCampus/RocketFX"
                 half height = 1.0h - rr + noise * 1.48h;
                 half density = smoothstep(0.04h, 0.94h, height) * (1.0h - smoothstep(0.58h, 1.0h, rr));
                 half alpha = density * i.tint.a * ContactFade(i, 3.6h);
+                // Blend in the sprite silhouette so puffs get a photographic cloud edge instead
+                // of relying on the procedural field alone. White default = no change.
+                half mask = SAMPLE_TEXTURE2D(_SmokeAtlas, sampler_SmokeAtlas, i.sprite).a;
+                alpha *= lerp(1.0h, smoothstep(0.03h, 0.62h, mask), 0.62h);
                 if (i.uv.z < 0.5) // ash and lifted dust, gently lit from the scene sun
                 {
                     half2 slope = field.gb + 0.45h * eddy.bg - 0.725h;

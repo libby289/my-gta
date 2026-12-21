@@ -270,6 +270,7 @@ namespace FeicuiCampus.Combat
             // Explosion audio is tied to the detonation itself, so a shell that lands on ground,
             // water or any collider is just as loud as one that hits a destructible building.
             CampusCombatAudio.PlayExplosion(point, settings.ExplosionRadius);
+            CampusCameraShake.ShakeAt(point, .55f, 34f, .7f);
             // Scorch mark and bouncing spall wherever a shell lands above water level.
             if (point.y > CampusLayout.WaterHeight + .12f)
                 CampusDestructionVfx.CreateSurfaceDamage(point, normal, Mathf.Clamp(settings.ExplosionRadius * .42f, 1.5f, 4.2f), 22f);

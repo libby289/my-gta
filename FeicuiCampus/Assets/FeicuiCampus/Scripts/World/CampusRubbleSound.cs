@@ -1,9 +1,17 @@
 using UnityEngine;
+using FeicuiCampus.Combat;
 
 /// <summary>Original mono foley. Build each waveform once per effects root, not on every hit.</summary>
 internal static class CampusRubbleSound
 {
     private const int Rate = 22050;
+
+    // Optional CC0 recordings: falling rubble for short hits, building collapse for long
+    // cascades. Null when the recording pack is absent, letting the synth take over.
+    internal static AudioClip RealClip(bool collapse)
+    {
+        return CampusRealAudio.Get(collapse ? CampusRealAudio.DebsCollapse : CampusRealAudio.DebsDebris);
+    }
 
     internal static AudioClip Synthesize(bool collapse)
     {

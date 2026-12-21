@@ -35,6 +35,39 @@ fireball.png     <- fire_01.png
 scorch.png       <- scorch_03.png
 The pack's black backgrounds were converted to alpha from luminance with ffmpeg; no other edits.
 
+Field recordings / sound effects (added 2026-12-21, Resources/Audio/Real/*.wav)
+
+Source: Freesound, https://freesound.org/
+License: Creative Commons CC0 1.0 Universal (public domain dedication).
+All 17 files were downloaded while logged in, filtered to CC0, then transcoded with ffmpeg
+to 48 kHz / 16-bit mono WAV and peak-normalised to -18 LUFS. Names below are the source IDs and
+authors on Freesound; the local Resources/Audio/Real names are listed after the arrow.
+
+Combat / explosions
+  621003  Cannon explosion sound 4  - SamsterBirdies  https://freesound.org/people/SamsterBirdies/sounds/621003/  -> exp_cannon.wav
+  482993  large explosion 1          - V-ktor          https://freesound.org/people/V-ktor/sounds/482993/          -> exp_large.wav
+  760509  Astronomical Explosion     - SamsterBirdies  https://freesound.org/people/SamsterBirdies/sounds/760509/  -> exp_nuke.wav
+  366091  Huge Explosion Part 1 - Shockwave - bevibeldesign https://freesound.org/people/bevibeldesign/sounds/366091/ -> exp_shockwave.wav
+  441373  Heavy Artillery Shot       - LilMati         https://freesound.org/people/LilMati/sounds/441373/         -> gun_artillery.wav
+  521377  Rocket Launch              - Jarusca         https://freesound.org/people/Jarusca/sounds/521377/         -> gun_rocket.wav
+Destruction / debris
+  712918  building collapse / demolition - greyfeather https://freesound.org/people/greyfeather/sounds/712918/      -> debs_collapse.wav
+  703247  Big falling debris (crash) - xkeril          https://freesound.org/people/xkeril/sounds/703247/          -> debs_debris.wav
+  861043  Hard Glass Break 2         - ElevatorFan2020 https://freesound.org/people/ElevatorFan2020/sounds/861043/ -> debs_glass.wav
+Vehicle engines
+  883850  Fighter Cockpit Flight Loop - Qvantor        https://freesound.org/people/Qvantor/sounds/883850/         -> eng_jet_cockpit.wav
+  437888  G08-25_4-E Jet Constant Noise - craigsmith   https://freesound.org/people/craigsmith/sounds/437888/      -> eng_jet_cruise.wav
+  146770  Rocket Boost Engine Loop   - qubodup         https://freesound.org/people/qubodup/sounds/146770/         -> eng_jet_burner.wav
+  651534  v8 engine rev              - overmedium      https://freesound.org/people/overmedium/sounds/651534/      -> eng_v8_rev.wav
+  437997  G13-15-V8 Engine Idle Out  - craigsmith      https://freesound.org/people/craigsmith/sounds/437997/      -> eng_v8_idle.wav
+Campus ambience
+  366097  outdoor ambience           - simone_ds       https://freesound.org/people/simone_ds/sounds/366097/       -> amb_crowd.wav
+  348861  Moscow, Tsaritsyno Park ambience (OMNI mics) - gladkiy https://freesound.org/people/gladkiy/sounds/348861/ -> amb_park.wav (30 s excerpt from 00:48)
+  546759  Ambiance Wind Trees Leaves Moderate Loop - Nox_Sound https://freesound.org/people/Nox_Sound/sounds/546759/ -> amb_wind.wav
+
+The recordings are an optional audio layer over the game's original synthesis; CampusRealAudio
+loads them from Resources at runtime and every caller falls back to synthesis if a file is absent.
+
 Site references
 
 Ground plan: Hefei University of Technology, Feicui Lake Campus plan, https://www.hfut.edu.cn/xydt.htm

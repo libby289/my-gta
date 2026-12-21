@@ -31,6 +31,7 @@ namespace FeicuiCampus.Combat
         private static readonly ushort[] Indices = QuadIndices();
         private static Material material;
         private static Texture2D turbulence;
+        private static Texture2D smokeAtlas;
         private static int owners;
 
         private readonly Vertex[] vertices = new Vertex[Capacity * 4];
@@ -53,8 +54,11 @@ namespace FeicuiCampus.Combat
                     return;
                 }
                 turbulence = MakeTurbulence();
+                // Kenney smoke sprite (white RGB + luminance alpha) softens every smoke/fire puff.
+                smokeAtlas = Resources.Load<Texture2D>("Vfx/smoke_puff");
                 material = new Material(shader) { name = "Rocket · thermal plume", hideFlags = HideFlags.DontSave };
                 material.SetTexture("_Turbulence", turbulence);
+                if (smokeAtlas) material.SetTexture("_SmokeAtlas", smokeAtlas);
             }
             if (!material) return;
 
@@ -83,6 +87,7 @@ namespace FeicuiCampus.Combat
             if (turbulence) Object.Destroy(turbulence);
             material = null;
             turbulence = null;
+            smokeAtlas = null; // Resources asset: never destroyed, only released
         }
 
         // The host is an unparented translation only. All callers supply world positions.

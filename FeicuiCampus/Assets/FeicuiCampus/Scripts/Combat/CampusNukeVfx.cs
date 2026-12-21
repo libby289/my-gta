@@ -32,14 +32,6 @@ namespace FeicuiCampus.Combat
         private bool playing;
         private bool cleaned;
 
-        // Camera shake: only ever adds a delta on top of what the frame already produced, and
-        // remembers exactly what it left behind so it can undo it without drifting the camera.
-        private Camera shakeCamera;
-        private Vector3 appliedPosition;
-        private Quaternion appliedRotation = Quaternion.identity;
-        private Vector3 leftPosition;
-        private Quaternion leftRotation = Quaternion.identity;
-
         public bool IsPlaying => playing;
         public Vector3 Origin => origin;
         public float Elapsed => Mathf.Max(0f, Time.time - startedAt);
@@ -68,6 +60,9 @@ namespace FeicuiCampus.Combat
             BuildLight(point);
             PlayRumble();
             CampusCombatAudio.PlayNukeCrack(point);
+            // One shared camera shake owner for every explosion in the game; the nuke's is the
+            // longest and strongest, attenuated over the whole campus.
+            CampusCameraShake.ShakeAt(point, 1f, 700f, 3f);
             Draw(0f);
         }
 
@@ -226,7 +221,6 @@ namespace FeicuiCampus.Combat
             if (dt <= 0f) return;
             float t = Time.time - startedAt;
             Draw(t);
-            UpdateShake(t);
             if (t >= Duration) Finish();
         }
 
@@ -275,6 +269,39 @@ namespace FeicuiCampus.Combat
                 float radius = (10f + 250f * Expand(q)) * 1.12f;
                 batch.Ring(ground + up * .4f, Vector3.right, Vector3.forward, radius, q,
                     Opacity(new Color(1f, .72f, .46f), .55f * Mathf.Pow(1f - q, 1.6f)));
+            }
+            // Mach-stem ring: a tighter bright front trailing just behind the main shock.
+            if (t > .12f && t < 1.45f)
+            {
+                float q = (t - .12f) / 1.33f;
+                float radius = (11f + 138f * Expand(q)) * 1.12f;
+                batch.Ring(ground + up * .47f, Vector3.right, Vector3.forward, radius, q,
+                    Opacity(new Color(1f, .78f, .52f), .55f * Mathf.Pow(1f - q, 1.8f)));
+            }
+            // Wilson condensation ring: a pale horizontal ring climbing the stem as the plume rises.
+            if (t > .55f && t < 3.2f)
+            {
+                float q = (t - .55f) / 2.65f;
+                float radius = 10f + 46f * Expand(q);
+                batch.Ring(ground + up * (18f + 62f * Expand(q)), Vector3.right, Vector3.forward, radius, q,
+                    Opacity(new Color(.92f, .86f, .80f), .34f * Mathf.Sin(Mathf.Clamp01(q) * Mathf.PI)));
+            }
+
+            // Base surge: fast low dust racing out just outside the fireball in the first seconds.
+            const int surge = 14;
+            for (int i = 0; i < surge; i++)
+            {
+                float age = t - i * .03f;
+                if (age < 0f || age >= 1.9f) continue;
+                float a = age / 1.9f;
+                float h = Rand(i, 41);
+                float angle = (i + Rand(i, 42) * .7f) * (Mathf.PI * 2f / surge);
+                Vector3 dir = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                float reach = 8f + (52f + 30f * h) * Expand(a);
+                Vector3 p = ground + dir * reach + up * (1.5f + 5f * a + 2f * h);
+                float puff = 5f + 13f * Expand(a);
+                Color tint = Color.Lerp(new Color(.66f, .56f, .46f), new Color(.45f, .39f, .34f), h);
+                batch.Puff(Shape.Smoke, p, puff, a, Rand(i, 43), Opacity(tint, .55f * Fade(a) * Mathf.Clamp01(age * 7f)));
             }
 
             // 2. Ground dust ring: low puffs sprinting outward and lifting.
@@ -417,72 +444,6 @@ namespace FeicuiCampus.Combat
             GUI.color = prior;
         }
 
-        // ---------------------------------------------------------------- camera shake
-
-        private static float ShakeEnvelope(float t)
-        {
-            if (t <= 0f || t >= 3f) return 0f;
-            float attack = Mathf.Clamp01(t / .09f);
-            float decay = Mathf.Exp(-Mathf.Max(0f, t - .09f) / .5f);
-            return attack * decay * Mathf.Clamp01(1f - (t - 2.4f) / .6f);
-        }
-
-        private void UpdateShake(float t)
-        {
-            Camera view = shakeCamera ? shakeCamera : Camera.main;
-            if (view != shakeCamera)
-            {
-                UndoShake();
-                shakeCamera = view;
-            }
-            float amp = ShakeEnvelope(t);
-            if (view && amp > .0005f)
-                amp *= Mathf.Clamp01(1.25f - Vector3.Distance(view.transform.position, origin) / 700f);
-            Vector3 offset = Vector3.zero;
-            Quaternion twist = Quaternion.identity;
-            if (view && amp > .0005f)
-            {
-                float now = Time.time;
-                float s1 = Mathf.Sin(now * 71.3f) + .6f * Mathf.Sin(now * 113.7f + 1.3f);
-                float s2 = Mathf.Sin(now * 83.1f + 2.1f) + .6f * Mathf.Sin(now * 127.9f + .4f);
-                float s3 = Mathf.Sin(now * 67.7f + 4.2f);
-                float r1 = Mathf.Sin(now * 59.3f + .7f) + .5f * Mathf.Sin(now * 97.1f);
-                float r2 = Mathf.Sin(now * 53.9f + 2.9f) + .5f * Mathf.Sin(now * 89.3f + 1.1f);
-                offset = view.transform.rotation * new Vector3(s1 * .3f * amp, s2 * .36f * amp, s3 * .12f * amp);
-                twist = Quaternion.Euler(r1 * 1.5f * amp, r2 * 1.7f * amp, s3 * 1.1f * amp);
-            }
-            if (!shakeCamera) return;
-            Transform cam = shakeCamera.transform;
-            UndoShake(); // removes last frame's delta only if the camera still carries it
-            if (offset != Vector3.zero)
-            {
-                cam.position += offset;
-                cam.rotation *= twist;
-            }
-            appliedPosition = offset;
-            appliedRotation = twist;
-            leftPosition = cam.position;
-            leftRotation = cam.rotation;
-        }
-
-        private void UndoShake()
-        {
-            if (!shakeCamera) return;
-            Transform cam = shakeCamera.transform;
-            bool stillApplied = appliedPosition != Vector3.zero &&
-                (cam.position - leftPosition).sqrMagnitude < .000001f &&
-                Quaternion.Angle(cam.rotation, leftRotation) < .001f;
-            if (stillApplied)
-            {
-                cam.position -= appliedPosition;
-                cam.rotation *= Quaternion.Inverse(appliedRotation);
-            }
-            appliedPosition = Vector3.zero;
-            appliedRotation = Quaternion.identity;
-            leftPosition = cam.position;
-            leftRotation = cam.rotation;
-        }
-
         // ---------------------------------------------------------------- cleanup
 
         private void Finish()
@@ -497,8 +458,6 @@ namespace FeicuiCampus.Combat
         {
             if (cleaned) return;
             cleaned = true;
-            UndoShake();
-            shakeCamera = null;
             if (flashLight) flashLight.enabled = false;
             if (batch != null)
             {
