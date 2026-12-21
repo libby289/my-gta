@@ -1,6 +1,8 @@
 Shader "FeicuiCampus/Living surfaces"
 {
-    // Two authored atlases: double-sided cutout vegetation and the opaque skinned frog.
+    // Shared authored surface for two deliberately separate looks:
+    // - alpha-clipped vegetation keeps its canopy/back-light treatment;
+    // - opaque skinned characters use restrained PBR, neutral bounce and a small corneal glint.
     // Reuse Lit's input layout, depth, normals, shadows and skinned motion vectors.
     Properties
     {
@@ -39,6 +41,7 @@ Shader "FeicuiCampus/Living surfaces"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_fragment _ _LIGHT_COOKIES
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
             #pragma multi_compile_instancing
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
@@ -51,6 +54,9 @@ Shader "FeicuiCampus/Living surfaces"
                 InitializeStandardLitSurfaceData(input.uv, surface);
                 InputData data;
                 InitializeInputData(input, surface.normalTS, data);
+#ifdef LOD_FADE_CROSSFADE
+                LODFadeCrossFade(input.positionCS);
+#endif
                 Light sun = GetMainLight(data.shadowCoord);
                 half3 V = data.viewDirectionWS;
                 half3 L = sun.direction;
@@ -75,20 +81,31 @@ Shader "FeicuiCampus/Living surfaces"
                     data.bakedGI += leaf * (data.bakedGI * .19h + irradiance * half3(1.00, .84, .39)
                         * (.094h + .42h * intoSun * intoSun) * back);
                 #else
-                    // Smoothness from the rig's mask distinguishes the wet eyes from the matte body.
-                    half eye = smoothstep(.47h, .74h, surface.smoothness);
+                    // The mask's smoothness remains the authored eye cue, but the body is no longer
+                    // treated as a metallic, globally glowing surface.  This keeps the frog's yellow
+                    // graphic identity while letting campus light, probes and shadows do the work.
+                    half eye = smoothstep(.50h, .78h, surface.smoothness);
+                    half body = 1.0h - eye;
+                    surface.metallic = lerp(0.0h, .055h, eye);
+                    surface.smoothness = lerp(.38h, .78h, eye);
+
                     half rim = 1.0h - saturate(dot(N, V));
-                    half wrap = saturate(1.0h - abs(dot(N, L)));
-                    half3 bounce = data.bakedGI * half3(.32, .27, .22);
-                    data.bakedGI += (1.0h - eye) * (bounce + irradiance * half3(1.0, .57, .24)
-                        * (.075h * wrap + .36h * rim * rim * intoSun));
+                    half wrap = saturate(.52h - .48h * dot(N, L));
+                    half3 neutralBounce = data.bakedGI * half3(.48h, .50h, .54h);
+                    half3 keyBounce = irradiance * half3(1.00h, .91h, .82h);
+                    // Only a restrained skin-wrap lift remains. It is neutral enough for shade and
+                    // cool skylight, and small enough that it cannot read as an emissive outline.
+                    data.bakedGI += body * (neutralBounce * (.035h + .045h * rim * rim)
+                        + keyBounce * (.018h * wrap + .055h * rim * rim * intoSun));
+
                     half3 R = reflect(-V, N);
                     half sky = saturate(R.y);
-                    surface.emission = data.bakedGI * (.18h + .58h * sky) * rim * rim * rim;
-                    // Corneal highlights follow the reflected sky instead of being painted into UVs.
-                    half3 high = normalize(V + half3(-.54, .86, .24));
-                    half glint = pow(saturate(dot(R, high)), 138.0h);
-                    surface.emission += eye * (data.bakedGI * sky * .25h + (data.bakedGI + .08h) * (4.6h * glint));
+                    surface.emission = 0;
+                    // Keep the eye read as a physical corneal glint rather than a painted white spot.
+                    half3 high = normalize(V + half3(-.54h, .86h, .24h));
+                    half glint = pow(saturate(dot(R, high)), 156.0h);
+                    surface.emission += eye * (data.bakedGI * sky * .035h
+                        + (data.bakedGI + .02h) * (.72h * glint));
                 #endif
                 half3 rgb = UniversalFragmentPBR(data, surface).rgb;
                 return half4(MixFog(rgb, data.fogCoord), 1);

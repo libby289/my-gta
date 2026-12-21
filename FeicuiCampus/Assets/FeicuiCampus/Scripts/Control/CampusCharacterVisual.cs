@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace FeicuiCampus
 {
@@ -69,21 +70,45 @@ namespace FeicuiCampus
             {
                 renderer.sharedMaterial = surface;
                 renderer.SetPropertyBlock(colors);
+                renderer.shadowCastingMode = ShadowCastingMode.On;
+                renderer.receiveShadows = true;
+                renderer.lightProbeUsage = LightProbeUsage.BlendProbes;
+                renderer.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
+                renderer.allowOcclusionWhenDynamic = true;
+                if (renderer is SkinnedMeshRenderer skinned)
+                {
+                    skinned.updateWhenOffscreen = false;
+                    skinned.skinnedMotionVectors = true;
+                }
+
                 bool isBag = renderer.name.StartsWith("FC_Bag", System.StringComparison.Ordinal);
                 renderer.enabled = showBag || !isBag;
                 if (!renderer.enabled) continue;
 
-                // Imported clips are deliberately absent. Give the manual jumps, strokes and
-                // seated poses one conservative sphere around the imported skin origin.
-                renderer.localBounds = new Bounds(renderer.localBounds.center, Vector3.one * 2.5f);
+                // Imported clips are deliberately absent. Keep a conservative animated bound so
+                // manual jumps, strokes and seated poses never pop out of the camera or shadow map.
+                var bounds = renderer.localBounds;
+                bounds.Expand(new Vector3(.12f, .18f, .12f));
+                renderer.localBounds = new Bounds(bounds.center,
+                    Vector3.Max(bounds.size, Vector3.one * 2.5f));
                 var list = renderer.name.EndsWith("_LOD1", System.StringComparison.Ordinal) ? far : near;
                 list.Add(renderer);
             }
 
             var lod = instance.AddComponent<LODGroup>();
-            lod.SetLODs(new[] { new LOD(.19f, near.ToArray()), new LOD(.008f, far.ToArray()) });
+            var levels = new[]
+            {
+                new LOD(.19f, near.ToArray()) { fadeTransitionWidth = .075f },
+                new LOD(.008f, far.ToArray()) { fadeTransitionWidth = .12f }
+            };
+            lod.fadeMode = LODFadeMode.CrossFade;
+            lod.animateCrossFading = true;
+            lod.SetLODs(levels);
+            lod.RecalculateBounds();
             lod.localReferencePoint = Vector3.up * .89f;
-            lod.size = 1.8f;
+            // Keep the authored character scale while giving the cross-fade enough room to avoid
+            // a visible switch at the edge of the camera's culling volume.
+            lod.size = Mathf.Max(lod.size, 1.8f);
             return true;
         }
     }
