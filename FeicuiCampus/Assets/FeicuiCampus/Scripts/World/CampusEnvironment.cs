@@ -447,12 +447,22 @@ namespace FeicuiCampus
                 for (int j = 0; j < 39; ++j)
                 {
                     Vector3 p = new Vector3(minX + Next(random, width), 0, minZ + Next(random, depth));
-                    if (Plantable(p, 3.2f)) Tree(landscaping, b, m, random, p, 6.2f + Next(random, 5.2f));
+                    if (!Plantable(p, 3.2f)) continue;
+                    float height = 6.2f + Next(random, 5.2f);
+                    Tree(landscaping, b, m, random, p, height);
+                    // A sparse, shallow contact layer breaks the clean procedural ground plane
+                    // without adding colliders or extra foliage instances.
+                    if ((j + ix * 3 + iz * 5) % 4 == 0)
+                        GroundContact(b, m, p, Mathf.Clamp(height * .12f, .65f, 1.25f), true);
                 }
                 for (int j = 0; j < 42; ++j)
                 {
                     Vector3 p = new Vector3(minX + Next(random, width), 0, minZ + Next(random, depth));
-                    if (Plantable(p, 1.1f)) Plant(landscaping, b, m, random, p, j % 3 == 0);
+                    if (!Plantable(p, 1.1f)) continue;
+                    bool flowers = j % 3 == 0;
+                    Plant(landscaping, b, m, random, p, flowers);
+                    if ((j + ix * 5 + iz * 7) % 5 == 0)
+                        GroundContact(b, m, p, flowers ? .54f : .46f, flowers);
                 }
                 b.Flush("Planting sector " + (iz * tiles + ix + 1));
             }
@@ -508,6 +518,7 @@ namespace FeicuiCampus
                 Vector3 p = CampusSitePlan.World(Vector2.Lerp(center, ring[i], .62f));
                 p.y = CampusLayout.GroundHeight(p);
                 Willow(landscaping, lakeshore, m, random, p, 4.6f + Next(random, 2.5f));
+                if (((i / 7) & 1) == 0) GroundContact(lakeshore, m, p, .82f, true);
             }
             float last = float.NegativeInfinity;
             float travel = 0;
@@ -520,6 +531,7 @@ namespace FeicuiCampus
                     || CampusLayout.InBuildingPlot(p, 3.2f) || CampusSitePlan.OnRoute(p, .9f, false)
                     || Vector3.Distance(p, CampusLayout.PavilionView) < 9.4f) continue;
                 Willow(landscaping, lakeshore, m, random, p, 7.3f + Next(random, 3.1f));
+                if ((i & 1) == 0) GroundContact(lakeshore, m, p, .94f, true);
                 last = travel;
             }
             lakeshore.Flush("Willow banks and the lake island");
@@ -562,18 +574,22 @@ namespace FeicuiCampus
                     if (!Plantable(position, 2.4f) || occupied.Exists(previous => (previous - point).sqrMagnitude < 16.0f)) continue;
                     float height = 6.25f + Next(random, 5.0f);
                     occupied.Add(point);
-                    if (CampusRebuiltNature.TryAdd(parent, CampusRebuiltNature.Kind.Broadleaf, position, height)) continue;
-                    batch.Rod(m.Trunk, position, position + Vector3.up * height * .86f, .18f, .045f, 7);
-                    batch.Ball(m.LeafDark, position + Vector3.up * (height * .68f), new Vector3(height * .29f, height * .27f, height * .25f), 0, 12, 8);
-                    for (int branch = 0; branch < 5; ++branch)
+                    bool rebuilt = CampusRebuiltNature.TryAdd(parent, CampusRebuiltNature.Kind.Broadleaf, position, height);
+                    if (!rebuilt)
                     {
-                        float azimuth = branch * Mathf.PI * .4f + angle;
-                        Vector3 side = new Vector3(Mathf.Cos(azimuth), 0, Mathf.Sin(azimuth)) * (height * (.12f + Next(random, .10f)));
-                        float regrowth = height * (.69f + Next(random, .26f));
-                        float spread = height * (.15f + Next(random, .085f));
-                        batch.Ball(branch % 3 == 0 ? m.LeafLight : m.Leaf, position + Vector3.up * regrowth + side,
-                            new Vector3(spread * 1.17f, spread * .92f, spread), azimuth * Mathf.Rad2Deg, 9, 6);
+                        batch.Rod(m.Trunk, position, position + Vector3.up * height * .86f, .18f, .045f, 7);
+                        batch.Ball(m.LeafDark, position + Vector3.up * (height * .68f), new Vector3(height * .29f, height * .27f, height * .25f), 0, 12, 8);
+                        for (int branch = 0; branch < 5; ++branch)
+                        {
+                            float azimuth = branch * Mathf.PI * .4f + angle;
+                            Vector3 side = new Vector3(Mathf.Cos(azimuth), 0, Mathf.Sin(azimuth)) * (height * (.12f + Next(random, .10f)));
+                            float regrowth = height * (.69f + Next(random, .26f));
+                            float spread = height * (.15f + Next(random, .085f));
+                            batch.Ball(branch % 3 == 0 ? m.LeafLight : m.Leaf, position + Vector3.up * regrowth + side,
+                                new Vector3(spread * 1.17f, spread * .92f, spread), azimuth * Mathf.Rad2Deg, 9, 6);
+                        }
                     }
+                    if ((pick & 3) == 0) GroundContact(batch, m, position, .88f, true);
                 }
                 batch.Flush("Mixed campus grove");
             }
@@ -621,6 +637,36 @@ namespace FeicuiCampus
         }
 
         private static float Next(System.Random random, float scale) => (float)random.NextDouble() * scale;
+
+        private static void GroundContact(CampusMeshBatch batch, CampusMaterials m, Vector3 p, float radius, bool leafLitter)
+        {
+            if (batch == null || radius <= .01f) return;
+            uint hash = ContactHash(p);
+            float yaw = (hash & 1023u) / 1023f * 360f;
+            float x = radius * (.82f + ((hash >> 10) & 31u) / 31f * .34f);
+            float z = radius * (.74f + ((hash >> 15) & 31u) / 31f * .42f);
+            float y = CampusLayout.GroundHeight(p) + .014f;
+            var center = new Vector3(p.x, y, p.z);
+            batch.Ball(m.GrassShade, center, new Vector3(x, .018f, z), yaw, 9, 2);
+            if (!leafLitter || (hash & 3u) != 0) return;
+            float ox = (((hash >> 20) & 15u) / 15f - .5f) * radius * .65f;
+            float oz = (((hash >> 24) & 15u) / 15f - .5f) * radius * .65f;
+            batch.Ball(m.LeafDark, new Vector3(p.x + ox, y + .025f, p.z + oz),
+                new Vector3(x * .58f, .014f, z * .37f), yaw + 47f, 7, 2);
+        }
+
+        private static uint ContactHash(Vector3 p)
+        {
+            unchecked
+            {
+                uint x = (uint)Mathf.RoundToInt(p.x * 8f);
+                uint z = (uint)Mathf.RoundToInt(p.z * 8f);
+                uint hash = x * 0x9E3779B9u ^ z * 0x85EBCA6Bu;
+                hash ^= hash >> 16;
+                hash *= 0x7FEB352Du;
+                return hash ^ (hash >> 15);
+            }
+        }
 
         private static void Tree(Transform root, CampusMeshBatch b, CampusMaterials m, System.Random r, Vector3 p, float h)
         {

@@ -66,10 +66,19 @@ namespace FeicuiCampus
             if (meshes == null) return false;
 
             var root = CampusGeometry.Child(parent, shape + " · rebuilt").transform;
-            root.SetPositionAndRotation(worldPosition, Quaternion.Euler(0f, (variant >> 8) / 16777216f * 360f, 0f));
-            float scale = height / meshes[0].bounds.max.y;
-            float width = .91f + (variant >> 3 & 31) / 31f * .20f;
-            root.localScale = new Vector3(scale * width, scale, scale * width);
+            // Keep placement deterministic, but give repeated species a small range of age,
+            // crown width and resting wind lean. This changes silhouette only; it does not
+            // add renderers, colliders or new assets, so the existing LOD/budget path remains intact.
+            float yaw = (variant >> 8) / 16777216f * 360f;
+            float windX = ((variant >> 16) & 255u) / 255f * 2f - 1f;
+            float windZ = ((variant >> 24) & 255u) / 255f * 2f - 1f;
+            float lean = tree ? 1.35f + ((variant >> 5) & 7u) * .18f : .35f + ((variant >> 5) & 7u) * .08f;
+            root.SetPositionAndRotation(worldPosition, Quaternion.Euler(windX * lean, yaw, windZ * lean * .78f));
+            float heightVariation = .95f + ((variant >> 18) & 31u) / 31f * .10f;
+            float scale = height * heightVariation / meshes[0].bounds.max.y;
+            float width = .84f + ((variant >> 3) & 31u) / 31f * .30f;
+            float depth = .84f + ((variant >> 13) & 31u) / 31f * .28f;
+            root.localScale = new Vector3(scale * width, scale, scale * depth);
 
             // PC's 2.35 LOD bias kept full trees down to 11% of the screen and mid trees to 3%.
             // Keep the original thresholds on low-bias tiers. Let each camera's native LODGroup
