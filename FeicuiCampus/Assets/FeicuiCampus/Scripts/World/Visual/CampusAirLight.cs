@@ -19,6 +19,21 @@ namespace FeicuiCampus
             _pavement = pavement;
             renderPassEvent = pavement ? RenderPassEvent.BeforeRenderingTransparents : RenderPassEvent.AfterRenderingSkybox;
             ConfigureInput(pavement ? ScriptableRenderPassInput.Depth | ScriptableRenderPassInput.Color : ScriptableRenderPassInput.Depth);
+            if (pavement) SetPavementResponse(.72f, .78f, .92f);
+            else SetAirResponse(.86f);
+        }
+
+        internal void SetAirResponse(float response)
+        {
+            if (_material) _material.SetFloat("_CampusAirResponse", Mathf.Clamp(response, .35f, 1.25f));
+        }
+
+        internal void SetPavementResponse(float wetness, float reflection, float distanceFade)
+        {
+            if (!_material) return;
+            _material.SetFloat("_CampusWetness", Mathf.Clamp01(wetness));
+            _material.SetFloat("_CampusReflection", Mathf.Clamp(reflection, .35f, 1.25f));
+            _material.SetFloat("_CampusWetDistanceFade", Mathf.Clamp(distanceFade, .45f, 1.5f));
         }
 
         public override void RecordRenderGraph(RenderGraph graph, ContextContainer frameData)

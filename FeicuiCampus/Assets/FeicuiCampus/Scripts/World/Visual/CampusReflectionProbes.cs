@@ -15,6 +15,8 @@ namespace FeicuiCampus
             public string name;
             public Vector3 position;
             public Vector3 box;
+            public int resolution;
+            public int importance;
         }
 
         private ReflectionProbe[] probes;
@@ -46,14 +48,14 @@ namespace FeicuiCampus
 
             Spot[] spots =
             {
-                Lift("北门广场", GateForecourt, 4.6f, new Vector3(150f, 46f, 90f)),
-                Lift("科教楼西广场", ScienceWest, 6f, new Vector3(110f, 64f, 120f)),
-                Lift("科教楼北广场", ScienceEast, 6f, new Vector3(180f, 64f, 110f)),
-                Lift("图书馆南广场", LibrarySouth, 6.5f, new Vector3(130f, 56f, 130f)),
-                Lift("游客中心广场", WelcomePlaza, 4.8f, new Vector3(120f, 42f, 120f)),
-                Lift("东风广场", EastWind, 5f, new Vector3(120f, 46f, 120f)),
-                Lift("励人湖东岸", Lakeside, 4.2f, new Vector3(150f, 44f, 160f)),
-                Lift("教学区中心", TeachingCourt, 5.6f, new Vector3(160f, 50f, 160f)),
+                Lift("北门广场", GateForecourt, 4.6f, new Vector3(150f, 46f, 90f), 256, 3),
+                Lift("科教楼西广场", ScienceWest, 6f, new Vector3(110f, 64f, 120f), 256, 3),
+                Lift("科教楼北广场", ScienceEast, 6f, new Vector3(180f, 64f, 110f), 128, 2),
+                Lift("图书馆南广场", LibrarySouth, 6.5f, new Vector3(130f, 56f, 130f), 256, 2),
+                Lift("游客中心广场", WelcomePlaza, 4.8f, new Vector3(120f, 42f, 120f), 128, 1),
+                Lift("东风广场", EastWind, 5f, new Vector3(120f, 46f, 120f), 128, 1),
+                Lift("励人湖东岸", Lakeside, 4.2f, new Vector3(150f, 44f, 160f), 256, 2),
+                Lift("教学区中心", TeachingCourt, 5.6f, new Vector3(160f, 50f, 160f), 128, 1),
             };
 
             probes = new ReflectionProbe[spots.Length];
@@ -66,16 +68,17 @@ namespace FeicuiCampus
                 probe.mode = ReflectionProbeMode.Realtime;
                 probe.refreshMode = ReflectionProbeRefreshMode.ViaScripting;
                 probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.IndividualFaces;
-                probe.resolution = 128;
+                probe.resolution = spot.resolution;
                 probe.hdr = true;
                 probe.size = spot.box;
                 probe.boxProjection = true;
-                probe.blendDistance = 6f;
-                probe.intensity = 1f;
-                probe.importance = 1;
-                probe.nearClipPlane = .4f;
-                probe.farClipPlane = 420f;
-                probe.shadowDistance = 90f;
+                probe.blendDistance = Mathf.Clamp(Mathf.Min(spot.box.x, spot.box.z) * .08f, 6f, 10f);
+                probe.intensity = .92f;
+                probe.importance = spot.importance;
+                probe.nearClipPlane = .3f;
+                probe.farClipPlane = 460f;
+                probe.shadowDistance = 72f;
+                probe.renderDynamicObjects = true;
                 probe.cullingMask = ~0;
                 probe.clearFlags = ReflectionProbeClearFlags.Skybox;
                 probe.enabled = true;
@@ -83,9 +86,16 @@ namespace FeicuiCampus
             }
         }
 
-        private static Spot Lift(string name, Vector3 ground, float height, Vector3 box)
+        private static Spot Lift(string name, Vector3 ground, float height, Vector3 box, int resolution, int importance)
         {
-            return new Spot { name = name, position = ground + Vector3.up * height, box = box };
+            return new Spot
+            {
+                name = name,
+                position = ground + Vector3.up * height,
+                box = box,
+                resolution = resolution,
+                importance = importance
+            };
         }
 
         // Re-capture every probe. IndividualFaces spreads the six faces of each cube across

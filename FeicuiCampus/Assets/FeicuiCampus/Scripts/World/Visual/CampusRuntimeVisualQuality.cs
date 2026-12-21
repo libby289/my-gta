@@ -74,32 +74,34 @@ namespace FeicuiCampus
             _profile.Add<Tonemapping>().mode.Override(TonemappingMode.ACES);
             _grade = _profile.Add<ColorAdjustments>();
             _bloom = _profile.Add<Bloom>();
-            _bloom.clamp.Override(10f);
-            _bloom.scatter.Override(.55f);
+            // Keep the grade physically restrained. The campus already has a strong sky and
+            // sun, so post should protect highlights and add only a small camera response.
+            _bloom.clamp.Override(6f);
+            _bloom.scatter.Override(.42f);
             var vignette = _profile.Add<Vignette>();
-            vignette.intensity.Override(.085f);
-            vignette.smoothness.Override(.33f);
+            vignette.intensity.Override(.035f);
+            vignette.smoothness.Override(.28f);
 
-            // Colour grading layers: cool shadows / warm highlights split tone, gentle white
-            // balance drift per period, fine film grain and a restrained bloom lens flare.
+            // Colour grading layers: subtle white-balance drift per period, almost-neutral
+            // split toning, fine grain and a restrained flare so bright lamps stay believable.
             _white = _profile.Add<WhiteBalance>();
-            _white.temperature.Override(4f);
+            _white.temperature.Override(1f);
             _white.tint.Override(0f);
             _tones = _profile.Add<ShadowsMidtonesHighlights>();
-            _tones.shadows.Override(new Vector4(.93f, .98f, 1.06f, .02f));
+            _tones.shadows.Override(new Vector4(.97f, .99f, 1.03f, .01f));
             _tones.midtones.Override(new Vector4(1f, 1f, 1f, 0f));
-            _tones.highlights.Override(new Vector4(1.06f, 1.01f, .95f, .03f));
+            _tones.highlights.Override(new Vector4(1.02f, 1.01f, .98f, .01f));
             _grain = _profile.Add<FilmGrain>();
             _grain.type.Override(FilmGrainLookup.Thin2);
-            _grain.intensity.Override(.10f);
-            _grain.response.Override(.8f);
+            _grain.intensity.Override(.035f);
+            _grain.response.Override(.7f);
             _flare = _profile.Add<ScreenSpaceLensFlare>();
-            _flare.intensity.Override(.20f);
-            _flare.tintColor.Override(new Color(1f, .9f, .78f, 1f));
-            _flare.firstFlareIntensity.Override(.55f);
-            _flare.secondaryFlareIntensity.Override(.35f);
-            _flare.warpedFlareIntensity.Override(.18f);
-            _flare.vignetteEffect.Override(.25f);
+            _flare.intensity.Override(.07f);
+            _flare.tintColor.Override(new Color(1f, .94f, .86f, 1f));
+            _flare.firstFlareIntensity.Override(.24f);
+            _flare.secondaryFlareIntensity.Override(.14f);
+            _flare.warpedFlareIntensity.Override(.08f);
+            _flare.vignetteEffect.Override(.12f);
 
             var scatter = Resources.Load<Shader>("CampusAirLight");
             if (scatter && scatter.isSupported)
@@ -107,6 +109,10 @@ namespace FeicuiCampus
                 _air = CoreUtils.CreateEngineMaterial(scatter);
                 _airPass = new CampusAirLight(_air);
                 _rainPass = new CampusAirLight(_air, pavement: true);
+                // Keep the wet-pavement pass local and material-aware rather than using a
+                // full-screen glossy veil. This is tuned for the existing road height band.
+                _airPass.SetAirResponse(.86f);
+                _rainPass.SetPavementResponse(.72f, .78f, .92f);
                 RenderPipelineManager.beginCameraRendering += BeforeCamera;
             }
             _active = this;
@@ -196,11 +202,11 @@ namespace FeicuiCampus
                 ref var taa = ref _data.taaSettings;
                 taa.quality = TemporalAAQuality.VeryHigh;
                 // URP 17.6 exposes history weight, i.e. 1 - current frame influence.
-                taa.baseBlendFactor = .79f;
-                taa.jitterScale = .9f;
-                taa.varianceClampScale = .82f;
-                taa.mipBias = -.18f;
-                taa.contrastAdaptiveSharpening = .23f;
+                taa.baseBlendFactor = .74f;
+                taa.jitterScale = .85f;
+                taa.varianceClampScale = .9f;
+                taa.mipBias = -.08f;
+                taa.contrastAdaptiveSharpening = .18f;
             }
             else
             {
@@ -213,7 +219,7 @@ namespace FeicuiCampus
             _bloom.filter.Override(High ? BloomFilterMode.Gaussian : BloomFilterMode.Dual);
             _bloom.downscale.Override(High ? BloomDownscaleMode.Half : BloomDownscaleMode.Quarter);
             _bloom.maxIterations.Override(High ? 6 : 4);
-            if (_grain) _grain.intensity.Override(High ? .10f : 0f);
+            if (_grain) _grain.intensity.Override(High ? .035f : 0f);
             _finishes?.SetQuality(High);
         }
 
@@ -222,31 +228,31 @@ namespace FeicuiCampus
         {
             _period = period;
             bool night = period == 2, dusk = period == 1;
-            _grade.postExposure.Override(night ? .38f : dusk ? .16f : .10f);
-            _grade.contrast.Override(night ? -3f : dusk ? 4f : 5f);
-            _grade.saturation.Override(night ? -3f : dusk ? 3f : -4f);
-            _bloom.threshold.Override(night ? .91f : dusk ? 1.01f : 1.16f);
-            _bloom.intensity.Override(night ? .35f : dusk ? .27f : .16f);
+            _grade.postExposure.Override(night ? .18f : dusk ? .04f : 0f);
+            _grade.contrast.Override(night ? -1f : dusk ? 2f : 1f);
+            _grade.saturation.Override(night ? -2f : dusk ? 0f : -1f);
+            _bloom.threshold.Override(night ? .98f : dusk ? 1.08f : 1.2f);
+            _bloom.intensity.Override(night ? .22f : dusk ? .16f : .10f);
             // Split toning and white balance follow the clock: crisp cool-warm daylight,
             // amber dusk, cool moonlit night with a touch more lens flare.
             if (_white)
             {
-                _white.temperature.Override(night ? -6f : dusk ? 10f : 3f);
-                _white.tint.Override(night ? 4f : dusk ? 2f : 0f);
+                _white.temperature.Override(night ? -3f : dusk ? 4f : 1f);
+                _white.tint.Override(night ? 2f : dusk ? 1f : 0f);
             }
             if (_tones)
             {
-                _tones.shadows.Override(night ? new Vector4(.90f, .96f, 1.12f, .05f)
-                    : dusk ? new Vector4(.95f, .93f, 1.07f, .03f)
-                    : new Vector4(.93f, .98f, 1.06f, .02f));
-                _tones.midtones.Override(night ? new Vector4(.99f, 1f, 1.02f, 0f)
-                    : dusk ? new Vector4(1.02f, .99f, .98f, .01f)
+                _tones.shadows.Override(night ? new Vector4(.92f, .97f, 1.08f, .03f)
+                    : dusk ? new Vector4(.95f, .97f, 1.05f, .02f)
+                    : new Vector4(.97f, .99f, 1.03f, .01f));
+                _tones.midtones.Override(night ? new Vector4(1f, 1f, 1.01f, 0f)
+                    : dusk ? new Vector4(1.01f, 1f, .99f, .005f)
                     : new Vector4(1f, 1f, 1f, 0f));
-                _tones.highlights.Override(night ? new Vector4(1.02f, 1f, 1.07f, .02f)
-                    : dusk ? new Vector4(1.10f, .97f, .86f, .03f)
-                    : new Vector4(1.06f, 1.01f, .95f, .03f));
+                _tones.highlights.Override(night ? new Vector4(1.02f, 1.01f, 1.05f, .02f)
+                    : dusk ? new Vector4(1.04f, .99f, .95f, .02f)
+                    : new Vector4(1.02f, 1.01f, .98f, .01f));
             }
-            if (_flare) _flare.intensity.Override(High ? (night ? .46f : dusk ? .36f : .18f) : 0f);
+            if (_flare) _flare.intensity.Override(High ? (night ? .16f : dusk ? .11f : .06f) : 0f);
             _finishes?.SetPeriod(period);
             ResetHistory();
         }

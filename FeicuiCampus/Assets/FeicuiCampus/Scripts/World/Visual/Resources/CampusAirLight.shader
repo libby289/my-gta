@@ -1,11 +1,24 @@
 Shader "Hidden/FeicuiCampus/Sunlit air"
 {
+    Properties
+    {
+        _CampusAirResponse ("Air response", Float) = 0.86
+        _CampusWetness ("Pavement wetness", Range(0, 1)) = 0.72
+        _CampusReflection ("Pavement reflection", Float) = 0.92
+        _CampusWetDistanceFade ("Pavement distance fade", Float) = 0.92
+    }
+
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" }
         HLSLINCLUDE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+
+            float _CampusAirResponse;
+            float _CampusWetness;
+            float _CampusReflection;
+            float _CampusWetDistanceFade;
 
             float4 Fullscreen(uint id : SV_VertexID) : SV_POSITION
             {
@@ -55,9 +68,10 @@ Shader "Hidden/FeicuiCampus/Sunlit air"
                 }
                 lit *= 1.0h / count;
                 float height = max(0, origin.y + .46 * distanceInAir * dir.y - 3);
-                float density = distanceInAir * lerp(.00058, .00145, grazing) * exp2(-.095 * height);
-                float forward = .14 + pow(focus, 5.0) * .90 + pow(focus, 20.0) * 1.55;
-                half3 inScatter = unity_FogColor.rgb * .22h + key.color * (lit * forward * .56h);
+                float density = distanceInAir * lerp(.00042, .00105, grazing) * exp2(-.095 * height);
+                float forward = .10 + pow(focus, 5.0) * .72 + pow(focus, 20.0) * 1.05;
+                half3 inScatter = unity_FogColor.rgb * .14h + key.color * (lit * forward * .46h);
+                density *= _CampusAirResponse;
                 return half4(inScatter * density, density);
             }
             ENDHLSL
@@ -113,7 +127,8 @@ Shader "Hidden/FeicuiCampus/Sunlit air"
                 float2 p = pos.xz * float2(.58, .72);
                 float ripples = Patches(18 * p);
                 float patches = Patches(p) * .62 + Patches(p * 3.7) * .26 + ripples * .12;
-                float wet = smoothstep(.36, .63, patches) * (1 - smoothstep(21, 39, distanceWS));
+                float distanceFade = 1 - smoothstep(21, 39, distanceWS * _CampusWetDistanceFade);
+                float wet = smoothstep(.40, .68, patches) * distanceFade * _CampusWetness;
                 if (wet < .025) return 0;
                 ray.y = -ray.y;
                 float3 start = pos + float3(0, .019, 0);
@@ -157,12 +172,12 @@ Shader "Hidden/FeicuiCampus/Sunlit air"
                 float visible = smoothstep(.005, .105, min(edge.x, edge.y));
                 // Soft sky tint for misses; no hard screen border or distant off-screen ghosts.
                 float fresnel = pow(saturate(1 - ray.y), 4.0);
-                float a = wet * (.18 + .40 * fresnel);
-                float2 rough = (ripples - .5) * float2(.002, .005);
+                float a = wet * (.10 + .27 * fresnel);
+                float2 rough = (ripples - .5) * float2(.0015, .0035);
                 half3 reflected = SampleSceneColor(saturate(at + rough));
-                half3 sky = unity_FogColor.rgb * (.31h + .42h * fresnel);
-                half3 radiance = lerp(sky, min(reflected, 3), hit * visible);
-                return half4(radiance * a, a + .10h * wet);
+                half3 sky = unity_FogColor.rgb * (.24h + .34h * fresnel);
+                half3 radiance = lerp(sky, min(reflected * _CampusReflection, 2.25h), hit * visible);
+                return half4(radiance * a, a + .055h * wet);
             }
             ENDHLSL
         }
