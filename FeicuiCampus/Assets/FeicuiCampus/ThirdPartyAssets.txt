@@ -25,6 +25,16 @@ worn_asphalt (already cached in Resources/Rebuild/ExternalTextures/PolyHaven; fi
 
 The sky asset is used as a generic cloudscape. Campus geometry and room layouts are original.
 
+Explosion sprite masks (added 2026-12-21, Resources/Vfx/*.png)
+
+Source: Kenney Particle Pack, https://kenney.nl/assets/particle-pack (mirror: https://opengameart.org/content/particle-pack-80-2d-particles)
+License: Creative Commons CC0 1.0 Universal
+smoke_puff.png   <- smoke_07.png   (fire / smoke / dust sprites, white RGB + luminance alpha)
+smoke_billow.png <- smoke_04.png
+fireball.png     <- fire_01.png
+scorch.png       <- scorch_03.png
+The pack's black backgrounds were converted to alpha from luminance with ffmpeg; no other edits.
+
 Site references
 
 Ground plan: Hefei University of Technology, Feicui Lake Campus plan, https://www.hfut.edu.cn/xydt.htm

@@ -379,10 +379,31 @@ namespace FeicuiCampus.Combat
 
         private void DrawExplosion(float t)
         {
-            float shock = Mathf.Clamp01(t / .43f);
+            // Layer 1: fast bright pressure ring. Layer 2: slower dust ring rolling over the ground.
+            float shock = Mathf.Clamp01(t / .34f);
             if (shock < 1f)
-                batch.Ring(origin + axis * (.085f * scale), right, up, (.25f + 5f * Expand(shock)) * scale,
-                    shock, Opacity(Color.Lerp(Honey, Chalk, .46f), .95f * Fade(shock)));
+                batch.Ring(origin + axis * (.085f * scale), right, up, (.25f + 5.6f * Expand(shock)) * scale,
+                    shock, Opacity(Color.Lerp(Honey, Chalk, .52f), .95f * Fade(shock)));
+            float roll = Mathf.Clamp01(t / 1.0f);
+            if (roll < 1f)
+                batch.Ring(origin + axis * (.07f * scale), right, up, (.3f + 3.9f * Expand(roll)) * scale,
+                    roll, Opacity(Color.Lerp(Loam, smokeColor, .4f), .46f * Fade(roll)));
+
+            // Layer 3: a soft smoke shell that balloons off the fireball for the first half second.
+            float shell = Mathf.Clamp01(t / .55f);
+            if (shell < 1f)
+            {
+                for (int i = 0; i < 12; i++)
+                {
+                    float f = Phase(i + 31);
+                    Vector3 dir = (Radial(i * GoldenAngle + seed * 2.3f) * (.62f + .38f * f) +
+                        axis * (.2f + .72f * Phase(i * 3))).normalized;
+                    float reach = scale * (.52f + 2.55f * Expand(shell)) * (.8f + .45f * f);
+                    Vector3 p = origin + dir * reach + axis * (.12f * scale);
+                    batch.Puff(Shape.Smoke, p, scale * (.32f + .95f * Expand(shell)) * (.72f + .5f * f), shell, f,
+                        Opacity(Color.Lerp(smokeColor, Chalk, .16f), .4f * Fade(shell)));
+                }
+            }
 
             // A low skirt rushes across the contact plane, leaving space for the central column.
             for (int i = 0; i < 19; i++)

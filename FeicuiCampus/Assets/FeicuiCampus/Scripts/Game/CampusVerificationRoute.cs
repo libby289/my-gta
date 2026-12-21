@@ -174,7 +174,10 @@ namespace FeicuiCampus
                     for (int shot = 0; shot < shots; ++shot)
                     {
                         CampusRocketProjectile.Launch(player.gameObject, stand, -plan.Outward, settings);
-                        yield return new WaitForSecondsRealtime(1.0f);
+                        // Snapshot the burst itself (fireball, shock rings, smoke shell) before the
+                        // later sample records the settled dust, chunks and scorch mark.
+                        if (shot == shots - 1) yield return Sample("burst-" + label, .36f);
+                        else yield return new WaitForSecondsRealtime(1.0f);
                     }
                     var cellLog = new System.Text.StringBuilder();
                     for (int t2 = 0; t2 < shell.TierCount; ++t2)

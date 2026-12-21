@@ -51,6 +51,24 @@ bool high = CampusRuntimeVisualQuality.High;
 - **2K 贴图**：新目录 `Resources/Rebuild/Textures2K/`（Poly Haven CC0，2K dff + OpenGL 法线，采用与 `Stone_Normal.png` 相同的 Normal Map 导入设置）。北门：`DanxiaPorphyry`←`granite_tile_04`、`DanxiaCalacatta`←`marble_01`、`DanxiaBasalt`←`granite_tile`、`DanxiaAshlar`←`sandstone_blocks_05`、`DanxiaOchre`←`white_plaster_02`、`DanxiaRoad`←已有 `worn_asphalt`（修正其法线 meta）。科教楼：`FCX_TowerStone`←`concrete_wall_007`、`FCX_StoneMid`←`white_plaster_02`、`FCX_GraniteCool`←`granite_tile`、`FCX_Foundation`←`concrete`。全部为铝/石材类非金属，只改 `_BaseMap/_BumpMap/_BumpScale/_Smoothness/_BaseColor`，不引入金属贴图。
 - **北门主门楼灯箱**：`CampusGateModels.BuildNorthGate` 把 FBX 中的 `DanxiaOpal` 槽替换为共享 `materials.Lamp`，与侧门同样随 `B` 时段变亮/变暗。截图为自动路线 `-feicui-shots` 产出，归档在 `Previews/QualityP0/`。
 
+## 爆炸与破坏 VFX 增补（2026-12-21，零成本）
+
+- **贴图化烟尘/火球**：`Resources/Vfx/` 新增 4 张 Kenney Particle Pack（CC0）粒子遮罩（`fireball`、`smoke_puff`、`smoke_billow`、`scorch`，白色 RGB + 亮度 alpha）。`CampusDestructionVfx` 的 `Fireball` 用热→橙→灰烬的 `colorOverLifetime` 渐变 + 自发光，`Smoke`/`Dust` 用柔软烟团贴图随机朝向、慢滚与淡出；`MakeMaterial` 修正为真正配置 URP Lit 透明混合（`_SURFACE_TYPE_TRANSPARENT`、`SrcAlpha/OneMinusSrcAlpha`、`_ZWrite=0`、`_Cull=Off`、`_EMISSION` 关键字），原实现只改了 `_Surface` 数值并没有启用透明混合。
+- **双层冲击波 + 烟雾壳**：`CampusRocketVfx.DrawExplosion` 在原快环基础上加入 1.0 s 慢速贴地尘环，以及 0.55 s 内沿半球扩散的 12 个烟团壳，复用现有 `RocketFXBatch`（`Shape.Ring/Smoke`），容量不变。
+- **焦痕**：`CreateSurfaceDamage` 使用 `scorch` 贴图 + 暖黑棕着色，`SurfaceDamageFade` 指数淡出；炮弹/火箭在地面或建筑表面爆炸（`y > WaterHeight + 0.12`）时生成 1.3–4.2 m 焦痕，水面不生成。原有 `CreateSurfaceDamage` 此前没有调用者。
+- **刚体碎块**：新增 `CampusBlastDebris.cs`，复用 `CampusRubble.Masonry.Fragment` 的断片网格，每次爆炸在爆点附近抛出 7–12 块带 `BoxCollider + Rigidbody` 的碎块（初速沿法线/径向、随机角速度、3.2–4.8 s 后收缩消失），全局上限 28 块；`CreateBlast`（核弹、建筑复原特效）与两种弹体起爆处调用。
+- **材质回收**：`CampusDestructionVfx` 为每次爆炸创建的运行时材质挂 `RuntimeMaterialCleanup`，特效对象销毁时一并释放，持续轰炸不再累积孤立材质。
+- 截图（自动路线 `-feicui-shots`）：`Previews/VfxUpgrade/01-shell-burst.jpg`（炮弹命中瞬间：火球、双冲击环、火花、飞溅碎块）、`02-ember-burst.jpg`（余烬与烟团）、`03-settled-dust.jpg`（落定后的烟尘与瓦砾）。
+
+## 爆炸与破坏 VFX 增补（2026-12-21，零成本）
+
+- **贴图化烟尘/火球**：`Resources/Vfx/` 新增 4 张 Kenney Particle Pack（CC0）粒子遮罩（`fireball`、`smoke_puff`、`smoke_billow`、`scorch`，白色 RGB + 亮度 alpha）。`CampusDestructionVfx` 的 `Fireball` 用热→橙→灰烬的 `colorOverLifetime` 渐变 + 自发光，`Smoke`/`Dust` 用柔软烟团贴图随机朝向、慢滚与淡出；`MakeMaterial` 修正为真正配置 URP Lit 透明混合（`_SURFACE_TYPE_TRANSPARENT`、`SrcAlpha/OneMinusSrcAlpha`、`_ZWrite=0`、`_Cull=Off`、`_EMISSION` 关键字），原实现只改了 `_Surface` 数值并没有启用透明混合。
+- **双层冲击波 + 烟雾壳**：`CampusRocketVfx.DrawExplosion` 在原快环基础上加入 1.0 s 慢速贴地尘环，以及 0.55 s 内沿半球扩散的 12 个烟团壳，复用现有 `RocketFXBatch`（`Shape.Ring/Smoke`），容量不变。
+- **焦痕**：`CreateSurfaceDamage` 使用 `scorch` 贴图 + 暖黑棕着色，`SurfaceDamageFade` 指数淡出；炮弹/火箭在地面或建筑表面爆炸（`y > WaterHeight + 0.12`）时生成 1.3–4.2 m 焦痕，水面不生成。原有 `CreateSurfaceDamage` 此前没有调用者。
+- **刚体碎块**：新增 `CampusBlastDebris.cs`，复用 `CampusRubble.Masonry.Fragment` 的断片网格，每次爆炸在爆点附近抛出 7–12 块带 `BoxCollider + Rigidbody` 的碎块（初速沿法线/径向、随机角速度、3.2–4.8 s 后收缩消失），全局上限 28 块；`CreateBlast`（核弹、建筑复原特效）与两种弹体起爆处调用。
+- **材质回收**：`CampusDestructionVfx` 为每次爆炸创建的运行时材质挂 `RuntimeMaterialCleanup`，特效对象销毁时一并释放，持续轰炸不再累积孤立材质。
+- 截图（自动路线 `-feicui-shots`）：`Previews/VfxUpgrade/01-shell-burst.jpg`（炮弹命中瞬间：火球、双冲击环、火花、飞溅碎块）、`02-ember-burst.jpg`（余烬与烟团）、`03-settled-dust.jpg`（落定后的烟尘与瓦砾）。
+
 ## 室外与室内分流
 
 - `CampusAirLight.cs` 在高档且主相机位于室外时按时段加入两个 RenderGraph Pass。天空之后在观察射线上取 10 个主光阴影样点，表现树荫与建筑遮光。透明物之前读取 URP 不透明色和深度，使用 16 步屏幕空间射线和 3 次交点细化表现湿铺装。限距 39 m，地面高度筛选为 14–96 mm，仅对近水平面生效。屏幕边缘、遮挡和无交点处退回雾色近似。湿斑随世界坐标固定，不代表动态下雨、光追或完整材质分类。

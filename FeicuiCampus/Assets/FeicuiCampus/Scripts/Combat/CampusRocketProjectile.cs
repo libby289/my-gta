@@ -255,6 +255,9 @@ namespace FeicuiCampus.Combat
             CampusRocketVfx.PlayExplosion(point, normal, Mathf.Clamp(settings.ExplosionRadius / 5f, .65f, 2.4f),
                 settings.EnergyColor, settings.SmokeColor);
             CampusCombatAudio.PlayExplosion(point, settings.ExplosionRadius);
+            if (point.y > CampusLayout.WaterHeight + .12f)
+                CampusDestructionVfx.CreateSurfaceDamage(point, normal, Mathf.Clamp(settings.ExplosionRadius * .42f, 1.3f, 3.6f), 20f);
+            CampusBlastDebris.Scatter(point, normal, Mathf.Clamp(settings.ExplosionRadius / 9f, .7f, 1.4f), 7, new Color(.52f, .48f, .42f));
 
             VisitedRigidbodies.Clear();
             VisitedColliders.Clear();
