@@ -80,6 +80,7 @@ namespace FeicuiCampus
             _destruction = destructionHost.AddComponent<CampusDestructionManager>();
             _destruction.ScanHierarchy(_outside);
             CampusSceneryBudget.Bind(_outside, sceneCamera);
+            CampusMaterialVariation.Apply(_outside);
             _probes = CampusReflectionProbes.Create(transform);
             _lighting.PeriodChanged = period => _probes?.Refresh();
             _player = CampusGeometry.Child(transform, "Player · festival volunteer").AddComponent<CampusPlayer>();
