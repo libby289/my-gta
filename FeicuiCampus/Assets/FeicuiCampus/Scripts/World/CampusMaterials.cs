@@ -179,6 +179,7 @@ namespace FeicuiCampus
         public int Period { get; private set; }
         public string TimeLabel => Period == 0 ? "17:26" : Period == 1 ? "18:54" : "20:15";
         internal System.Action<int> PeriodChanged;
+        internal CampusRuntimeVisualQuality Quality => _quality;
 
         public CampusLighting(Transform parent, Camera camera, Material water, Material lamp, Material pane = null)
         {

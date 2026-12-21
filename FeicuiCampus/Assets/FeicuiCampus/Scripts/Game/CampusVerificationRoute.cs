@@ -98,6 +98,8 @@ namespace FeicuiCampus
                     for (int i = 0; i < 8; i++) yield return null;
                 }
                 Debug.Log($"Route camera {target.width}x{target.height} | automatic={!route.manual} active={camera.isActiveAndEnabled} renders={renders}");
+                var weather = player.GetComponentInParent<CampusWeatherFeedback>();
+                Debug.Log($"Route weather state={(weather ? CampusWeatherFeedback.StateName(weather.State) : "unknown")} | high={CampusRuntimeVisualQuality.High}");
                 if (!camera.isActiveAndEnabled || renders == 0) yield break;
                 yield return Sample("spawn", 2.5f);
                 Vector3 origin = player.transform.position;

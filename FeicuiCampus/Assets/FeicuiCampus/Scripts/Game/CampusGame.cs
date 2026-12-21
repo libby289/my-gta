@@ -18,6 +18,7 @@ namespace FeicuiCampus
         private CampusPlayer _player;
         private CampusHud _hud;
         private CampusLighting _lighting;
+        private CampusWeatherFeedback _weather;
         private CampusReflectionProbes _probes;
         private CampusSound _sound;
         private CampusMaterials _materials;
@@ -71,6 +72,7 @@ namespace FeicuiCampus
             }
             _materials = new CampusMaterials();
             _lighting = new CampusLighting(transform, sceneCamera, _materials.Water, _materials.Lamp, _materials.InteriorPane);
+            _weather = CampusWeatherFeedback.Create(transform, sceneCamera, _lighting);
             _outside = CampusEnvironment.Build(transform, _materials);
             CampusLakeReflection.Create(_outside, sceneCamera, _materials.Water);
             _streetlights = _outside.GetComponent<CampusStreetlights>();
@@ -560,6 +562,7 @@ namespace FeicuiCampus
             _outside.gameObject.SetActive(false);
             _player.CanSwim = false;
             _lighting.SetInterior(room);
+            _weather?.SetInterior(true);
             Transfer(room.Arrival + Vector3.right * doorwayX, Quaternion.Inverse(_returnRotation));
             string guide = building.Id switch
             {
@@ -614,6 +617,7 @@ namespace FeicuiCampus
             _outside.gameObject.SetActive(true);
             _player.CanSwim = true;
             _lighting.SetInterior(null);
+            _weather?.SetInterior(false);
             Vector3 outside = _returnEntrance + _returnRotation * new Vector3(doorwayX, .025f, 0);
             if (walked) Transfer(outside, _returnRotation);
             else Warp(outside, _returnRotation * Quaternion.Euler(0, 180, 0));

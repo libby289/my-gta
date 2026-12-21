@@ -29,6 +29,9 @@ namespace FeicuiCampus
         private int _period;
         private Material _air;
         private CampusAirLight _airPass, _rainPass;
+        private bool _weatherEnabled;
+        private float _weatherWetness;
+        private float _weatherHaze = 1f;
         private readonly Light[] _windowLights = new Light[2];
         private Texture2D _mullions;
         internal CampusInterior Room { get; set; }
@@ -119,11 +122,31 @@ namespace FeicuiCampus
             ApplyQuality();
         }
 
+        internal void SetWeatherWetness(bool enabled, float wetness)
+        {
+            wetness = Mathf.Clamp01(wetness);
+            if (_weatherEnabled == enabled && Mathf.Abs(_weatherWetness - wetness) < .004f) return;
+            _weatherEnabled = enabled;
+            _weatherWetness = wetness;
+            _rainPass?.SetPavementResponse(enabled ? wetness : .72f, .78f, .92f);
+        }
+
+        internal void SetWeatherHaze(float multiplier)
+        {
+            multiplier = Mathf.Clamp(multiplier, .78f, 1f);
+            if (Mathf.Abs(_weatherHaze - multiplier) < .002f) return;
+            _weatherHaze = multiplier;
+            float baseEnd = _period == 2 ? 590f : _period == 1 ? 763f : 960f;
+            RenderSettings.fogEndDistance = baseEnd * _weatherHaze;
+        }
+
         private void BeforeCamera(ScriptableRenderContext context, Camera camera)
         {
             if (camera != _view || !High || Room != null || !isActiveAndEnabled) return;
             if (_period != 2) _data.scriptableRenderer.EnqueuePass(_airPass);
-            if (_period != 0) _data.scriptableRenderer.EnqueuePass(_rainPass);
+            // The time-of-day pass preserves the existing dusk/night look. A weather state
+            // can additionally enable the same bounded SSR at daytime without a full-screen gloss.
+            if (_period != 0 || _weatherEnabled) _data.scriptableRenderer.EnqueuePass(_rainPass);
         }
 
         // Reuse two sun projections across every building. Nothing is allocated per floor or frame.

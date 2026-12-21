@@ -83,6 +83,14 @@ bool high = CampusRuntimeVisualQuality.High;
 - **材质回收**：`CampusDestructionVfx` 为每次爆炸创建的运行时材质挂 `RuntimeMaterialCleanup`，特效对象销毁时一并释放，持续轰炸不再累积孤立材质。
 - 截图（自动路线 `-feicui-shots`）：`Previews/VfxUpgrade/01-shell-burst.jpg`（炮弹命中瞬间：火球、双冲击环、火花、飞溅碎块）、`02-ember-burst.jpg`（余烬与烟团）、`03-settled-dust.jpg`（落定后的烟尘与瓦砾）。
 
+## 天气反馈增补（2026-12-21）
+
+- 新增 `CampusWeatherFeedback.cs`，只负责视觉层，不创建碰撞体、不修改玩家/NPC/车辆/破坏规则，也不占用现有键位。
+- 可用命令行参数确定性验证三种状态：`-feicui-weather=clear`、`-feicui-weather=after-rain`、`-feicui-weather=rain`。默认仍为晴天，保证原有自由漫游表现不变。
+- `after-rain` 复用现有 `CampusAirLight` 的局部湿地面 SSR，并以缓慢衰减的湿度参数驱动；`rain` 在主相机附近生成有上限的斜向雨线粒子，室内自动停止，均衡档降低雨线密度。
+- 雨后/降雨的湿路面反射仅在高画质室外启用，仍受原有 39 m 距离、路面高度和屏幕边缘限制；不会把整屏覆盖成高光。
+- 自动路线会记录 `Route weather state=...`，可用 `-feicui-verify -feicui-route -feicui-shots -feicui-weather=rain` 生成可复现的雨景截图。
+
 ## 室外与室内分流
 
 - `CampusAirLight.cs` 在高档且主相机位于室外时按时段加入两个 RenderGraph Pass。天空之后在观察射线上取 10 个主光阴影样点，表现树荫与建筑遮光。透明物之前读取 URP 不透明色和深度，使用 16 步屏幕空间射线和 3 次交点细化表现湿铺装。限距 39 m，地面高度筛选为 14–96 mm，仅对近水平面生效。屏幕边缘、遮挡和无交点处退回雾色近似。湿斑随世界坐标固定，不代表动态下雨、光追或完整材质分类。
