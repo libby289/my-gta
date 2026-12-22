@@ -67,7 +67,10 @@ namespace FeicuiCampus
             _key.usePipelineSettings = false; // Use the sun's bias, not the global bias for every light.
             _data = view.GetUniversalAdditionalCameraData();
             _data.renderPostProcessing = true;
-            _data.dithering = true;
+            // Camera dithering is a per-frame noise pattern. It is useful for banding-heavy
+            // gradients, but it becomes visible as shimmer when combined with TAA, alpha-clipped
+            // foliage and the campus screen-space passes. Keep the image temporally stable.
+            _data.dithering = false;
             _data.volumeLayerMask |= 1 << gameObject.layer;
 
             var volume = gameObject.AddComponent<Volume>();
@@ -223,13 +226,15 @@ namespace FeicuiCampus
             {
                 _data.antialiasing = AntialiasingMode.TemporalAntiAliasing;
                 ref var taa = ref _data.taaSettings;
-                taa.quality = TemporalAAQuality.VeryHigh;
-                // URP 17.6 exposes history weight, i.e. 1 - current frame influence.
-                taa.baseBlendFactor = .74f;
-                taa.jitterScale = .85f;
-                taa.varianceClampScale = .9f;
-                taa.mipBias = -.08f;
-                taa.contrastAdaptiveSharpening = .18f;
+                // Keep TAA conservative. The campus contains alpha-clipped foliage, animated
+                // characters and screen-space wet-surface passes; a large sub-pixel jitter and a
+                // high history weight make those details shimmer instead of looking sharper.
+                taa.quality = TemporalAAQuality.High;
+                taa.baseBlendFactor = .60f;
+                taa.jitterScale = .45f;
+                taa.varianceClampScale = 1.08f;
+                taa.mipBias = 0f;
+                taa.contrastAdaptiveSharpening = .05f;
             }
             else
             {
@@ -242,7 +247,10 @@ namespace FeicuiCampus
             _bloom.filter.Override(High ? BloomFilterMode.Gaussian : BloomFilterMode.Dual);
             _bloom.downscale.Override(High ? BloomDownscaleMode.Half : BloomDownscaleMode.Quarter);
             _bloom.maxIterations.Override(High ? 6 : 4);
-            if (_grain) _grain.intensity.Override(High ? .035f : 0f);
+            // Film grain is intentionally disabled for both tiers. Its animated noise is not a
+            // substitute for real camera response and was the source of full-screen grain shimmer
+            // in otherwise static shots.
+            if (_grain) _grain.intensity.Override(0f);
             _finishes?.SetQuality(High);
         }
 
@@ -275,7 +283,9 @@ namespace FeicuiCampus
                     : dusk ? new Vector4(1.04f, .99f, .95f, .02f)
                     : new Vector4(1.02f, 1.01f, .98f, .01f));
             }
-            if (_flare) _flare.intensity.Override(High ? (night ? .16f : dusk ? .11f : .06f) : 0f);
+            // Keep a restrained flare response without letting bright pixels pulse as a visible
+            // screen-space effect. The physical lighting and bloom carry the night-time cue.
+            if (_flare) _flare.intensity.Override(High ? (night ? .08f : dusk ? .05f : .03f) : 0f);
             _finishes?.SetPeriod(period);
             ResetHistory();
         }

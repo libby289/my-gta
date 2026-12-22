@@ -11,6 +11,11 @@ namespace FeicuiCampus
     internal sealed class CampusSceneryBudget : MonoBehaviour
     {
         private const int Small = 26, Regular = 27;
+        // Add a small hysteresis band around the two vegetation LOD thresholds. Without it,
+        // tiny camera motion around a threshold can rebuild the batch with a different mesh
+        // every 0.12 s, which reads as foliage flicker when TAA is enabled.
+        private const float FineExitScreen = .165f, FineEnterScreen = .195f;
+        private const float MediumExitScreen = .052f, MediumEnterScreen = .068f;
         private readonly Plane[] planes = new Plane[6];
         private readonly List<Plant> plants = new(4900);
         private readonly Dictionary<Mesh, Batch> batches = new();
@@ -23,6 +28,7 @@ namespace FeicuiCampus
             public float radius, sizeSquared;
             public Batch fine, medium, far;
             public bool shrub;
+            public sbyte lod;
         }
         private sealed class Batch
         {
@@ -116,7 +122,8 @@ namespace FeicuiCampus
             {
                 root = root.gameObject, matrix = root.localToWorldMatrix, center = root.TransformPoint(level.localReferencePoint),
                 radius = size * .82f, sizeSquared = size * size, fine = a, medium = b, far = c,
-                shrub = root.name.StartsWith("Shrub", StringComparison.Ordinal) || root.name.StartsWith("Reed", StringComparison.Ordinal)
+                shrub = root.name.StartsWith("Shrub", StringComparison.Ordinal) || root.name.StartsWith("Reed", StringComparison.Ordinal),
+                lod = -1
             });
             level.enabled = false;
             for (int i = 0; i < 3; ++i) root.GetChild(i).GetComponent<MeshRenderer>().enabled = false;
@@ -156,16 +163,40 @@ namespace FeicuiCampus
             float screen = 2f * Mathf.Tan(.5f * Mathf.Deg2Rad * view.fieldOfView);
             float sq = screen * screen;
             float end = CampusRuntimeVisualQuality.High ? Mathf.Min(770f, RenderSettings.fogEndDistance) : 480f;
-            foreach (var plant in plants)
+            for (int i = 0; i < plants.Count; ++i)
             {
+                Plant plant = plants[i];
                 float d2 = (plant.center - eye).sqrMagnitude;
                 if (d2 > end * end || (plant.shrub && d2 * sq * .009f * .009f > plant.sizeSquared)) continue;
                 // Keep nearby off-screen shadow casters and the mirrored shoreline.
                 if (d2 > 75f * 75f && !Visible(plant.center, plant.radius + 5f)) continue;
                 if (!plant.root.activeInHierarchy) continue;
-                float projected = sq * d2;
-                Batch batch = projected * .18f * .18f < plant.sizeSquared ? plant.fine :
-                    projected * .06f * .06f < plant.sizeSquared ? plant.medium : plant.far;
+
+                float projected = Mathf.Max(sq * d2, .000001f);
+                float screenSizeSquared = plant.sizeSquared / projected;
+                int lod = plant.lod;
+                if (lod < 0)
+                {
+                    lod = screenSizeSquared >= .18f * .18f ? 0 :
+                        screenSizeSquared >= .06f * .06f ? 1 : 2;
+                }
+                else if (lod == 0)
+                {
+                    if (screenSizeSquared < FineExitScreen * FineExitScreen) lod = 1;
+                }
+                else if (lod == 1)
+                {
+                    if (screenSizeSquared > FineEnterScreen * FineEnterScreen) lod = 0;
+                    else if (screenSizeSquared < MediumExitScreen * MediumExitScreen) lod = 2;
+                }
+                else if (screenSizeSquared > MediumEnterScreen * MediumEnterScreen)
+                {
+                    lod = 1;
+                }
+
+                plant.lod = (sbyte)lod;
+                plants[i] = plant;
+                Batch batch = lod == 0 ? plant.fine : lod == 1 ? plant.medium : plant.far;
                 batch.Add(plant.matrix);
             }
         }

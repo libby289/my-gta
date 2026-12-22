@@ -101,8 +101,12 @@ namespace FeicuiCampus
                 new LOD(.19f, near.ToArray()) { fadeTransitionWidth = .075f },
                 new LOD(.008f, far.ToArray()) { fadeTransitionWidth = .12f }
             };
-            lod.fadeMode = LODFadeMode.CrossFade;
-            lod.animateCrossFading = true;
+            // Characters are small, high-contrast silhouettes. Dithered CrossFade is sampled
+            // through TAA as a moving noise mask and makes NPCs and the stylized milk frog blink
+            // at their LOD boundary. The far LOD is already very distant, so a stable hard switch
+            // is less distracting than a persistent shimmer.
+            lod.fadeMode = LODFadeMode.None;
+            lod.animateCrossFading = false;
             lod.SetLODs(levels);
             lod.RecalculateBounds();
             lod.localReferencePoint = Vector3.up * .89f;
