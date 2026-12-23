@@ -197,6 +197,24 @@ public static class CampusBlastDebris
         return CreateChunk();
     }
 
+    /// <summary>Immediately removes all live physical debris, used by F8 and a new nuke so
+    /// old rigidbodies cannot keep colliding with a freshly restored campus.</summary>
+    public static void ClearActive()
+    {
+        Prune();
+        while (active.Count > 0)
+        {
+            Chunk chunk = active[active.Count - 1];
+            Recycle(chunk);
+        }
+    }
+
+    /// <summary>Current number of live physical debris chunks after pruning destroyed entries.</summary>
+    public static int ActiveCount
+    {
+        get { Prune(); return active.Count; }
+    }
+
     private static void Recycle(Chunk chunk)
     {
         if (!chunk) return;

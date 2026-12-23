@@ -248,6 +248,10 @@ public class CampusDestructionManager : MonoBehaviour
     /// splash. ResetAll / F8 restores everything through the usual reset path.</summary>
     public void ApplyNuke(Vector3 center, GameObject instigator = null)
     {
+        // A new global demolition supersedes near-field rigidbody debris from an earlier
+        // local collapse; otherwise old chunks can strike the rebuilt destruction layout
+        // while this pass is still registering every target.
+        CampusBlastDebris.ClearActive();
         int broken = 0, felledCount = 0, downed = 0;
         foreach (var target in Registered)
         {
@@ -293,6 +297,9 @@ public class CampusDestructionManager : MonoBehaviour
 
     public void ResetAll(bool playVfx = false)
     {
+        // Reset all physical debris before restoring colliders and renderers. This keeps
+        // F8 deterministic even when a chunk is still airborne or rolling.
+        CampusBlastDebris.ClearActive();
         if (rubble && rubble.TryGetComponent<CampusRubbleRuntime>(out var fx)) fx.ClearSites();
         foreach (var plant in felled) if (plant) plant.gameObject.SetActive(true);
         felled.Clear();

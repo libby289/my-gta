@@ -28,7 +28,7 @@ Shader "FeicuiCampus/Fracture"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         CBUFFER_START(UnityPerMaterial)
         float4 _BaseMap_ST, _BaseColor, _EmissionColor;
-        float4 _StrikeA, _StrikeB, _StrikeC, _Axis, _Wave, _Slice, _Envelope, _Cut;
+        float4 _StrikeA, _StrikeB, _StrikeC, _StrikeD, _StrikeE, _StrikeF, _Axis, _Wave, _Slice, _Envelope, _Cut;
         // ---- 2D cell grid (zero everywhere on a one-cell building: legacy behaviour) ----
         // _Grid  = (tierCount, bayCount, boundsMinY, tierHeight); cell c = tier * bayCount + bay.
         // _DeadA = collapsed bitmap, cells 0..31 packed as 4 byte-valued floats (word = c >> 3,
@@ -55,12 +55,18 @@ Shader "FeicuiCampus/Fracture"
             float2 uv:TEXCOORD3;
             half2 progressFog:TEXCOORD4;
         };
+        float3 RotateAroundAxis(float3 value, float3 axis, float angle)
+        {
+            float s, c;
+            sincos(angle, s, c);
+            return value * c + cross(axis, value) * s + axis * dot(axis, value) * (1 - c);
+        }
         Varyings Build(Vertex v)
         {
             Varyings o;
             float3 p = TransformObjectToWorld(v.p);
+            float3 normal = TransformObjectToWorldNormal(v.n);
             o.rest = p;
-            o.n = TransformObjectToWorldNormal(v.n);
             float t = 0;
             if (_Slice.y > .5)
             {
@@ -71,17 +77,27 @@ Shader "FeicuiCampus/Fracture"
                     float mid = (_Slice.x + .5) / _Slice.y;
                     float localTime = _Time.y - _Wave.x - abs(mid - _Wave.w) * _Wave.z - _Slice.w;
                     t = saturate(localTime / _Wave.y);
-                    float d = t * t, height = p.y - _Envelope.z;
+                    // Hold the broken mass for a fraction of a second, then ease into a heavy
+                    // rotation and drop. This reads as a support failure instead of a linear slide.
+                    float stage = saturate((t - .10) / .90);
+                    float eased = stage * stage * (3.0 - 2.0 * stage);
+                    float d = eased * eased, height = p.y - _Envelope.z;
                     float side = dot(p, _Axis.xyz) - (_Envelope.x + mid * _Envelope.y);
-                    float angle = _Slice.z * (.29 * d + .09 * sin(3.1416 * t));
+                    float angle = _Slice.z * (.12 * eased + .23 * d + .045 * sin(3.1416 * eased));
                     float si, co; sincos(angle, si, co);
-                    p += _Axis.xyz * (side * (co - 1) - height * si + _Slice.z * t * .74);
-                    p += _Axis.zyx * (_Slice.z * d * (1.15 + height * .067));
+                    // Rotate the shading normal with the same dominant roll as the
+                    // falling mass. Without this, specular highlights stay attached to
+                    // the original facade and read as temporal flicker rather than weight.
+                    normal = RotateAroundAxis(normal, normalize(_Axis.xyz), angle);
+                    float sway = sin(localTime * 5.7 + mid * 9.3) * .035 * (1.0 - eased);
+                    p += _Axis.xyz * (side * (co - 1) - height * si + _Slice.z * (.52 * eased + sway));
+                    p += _Axis.zyx * (_Slice.z * d * (.82 + height * .052));
                     // A raised section falls from the break line to below the building's base.
                     float drop = _Cut.y > 1.5 ? _Envelope.z + _Envelope.w : _Envelope.w;
                     p.y = _Envelope.z + (height * co + side * si) * (1 - .45 * d) - d * (drop + 3);
                 }
             }
+            o.n = normalize(normal);
             o.world = p;
             o.p = TransformWorldToHClip(p);
             o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
@@ -195,10 +211,13 @@ Shader "FeicuiCampus/Fracture"
                 float2 sc = StandingCell(p, a);
                 clip(.5 - sc.x);
             }
-            float3 scores = float3(metric(p, _StrikeA),metric(p, _StrikeB),metric(p, _StrikeC));
-            float d2 = min(scores.x,min(scores.y,scores.z));
+            float m0 = metric(p, _StrikeA), m1 = metric(p, _StrikeB), m2 = metric(p, _StrikeC);
+            float m3 = metric(p, _StrikeD), m4 = metric(p, _StrikeE), m5 = metric(p, _StrikeF);
+            float d2 = min(min(m0, m1), min(m2, min(m3, min(m4, m5))));
             if (d2 > 8.5) return float3(3,0,.5);
-            float3 offset=p-(scores.x==d2 ? _StrikeA.xyz : (scores.y==d2 ? _StrikeB.xyz : _StrikeC.xyz));
+            float3 strike = m0 == d2 ? _StrikeA.xyz : (m1 == d2 ? _StrikeB.xyz :
+                (m2 == d2 ? _StrikeC.xyz : (m3 == d2 ? _StrikeD.xyz : (m4 == d2 ? _StrikeE.xyz : _StrikeF.xyz))));
+            float3 offset = p - strike;
             float grain=rough(a*14.6);
             float roughness=(rough(a*1.72)-.5)*.39+(rough(a*5.2)-.5)*.18+(grain-.5)*.11;
             float dist = sqrt(d2)+roughness;
@@ -239,7 +258,12 @@ Shader "FeicuiCampus/Fracture"
                     float cutBand = 1 - smoothstep(0, 1.05, max(dy, 0));
                     half3 slab = SlabTone(ca);
                     slab *= .58 + .42 * smoothstep(0, .32, max(dy, 0));
+                    float ribX = 1 - smoothstep(.018, .075, abs(frac(ca.x * .72 + rough(ca * 2.1) * .06) - .5));
+                    float ribY = 1 - smoothstep(.018, .075, abs(frac(ca.y * .61 + rough(ca * 2.8) * .06) - .5));
+                    float rebar = saturate(max(ribX, ribY)) * (1 - smoothstep(.16, .72, abs(dy)));
+                    half3 steel = lerp(half3(.075,.085,.080), half3(.30,.17,.095), rough(ca * 11.7));
                     albedo = lerp(albedo, slab, cutBand * .94);
+                    albedo = lerp(albedo, steel, rebar * cutBand * .52);
                 }
                 // 2D grid: standing cells beside a collapsed tier / bay expose their slab edge.
                 if (StandingGrid())
@@ -247,7 +271,9 @@ Shader "FeicuiCampus/Fracture"
                     float2 ca = float2(i.rest.x + i.rest.z * .91, i.rest.y + i.rest.x*.28 - i.rest.z*.39);
                     float band = StandingCell(i.rest, ca).y;
                     half3 slab = SlabTone(ca) * (.62 + .38 * (1 - band));
+                    float edgeRib = 1 - smoothstep(.018, .075, abs(frac(ca.x * .68 + rough(ca * 2.4) * .05) - .5));
                     albedo = lerp(albedo, slab, band * .94);
+                    albedo = lerp(albedo, half3(.11,.105,.09), edgeRib * band * .24);
                 }
                 albedo*= (1-.84*soot)*(1-.89*f.y)*(1-.58*i.progressFog.x);
                 half3 n=NormalizeNormalPerPixel(i.n);

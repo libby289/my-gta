@@ -5,11 +5,12 @@ using UnityEngine;
 public static class CampusRubble
 {
     /// <summary>Call per strike with the outward surface normal. Scale is clamped to 0.4–1.8.</summary>
-    public static void Impact(Transform root, Vector3 hit, Vector3 normal, float scale, Color masonry)
+    public static void Impact(Transform root, Vector3 hit, Vector3 normal, float scale, Color masonry,
+        bool allowGlass = false)
     {
         if (!root) return;
         Vector3 outward = normal.sqrMagnitude > .0001f ? normal.normalized : Vector3.up;
-        Runtime(root).Strike(hit, outward, Mathf.Clamp(scale, .4f, 1.8f), masonry);
+        Runtime(root).Strike(hit, outward, Mathf.Clamp(scale, .4f, 1.8f), masonry, allowGlass);
     }
 
     /// <summary>Call once at the start of structural failure. Use the original, uncollapsed world AABB.</summary>
@@ -126,7 +127,10 @@ public static class CampusRubble
                 Bounds bounds = mesh.bounds;
                 bounds.Encapsulate(bounds.max + Vector3.up * settlingLift);
                 mesh.bounds = bounds;
-                mesh.UploadMeshData(true);
+                // Settled rubble may receive a near-field MeshCollider. Keep the CPU copy
+                // available; UploadMeshData(true) makes runtime collision cooking fail with
+                // "CollisionMeshData couldn't be created" in the Windows player.
+                mesh.UploadMeshData(false);
             }
             vertices.Clear(); normals.Clear(); colors.Clear(); timing.Clear(); indices.Clear();
             return mesh; // particle source meshes must stay readable

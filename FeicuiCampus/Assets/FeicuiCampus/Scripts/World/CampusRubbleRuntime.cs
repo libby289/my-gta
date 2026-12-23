@@ -9,6 +9,7 @@ internal sealed class CampusRubbleRuntime : MonoBehaviour
 {
     private const int Variants = 4;
     private const int MaxDust = 512, MaxChips = 480, MaxGlass = 288;
+    private const int MaxPendingSites = 64, MaxPersistentPiles = 24, MaxPileColliders = 6;
     private readonly Masonry geometry = new Masonry();
     private readonly List<Object> owned = new List<Object>(72);
     private readonly List<Site> pending = new List<Site>(48);
@@ -72,6 +73,7 @@ internal sealed class CampusRubbleRuntime : MonoBehaviour
     }
 
     private readonly List<(GameObject owner, Mesh mesh)> piles = new();
+    private int pileColliderCount;
     internal void ClearSites()
     {
         enabled = false;
@@ -89,6 +91,7 @@ internal sealed class CampusRubbleRuntime : MonoBehaviour
             Destroy(pile.owner);
         }
         piles.Clear();
+        pileColliderCount = 0;
     }
 
     private void Prepare()
@@ -167,6 +170,10 @@ internal sealed class CampusRubbleRuntime : MonoBehaviour
         renderer.sharedMaterial = material;
         renderer.applyActiveColorSpace = false; // both shaders linearize vertex colours once
         renderer.shadowCastingMode = ShadowCastingMode.Off;
+        // Particle vertex animation is driven by Shuriken/_Time, not by a Transform.
+        // Camera motion vectors therefore describe the wrong history and cause temporal
+        // shimmer/ghosting in the high-quality URP path. Keep these effects out of TAA
+        // motion reprojection until a dedicated previous-frame particle pass exists.
         renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
         renderer.sortMode = material == air ? ParticleSystemSortMode.Distance : ParticleSystemSortMode.None;
         var streams = new List<ParticleSystemVertexStream>(5)
@@ -224,7 +231,7 @@ internal sealed class CampusRubbleRuntime : MonoBehaviour
         return Mathf.Min(free, Mathf.CeilToInt(requested * free / capacity));
     }
 
-    internal void Strike(Vector3 hit, Vector3 normal, float scale, Color masonry)
+    internal void Strike(Vector3 hit, Vector3 normal, float scale, Color masonry, bool allowGlass)
     {
         if (!gameObject.activeInHierarchy) return;
         Prepare();
@@ -235,7 +242,7 @@ internal sealed class CampusRubbleRuntime : MonoBehaviour
         Vector3 tangent = Vector3.Cross(normal, Mathf.Abs(normal.y) > .9f ? Vector3.right : Vector3.up).normalized;
         Vector3 binormal = Vector3.Cross(normal, tangent);
         int chips = Burst((9 + 19 * scale) * detail, chunks.particleCount, MaxChips);
-        int glass = Burst((5 + 11 * scale) * detail, panes.particleCount, MaxGlass);
+        int glass = allowGlass ? Burst((5 + 11 * scale) * detail, panes.particleCount, MaxGlass) : 0;
         float turn = dice.Range(0, 6.28f);
         if (!chunks.isPlaying) chunks.Play(false);
         if (!panes.isPlaying) panes.Play(false);
@@ -317,7 +324,27 @@ internal sealed class CampusRubbleRuntime : MonoBehaviour
 
     internal void Enqueue(Site site)
     {
-        pending.Add(site);
+        // Nuke events can register hundreds of structures. Keep the nearest visual sites
+        // rather than allowing an unbounded queue to allocate for the entire campus.
+        if (pending.Count >= MaxPendingSites)
+        {
+            Vector3 eye = Listener;
+            float incoming = (site.origin - eye).sqrMagnitude;
+            int farthest = -1;
+            float farthestDistance = incoming;
+            for (int i = 0; i < pending.Count; ++i)
+            {
+                float distance = (pending[i].origin - eye).sqrMagnitude;
+                if (distance > farthestDistance)
+                {
+                    farthestDistance = distance;
+                    farthest = i;
+                }
+            }
+            if (farthest < 0) return;
+            pending[farthest] = site;
+        }
+        else pending.Add(site);
         enabled = true;
     }
 
@@ -351,18 +378,47 @@ internal sealed class CampusRubbleRuntime : MonoBehaviour
 
     private void Begin(Site site, float start, float distance)
     {
-        var heap = Child("Rubble • settled footprint");
-        heap.transform.localPosition = site.origin;
-        var filter = heap.AddComponent<MeshFilter>();
-        filter.sharedMesh = geometry.Pile(site, start);
-        piles.Add((heap, filter.sharedMesh));
-        var renderer = heap.AddComponent<MeshRenderer>();
-        renderer.sharedMaterial = rubble;
-        renderer.motionVectorGenerationMode = MotionVectorGenerationMode.Camera;
-        Sound(site.origin + .54f * new Vector3(site.strike.x, site.peak, site.strike.z), site.mass, true);
-
+        // The nearest sites are dequeued first. Once the persistent budget is full,
+        // retain the already-visible heaps and keep later distant events as dust/audio only.
+        bool keepHeap = piles.Count < MaxPersistentPiles;
+        Mesh settledMesh = null;
+        if (keepHeap)
+        {
+            var heap = Child("Rubble • settled footprint");
+            heap.layer = gameObject.layer;
+            heap.transform.localPosition = site.origin;
+            var filter = heap.AddComponent<MeshFilter>();
+            settledMesh = filter.sharedMesh = geometry.Pile(site, start);
+            piles.Add((heap, settledMesh));
+            var renderer = heap.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = rubble;
+            renderer.shadowCastingMode = ShadowCastingMode.On;
+            renderer.receiveShadows = true;
+            // The settled heap is also vertex-animated while it settles. Camera vectors would
+            // treat the whole object as a rigid transform and make the high-quality temporal
+            // pass flash around the moving surface, so opt it out just like the shards.
+            renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+            if (distance < 110f && pileColliderCount < MaxPileColliders)
+            {
+                // A generated, readable mesh gives nearby rubble a real footprint without
+                // paying for colliders on every distant destruction event. It is intentionally
+                // capped because a nuke can enqueue many buildings at once.
+                var pileCollider = heap.AddComponent<MeshCollider>();
+                pileCollider.sharedMesh = settledMesh;
+                pileCollider.convex = false;
+                pileColliderCount++;
+            }
+        }
         float span = Mathf.Sqrt(4 * site.half.x * site.half.z);
         float detail = Mathf.Lerp(1, .08f, Mathf.InverseLerp(75, 320, distance));
+        Sound(site.origin + .54f * new Vector3(site.strike.x, site.peak, site.strike.z), site.mass, true);
+        if (distance < 90f)
+        {
+            int physical = Mathf.Clamp(Mathf.RoundToInt(2f + site.mass * 7f * detail), 2, 9);
+            CampusBlastDebris.Scatter(site.origin + Vector3.up * Mathf.Max(.35f, site.peak * .42f), Vector3.up,
+                Mathf.Clamp(.72f + site.peak * .42f, .8f, 2.15f), physical, site.wall);
+        }
+
         int count = Burst(Mathf.Min(62, 6 + span * 1.18f) * detail, dust.particleCount + plumes.Count, MaxDust - 80);
         for (int i = 0; i < count; ++i)
         {

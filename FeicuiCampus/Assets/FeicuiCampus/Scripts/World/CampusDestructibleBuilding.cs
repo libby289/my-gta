@@ -31,12 +31,16 @@ public sealed class CampusDestructibleBuilding : CampusDestructibleObject
     private static readonly int DeadA = Shader.PropertyToID("_DeadA");
     private static readonly int DeadB = Shader.PropertyToID("_DeadB");
     private static readonly int Span = Shader.PropertyToID("_Span");
-    private static readonly int[] Scar = { Shader.PropertyToID("_StrikeA"), Shader.PropertyToID("_StrikeB"), Shader.PropertyToID("_StrikeC") };
+    private static readonly int[] Scar =
+    {
+        Shader.PropertyToID("_StrikeA"), Shader.PropertyToID("_StrikeB"), Shader.PropertyToID("_StrikeC"),
+        Shader.PropertyToID("_StrikeD"), Shader.PropertyToID("_StrikeE"), Shader.PropertyToID("_StrikeF")
+    };
 
     private readonly Dictionary<Material, Material> finishes = new();
     private readonly Dictionary<MeshRenderer, Material[]> original = new();
-    private readonly Vector4[] strikes = new Vector4[3];
-    private readonly List<GameObject> chunks = new();
+    private readonly Vector4[] strikes = new Vector4[6];
+    private readonly List<FallingBatch> fallingBatches = new();
     private readonly List<GameObject> replacements = new();
     private readonly List<Light> cutLights = new();
     private Bounds[] baseColliderBounds;
@@ -44,8 +48,13 @@ public sealed class CampusDestructibleBuilding : CampusDestructibleObject
     private int cursor;
     private Bounds bounds;
     private bool hasBounds;
-    private Coroutine collapse;
     private MaterialPropertyBlock cutBlock, chunkBlock;
+
+    private sealed class FallingBatch
+    {
+        internal readonly List<GameObject> parts = new();
+        internal Coroutine cleanup;
+    }
 
     // World-aligned cell grid. The long axis is X or Z (every building is yaw 0/90/180/270);
     // the short axis is never split. Cell index c = tier * bayCount + bay.
@@ -57,6 +66,10 @@ public sealed class CampusDestructibleBuilding : CampusDestructibleObject
     private float[] cellMaxHealth, cellHealth;
     private bool[] cellCollapsed;
     private int[] columnStanding;        // per bay: number of lowest tiers still standing (0..tierCount)
+    private bool rubbleProfileReady;
+    private Color rubbleColor = default;
+    private readonly List<MeshRenderer> glazingRenderers = new();
+    private bool releaseWhenSettled;
 
     // ------------------------------------------------------------------ legacy (tier-level) view
     // The old one-dimensional API is kept as a projection onto vertical tiers: "section i" is
@@ -365,7 +378,8 @@ public sealed class CampusDestructibleBuilding : CampusDestructibleObject
         if (next != previous) SetStage(next, hitPoint, hitNormal);
         var manager = CampusDestructionManager.Instance;
         if (manager && amount > 12f)
-            CampusRubble.Impact(manager.Effects, hitPoint, hitNormal, Mathf.Clamp(amount / 110f, .4f, 1.8f), CampusRubble.Stone);
+            CampusRubble.Impact(manager.Effects, hitPoint, hitNormal, Mathf.Clamp(amount / 110f, .4f, 1.8f),
+                RubbleWallColor(), IsLikelyGlazingHit(hitPoint));
         if (broke) CollapseFrom(bay, tier, hitPoint, previousStanding);
     }
 
@@ -381,6 +395,10 @@ public sealed class CampusDestructibleBuilding : CampusDestructibleObject
         for (int b = 0; b < bayCount; b++) columnStanding[b] = 0;
         RefreshHealth();
         if (original.Count == 0) BindShell();
+        // A nuclear strike supersedes any local fall still in flight; the whole building is now
+        // one destruction event and its old chunks must not overlap the global demolition.
+        releaseWhenSettled = true;
+        ClearFallingChunks();
         // Jump straight to the destroyed stage: ApplyDestroyedState retires the shell.
         SetStage(DamageStage.Destroyed, hitPoint, Vector3.up);
         ClearReplacementColliders();
@@ -398,10 +416,8 @@ public sealed class CampusDestructibleBuilding : CampusDestructibleObject
             float chunkHeight = Mathf.Max(1f, bounds.size.y);
             var site = new Bounds(new Vector3(bounds.center.x, baseY + chunkHeight * .5f, bounds.center.z),
                 new Vector3(bounds.size.x, chunkHeight, bounds.size.z));
-            CampusRubble.Collapse(manager.Effects, site, hitPoint, CampusRubble.Stone);
+            CampusRubble.Collapse(manager.Effects, site, hitPoint, RubbleWallColor());
         }
-        if (collapse != null) { StopCoroutine(collapse); collapse = null; }
-        DestroyChunks();
         var view = Camera.main;
         if (original.Count == 0 || !view || bounds.SqrDistance(view.transform.position) > 650f * 650f)
         {
@@ -409,8 +425,52 @@ public sealed class CampusDestructibleBuilding : CampusDestructibleObject
             return;
         }
         // Whole footprint x whole height with legacy whole-width slices: the complete shell falls.
-        BeginChunks(longLow, longExtent, minY, bounds.max.y, bounds.max.y + 4f, false, hitPoint, out float wait);
-        collapse = StartCoroutine(FallWait(wait, 0));
+        var batch = BeginChunks(longLow, longExtent, minY, bounds.max.y, bounds.max.y + 4f, false, hitPoint, out float wait);
+        StartFallingBatch(batch, wait);
+    }
+
+    private void EnsureRubbleProfile()
+    {
+        if (rubbleProfileReady) return;
+        rubbleProfileReady = true;
+        rubbleColor = CampusRubble.Stone;
+        float bestBrightness = .12f;
+        foreach (var state in rendererStates)
+        {
+            if (state.renderer is not MeshRenderer renderer || !renderer) continue;
+            string rendererName = renderer.name.ToLowerInvariant();
+            bool rendererGlazing = rendererName.Contains("glass") || rendererName.Contains("window") ||
+                rendererName.Contains("glazing") || rendererName.Contains("窗") || rendererName.Contains("玻璃");
+            foreach (var material in renderer.sharedMaterials)
+            {
+                if (!material) continue;
+                string name = material.name.ToLowerInvariant();
+                bool glazing = rendererGlazing || name.Contains("glass") || name.Contains("window") || name.Contains("glazing");
+                if (glazing && !glazingRenderers.Contains(renderer)) glazingRenderers.Add(renderer);
+                if (glazing || !material.HasProperty("_BaseColor")) continue;
+                if (name.Contains("metal") || name.Contains("frame") || name.Contains("roof") || name.Contains("zinc")) continue;
+                Color color = material.GetColor("_BaseColor");
+                if (color.maxColorComponent <= bestBrightness) continue;
+                bestBrightness = color.maxColorComponent;
+                color.a = 1f;
+                rubbleColor = Color.Lerp(color, CampusRubble.Stone, .28f);
+            }
+        }
+    }
+
+    private Color RubbleWallColor()
+    {
+        EnsureRubbleProfile();
+        return rubbleColor;
+    }
+
+    private bool IsLikelyGlazingHit(Vector3 point)
+    {
+        EnsureRubbleProfile();
+        float nearest = float.PositiveInfinity;
+        foreach (var renderer in glazingRenderers)
+            if (renderer) nearest = Mathf.Min(nearest, Vector3.Distance(point, renderer.bounds.ClosestPoint(point)));
+        return nearest <= 2.2f;
     }
 
     private void RecordStrike(Vector3 point, float damage)
@@ -475,31 +535,41 @@ public sealed class CampusDestructibleBuilding : CampusDestructibleObject
             var site = alongX
                 ? new Bounds(new Vector3(cS, baseY + chunkHeight * .5f, bounds.center.z), new Vector3(width, chunkHeight, bounds.size.z))
                 : new Bounds(new Vector3(bounds.center.x, baseY + chunkHeight * .5f, cS), new Vector3(bounds.size.x, chunkHeight, width));
-            CampusRubble.Collapse(manager.Effects, site, point, CampusRubble.Stone);
+            CampusRubble.Collapse(manager.Effects, site, point, RubbleWallColor());
             if (anyStanding) EmitCutDust(manager.Effects, bay, cutY, point);
         }
 
-        if (collapse != null) { StopCoroutine(collapse); collapse = null; }
-        DestroyChunks();
-        int remaining = anyStanding ? 1 : 0;
+        if (!anyStanding) releaseWhenSettled = true;
         var view = Camera.main;
         if (original.Count == 0 || !view || bounds.SqrDistance(view.transform.position) > 650f * 650f)
         {
-            if (remaining <= 0) ReleaseShell();
+            if (releaseWhenSettled && fallingBatches.Count == 0) ReleaseShell();
             return;
         }
         bool bayStrip = cellCount > 1;
         float bayLow = BayLow(bay);
-        BeginChunks(bayLow, BayHigh(bay) - bayLow, cutY, stripTop, upperY, bayStrip, point, out float wait);
-        collapse = StartCoroutine(FallWait(wait, remaining));
+        var batch = BeginChunks(bayLow, BayHigh(bay) - bayLow, cutY, stripTop, upperY, bayStrip, point, out float wait);
+        StartFallingBatch(batch, wait);
     }
 
-    private IEnumerator FallWait(float wait, int remaining)
+    private void StartFallingBatch(FallingBatch batch, float wait)
+    {
+        if (batch == null || batch.parts.Count == 0)
+        {
+            if (releaseWhenSettled && fallingBatches.Count == 0) ReleaseShell();
+            return;
+        }
+        batch.cleanup = StartCoroutine(FallWait(batch, wait));
+    }
+
+    private IEnumerator FallWait(FallingBatch batch, float wait)
     {
         yield return new WaitForSeconds(wait);
-        collapse = null;
-        if (remaining <= 0) ReleaseShell();
-        else DestroyChunks();
+        if (!fallingBatches.Remove(batch)) yield break;
+        DestroyBatch(batch);
+        // A final collapse can overlap a previous bay's animation. Retire the shell only after
+        // every visible falling batch has landed, otherwise the older batch would disappear.
+        if (releaseWhenSettled && fallingBatches.Count == 0) ReleaseShell();
     }
 
     // Dust and chips along the fresh break line across the fallen bay strip only.
@@ -509,11 +579,11 @@ public sealed class CampusDestructibleBuilding : CampusDestructibleObject
         float hx = alongX ? (highS - lowS) * .3f : bounds.extents.x * .52f;
         float hz = alongX ? bounds.extents.z * .52f : (highS - lowS) * .3f;
         Vector3 c = alongX ? new Vector3(cS, cutY + .06f, bounds.center.z) : new Vector3(bounds.center.x, cutY + .06f, cS);
-        CampusRubble.Impact(effects, new Vector3(hit.x, cutY + .06f, hit.z), Vector3.up, 1.35f, CampusRubble.Stone);
-        CampusRubble.Impact(effects, c + new Vector3(-hx, 0f, -hz), Vector3.up, 1.05f, CampusRubble.Stone);
-        CampusRubble.Impact(effects, c + new Vector3(hx, 0f, -hz), Vector3.up, 1.05f, CampusRubble.Stone);
-        CampusRubble.Impact(effects, c + new Vector3(-hx, 0f, hz), Vector3.up, 1.05f, CampusRubble.Stone);
-        CampusRubble.Impact(effects, c + new Vector3(hx, 0f, hz), Vector3.up, 1.05f, CampusRubble.Stone);
+        CampusRubble.Impact(effects, new Vector3(hit.x, cutY + .06f, hit.z), Vector3.up, 1.35f, RubbleWallColor());
+        CampusRubble.Impact(effects, c + new Vector3(-hx, 0f, -hz), Vector3.up, 1.05f, RubbleWallColor());
+        CampusRubble.Impact(effects, c + new Vector3(hx, 0f, -hz), Vector3.up, 1.05f, RubbleWallColor());
+        CampusRubble.Impact(effects, c + new Vector3(-hx, 0f, hz), Vector3.up, 1.05f, RubbleWallColor());
+        CampusRubble.Impact(effects, c + new Vector3(hx, 0f, hz), Vector3.up, 1.05f, RubbleWallColor());
     }
 
     // Standing renderers keep their fracture materials. The 2D cut is driven by the collapsed
@@ -600,6 +670,8 @@ public sealed class CampusDestructibleBuilding : CampusDestructibleObject
             col.enabled = false;
             AddStandingColliders(col, b);
         }
+        // Make the new support layout visible to same-frame raycasts and NPC/vehicle queries.
+        Physics.SyncTransforms();
     }
 
     private bool IntersectsCollapsed(Bounds b)
@@ -653,6 +725,8 @@ public sealed class CampusDestructibleBuilding : CampusDestructibleObject
         var clip = go.AddComponent<BoxCollider>();
         clip.size = new Vector3(Mathf.Max(.02f, size.x), Mathf.Max(.02f, size.y), Mathf.Max(.02f, size.z));
         clip.isTrigger = source.isTrigger;
+        clip.sharedMaterial = source.sharedMaterial;
+        clip.contactOffset = source.contactOffset;
         replacements.Add(go);
     }
 
@@ -685,7 +759,7 @@ public sealed class CampusDestructibleBuilding : CampusDestructibleObject
     // one bay of a grid (trimmed to its bay width via _Span, sliced across the bay, only renderers
     // overlapping the strip are copied). bayStrip = false: the whole building shell (one-cell
     // collapse or whole-building demolition), legacy whole-width slices and no _Span clip.
-    private void BeginChunks(float lowS, float width, float cutY, float stripTop, float upperY, bool bayStrip, Vector3 point, out float wait)
+    private FallingBatch BeginChunks(float lowS, float width, float cutY, float stripTop, float upperY, bool bayStrip, Vector3 point, out float wait)
     {
         // The fallen strip keeps the original material slots and world-space cut; each copy is
         // sliced, dropped to the ground (mode 2) and, for a grid bay, trimmed to the strip edges.
@@ -705,6 +779,7 @@ public sealed class CampusDestructibleBuilding : CampusDestructibleObject
         // strip width and the fall drops from the break to below grade. _Span = the bay strip;
         // zero when the strip already is the whole building (legacy behaviour).
         var envelope = new Vector4(lowS, stripWidth, cutY, stripHeight);
+        var batch = new FallingBatch();
         var wave = new Vector4(Time.time, duration, delay, Mathf.Clamp01((sPoint - lowS) / stripWidth));
         var cut = new Vector4(cutY, 2f, Mathf.Max(0f, bounds.min.y), Jag);
         var span = bayStrip ? new Vector4(lowS, highS, 0f, 0f) : Vector4.zero;
@@ -729,13 +804,18 @@ public sealed class CampusDestructibleBuilding : CampusDestructibleObject
                 float right = lowS + stripWidth * (i + 1) / sliceCount;
                 if (sMax < left - 2f || sMin > right + 2f) continue;
                 var section = new GameObject("Section " + i);
+                section.layer = source.gameObject.layer;
                 section.transform.SetParent(source.transform, false);
                 section.AddComponent<MeshFilter>().sharedMesh = mf.sharedMesh;
                 var renderer = section.AddComponent<MeshRenderer>();
                 renderer.sharedMaterials = materials;
                 renderer.localBounds = localBounds;
                 renderer.shadowCastingMode = source.shadowCastingMode;
+                // Vertex motion is generated inside CampusFracture, so Unity cannot reconstruct
+                // a correct previous-frame position here. Keep the existing stable TAA policy until
+                // a dedicated MotionVectors pass is added rather than inventing camera-only motion.
                 renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+                renderer.receiveShadows = source.receiveShadows;
                 chunkBlock.Clear();
                 chunkBlock.SetVector(Slice, new Vector4(i, sliceCount, (i % 2 == 0 ? 1 : -1), (i * 13 % 7) * .015f));
                 chunkBlock.SetVector(Cut, cut);
@@ -747,22 +827,35 @@ public sealed class CampusDestructibleBuilding : CampusDestructibleObject
                 chunkBlock.SetVector(DeadA, Vector4.zero);
                 chunkBlock.SetVector(DeadB, Vector4.zero);
                 renderer.SetPropertyBlock(chunkBlock);
-                chunks.Add(section);
+                batch.parts.Add(section);
             }
         }
+        if (batch.parts.Count > 0) fallingBatches.Add(batch);
+        return batch;
     }
 
-    private void DestroyChunks()
+    private static void DestroyBatch(FallingBatch batch)
     {
-        foreach (var part in chunks) if (part) { part.SetActive(false); Destroy(part); }
-        chunks.Clear();
+        if (batch == null) return;
+        foreach (var part in batch.parts)
+            if (part) { part.SetActive(false); Destroy(part); }
+        batch.parts.Clear();
+    }
+
+    private void ClearFallingChunks()
+    {
+        foreach (var batch in fallingBatches)
+        {
+            if (batch.cleanup != null) StopCoroutine(batch.cleanup);
+            DestroyBatch(batch);
+        }
+        fallingBatches.Clear();
     }
 
     private void ReleaseShell()
     {
-        if (collapse != null) StopCoroutine(collapse);
-        collapse = null;
-        DestroyChunks();
+        ClearFallingChunks();
+        releaseWhenSettled = false;
         foreach (var entry in original) if (entry.Key) entry.Key.sharedMaterials = entry.Value;
         original.Clear();
         foreach (var material in finishes.Values) if (material) Destroy(material);
@@ -792,7 +885,7 @@ public sealed class CampusDestructibleBuilding : CampusDestructibleObject
     {
         // Deactivation can stop coroutines without reaching FallWait's cleanup.
         if (IsDestroyed) ReleaseShell();
-        else if (collapse != null) { StopCoroutine(collapse); collapse = null; DestroyChunks(); }
+        else ClearFallingChunks();
         base.OnDisable();
     }
 
